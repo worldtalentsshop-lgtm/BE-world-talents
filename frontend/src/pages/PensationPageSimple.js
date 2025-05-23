@@ -37,27 +37,71 @@ const PensationPageSimple = () => {
   const [deviceInfo, setDeviceInfo] = useState(null);
 
   useEffect(() => {
-    console.log('📱 PensationPage: Checking for linked devices...');
-    
-    // Check if user has a linked device
-    const mockLinkedDevice = localStorage.getItem('linkedPensationDevice');
-    const mockLinkedType = localStorage.getItem('linkedPensationType');
-    const mockLinkedDate = localStorage.getItem('linkedPensationDate');
-    
-    if (mockLinkedDevice) {
-      console.log('✅ Found linked device:', mockLinkedDevice);
-      setDeviceLinked(true);
-      setDeviceInfo({
-        id: mockLinkedDevice,
-        type: mockLinkedType || 'professional',
-        linkedDate: mockLinkedDate ? new Date(mockLinkedDate).toLocaleDateString() : new Date().toLocaleDateString(),
-        status: 'active'
-      });
-      toast.success(`📱 Welcome back! Your device ${mockLinkedDevice} is ready.`);
-    } else {
-      console.log('❌ No linked device found');
+    if (user && user.id) {
+      checkUserPensationDevice();
     }
-  }, []);
+  }, [user]);
+
+  const checkUserPensationDevice = async () => {
+    try {
+      console.log('📱 PensationPage: Checking for linked devices for user:', user.id);
+      
+      const apiUrl = process.env.REACT_APP_API_URL || 'http://localhost:3001/api';
+      const token = localStorage.getItem('token');
+      
+      // First get user profile data
+      const authResponse = await fetch(`${apiUrl}/auth/me`, {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        }
+      });
+
+      if (!authResponse.ok) {
+        throw new Error('Failed to fetch user data');
+      }
+
+      const userData = await authResponse.json();
+      console.log('👤 User data from /auth/me:', userData);
+
+      // Then get profile data
+      const profileResponse = await fetch(`${apiUrl}/profiles/${userData.data.id}`, {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        }
+      });
+
+      if (profileResponse.ok) {
+        const profileData = await profileResponse.json();
+        console.log('📋 Profile data:', profileData);
+        
+        if (profileData.data && profileData.data.pensationId) {
+          console.log('✅ Found linked device:', profileData.data.pensationId);
+          setDeviceLinked(true);
+          setDeviceInfo({
+            id: profileData.data.pensationId,
+            type: profileData.data.pensationType || 'professional',
+            linkedDate: new Date(profileData.data.updatedAt || profileData.data.createdAt).toLocaleDateString(),
+            status: 'active'
+          });
+          toast.success(`📱 Welcome back! Your device ${profileData.data.pensationId} is ready.`);
+        } else {
+          console.log('❌ No linked device found in profile');
+          setDeviceLinked(false);
+          setDeviceInfo(null);
+        }
+      } else {
+        console.error('Failed to fetch profile data');
+        setDeviceLinked(false);
+        setDeviceInfo(null);
+      }
+    } catch (error) {
+      console.error('Error checking pensation device:', error);
+      setDeviceLinked(false);
+      setDeviceInfo(null);
+    }
+  };
 
   const handleLinkDevice = () => {
     navigate('/pensation/setup?source=manual');
@@ -67,14 +111,34 @@ const PensationPageSimple = () => {
     toast.success('✅ Device test successful! Your Pensation is working correctly.');
   };
 
-  const handleUnlinkDevice = () => {
-    if (window.confirm('Are you sure you want to unlink this device?')) {
-      localStorage.removeItem('linkedPensationDevice');
-      localStorage.removeItem('linkedPensationType');
-      localStorage.removeItem('linkedPensationDate');
-      setDeviceLinked(false);
-      setDeviceInfo(null);
-      toast.success('📱 Device unlinked successfully');
+  const handleUnlinkDevice = async () => {
+    if (!window.confirm('Are you sure you want to unlink this device?')) {
+      return;
+    }
+
+    try {
+      const apiUrl = process.env.REACT_APP_API_URL || 'http://localhost:3001/api';
+      const token = localStorage.getItem('token');
+      
+      const response = await fetch(`${apiUrl}/pensation/unlink`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        }
+      });
+
+      if (response.ok) {
+        setDeviceLinked(false);
+        setDeviceInfo(null);
+        toast.success('📱 Device unlinked successfully');
+      } else {
+        const errorData = await response.json();
+        toast.error(errorData.error || 'Failed to unlink device');
+      }
+    } catch (error) {
+      console.error('Error unlinking device:', error);
+      toast.error('Failed to unlink device');
     }
   };
 

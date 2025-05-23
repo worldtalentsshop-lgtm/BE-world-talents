@@ -23,6 +23,7 @@ import {
   Link as LinkIcon,
 } from '@mui/icons-material';
 import toast from 'react-hot-toast';
+import PublicProfileCard from '../components/PublicProfileCard';
 
 const CleanPensationSetupPage = () => {
   const [searchParams] = useSearchParams();
@@ -36,6 +37,7 @@ const CleanPensationSetupPage = () => {
   const [pensationType, setPensationType] = useState('professional');
   const [loading, setLoading] = useState(true);
   const [pensationInfo, setPensationInfo] = useState(null);
+  const [isMyDevice, setIsMyDevice] = useState(false);
 
   const steps = ['Verify Device', 'Choose Action', 'Complete Setup'];
 
@@ -134,7 +136,26 @@ const CleanPensationSetupPage = () => {
       
       if (data.data.isLinked && data.data.user) {
         setStep(3);
-        toast.success(`This device belongs to ${data.data.user.name}`);
+        
+        // Determine what to show based on authentication and ownership
+        const isOwner = authState.isAuthenticated && 
+                       authState.user && 
+                       authState.user.id === data.data.user.id;
+        
+        setIsMyDevice(isOwner);
+        
+        console.log('🔍 Device ownership check:', {
+          isAuthenticated: authState.isAuthenticated,
+          currentUserId: authState.user?.id,
+          deviceOwnerUserId: data.data.user.id,
+          isMyDevice: isOwner
+        });
+        
+        if (isOwner) {
+          toast.success(`Welcome back! This is your device.`);
+        } else {
+          toast.success(`Found ${data.data.user.name}'s profile`);
+        }
       } else {
         setStep(1);
       }
@@ -181,9 +202,15 @@ const CleanPensationSetupPage = () => {
       if (response.ok) {
         setStep(3);
         toast.success('Pensation device linked successfully!');
+        
+        // Clear any cached data and redirect
+        localStorage.removeItem('pendingPensationId');
+        localStorage.removeItem('pendingPensationType');
+        
         setTimeout(() => {
           navigate('/pensation');
-        }, 3000);
+          window.location.reload(); // Force refresh to update pensation status
+        }, 2000);
       } else {
         const errorData = await response.json();
         toast.error(errorData.error || 'Failed to link device');
@@ -342,18 +369,40 @@ const CleanPensationSetupPage = () => {
           
           {pensationInfo?.isLinked ? (
             <Box>
-              <Typography variant="h6" gutterBottom>
-                Device Already Linked
-              </Typography>
-              <Typography variant="body1" sx={{ mb: 3 }}>
-                This Pensation device belongs to <strong>{pensationInfo.user.name}</strong>
-              </Typography>
-              <Button
-                variant="outlined"
-                onClick={() => navigate(`/profile/${pensationInfo.user.id}`)}
-              >
-                View Profile
-              </Button>
+              {isMyDevice ? (
+                // Case 2: My Device - Show Private Profile Options
+                <Box>
+                  <Typography variant="h6" gutterBottom color="success.main">
+                    Welcome Back!
+                  </Typography>
+                  <Typography variant="body1" sx={{ mb: 3 }}>
+                    This is your Pensation device <strong>{pensationInfo.pensationId}</strong>
+                  </Typography>
+                  <Box sx={{ display: 'flex', gap: 2, justifyContent: 'center', flexWrap: 'wrap' }}>
+                    <Button
+                      variant="contained"
+                      onClick={() => navigate('/pensation')}
+                      startIcon={<LinkIcon />}
+                    >
+                      Manage My Device
+                    </Button>
+                    <Button
+                      variant="outlined"
+                      onClick={() => navigate('/profile')}
+                    >
+                      Edit My Profile
+                    </Button>
+                  </Box>
+                </Box>
+              ) : (
+                // Case 1 & 3: Other's Device or No Session - Show Public Profile
+                <PublicProfileCard 
+                  user={pensationInfo.user}
+                  pensationId={pensationInfo.pensationId}
+                  isAuthenticated={authState.isAuthenticated}
+                  currentUser={authState.user}
+                />
+              )}
             </Box>
           ) : (
             <Box>
