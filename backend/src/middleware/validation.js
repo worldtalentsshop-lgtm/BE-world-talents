@@ -4,8 +4,11 @@ const { body, param, query, validationResult } = require('express-validator');
 const validate = (req, res, next) => {
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
+    console.log('❌ Validation errors:', errors.array());
+    console.log('📊 Request body:', JSON.stringify(req.body, null, 2));
     return res.status(400).json({
       success: false,
+      error: errors.array()[0].msg, // Send first error message
       errors: errors.array()
     });
   }

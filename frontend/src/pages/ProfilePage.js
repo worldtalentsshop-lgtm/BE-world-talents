@@ -67,12 +67,15 @@ const ProfilePage = () => {
 
   const handleUpdateProfile = async (updatedData) => {
     try {
+      console.log('📝 ProfilePage: Updating profile with data:', updatedData);
       await profileService.updateProfile(currentUser.id, updatedData);
       toast.success('Profile updated successfully');
       fetchProfile();
       setEditMode(false);
     } catch (error) {
-      toast.error('Failed to update profile');
+      console.error('❌ ProfilePage: Update error:', error);
+      const errorMessage = error.response?.data?.error || error.response?.data?.message || 'Failed to update profile';
+      toast.error(errorMessage);
     }
   };
 

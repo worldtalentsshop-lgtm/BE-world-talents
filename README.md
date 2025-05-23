@@ -167,7 +167,7 @@ cd frontend && npm start
 ### Testing NFC Flows
 ```bash
 # Test device setup process
-curl http://localhost:3001/nfc/PEN-2024-TEST123
+curl http://localhost:3001/nfc/PEN-2024-TEST1234
 
 # Test device verification
 curl http://localhost:3001/api/pensation/verify/PEN-2024-TEST123
