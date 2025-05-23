@@ -1,4 +1,6 @@
-const { PensationInteraction, User, Profile, Contact } = require('../models');
+const { PensationInteraction, User, Profile, Contact, EventAttendee } = require('../models');
+const { Op } = require('sequelize');
+const sequelize = require('../config/database');
 const logger = require('../utils/logger');
 
 // Record Pensation interaction
@@ -87,8 +89,8 @@ exports.getUserInteractions = async (req, res, next) => {
 
     if (startDate || endDate) {
       where.createdAt = {};
-      if (startDate) where.createdAt.$gte = new Date(startDate);
-      if (endDate) where.createdAt.$lte = new Date(endDate);
+      if (startDate) where.createdAt[Op.gte] = new Date(startDate);
+      if (endDate) where.createdAt[Op.lte] = new Date(endDate);
     }
 
     const { count, rows } = await PensationInteraction.findAndCountAll({
@@ -167,8 +169,8 @@ exports.getInteractionStats = async (req, res, next) => {
     const where = { userId };
     if (startDate || endDate) {
       where.createdAt = {};
-      if (startDate) where.createdAt.$gte = new Date(startDate);
-      if (endDate) where.createdAt.$lte = new Date(endDate);
+      if (startDate) where.createdAt[Op.gte] = new Date(startDate);
+      if (endDate) where.createdAt[Op.lte] = new Date(endDate);
     }
 
     // Get interaction counts by type
@@ -185,7 +187,7 @@ exports.getInteractionStats = async (req, res, next) => {
     const uniqueContacts = await PensationInteraction.count({
       where: {
         ...where,
-        targetUserId: { $ne: null },
+        targetUserId: { [Op.ne]: null },
         interactionType: 'contact_exchange'
       },
       distinct: true,
@@ -293,7 +295,7 @@ exports.createAutomaticConnection = async (userId, targetUserId) => {
     // Check if connection already exists
     const existingContact = await Contact.findOne({
       where: {
-        $or: [
+        [Op.or]: [
           { userId, contactId: targetUserId },
           { userId: targetUserId, contactId: userId }
         ]
@@ -320,8 +322,6 @@ exports.createAutomaticConnection = async (userId, targetUserId) => {
 // Helper function to handle event check-in
 exports.handleEventCheckIn = async (userId, eventId) => {
   try {
-    const { EventAttendee } = require('../models');
-    
     const attendance = await EventAttendee.findOne({
       where: { userId, eventId }
     });

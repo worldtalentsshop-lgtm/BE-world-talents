@@ -28,10 +28,11 @@ import {
   CheckCircle,
   PersonAdd,
   Link as LinkIcon,
-  Warning
+  Warning,
+  BugReport
 } from '@mui/icons-material';
 import pensationService from '../services/pensationService';
-import { checkAuth } from '../store/slices/authSlice';
+import { checkAuth, logout } from '../store/slices/authSlice';
 import toast from 'react-hot-toast';
 const PensationSetupPage = () => {
   const [searchParams] = useSearchParams();
@@ -43,7 +44,33 @@ const PensationSetupPage = () => {
   const source = searchParams.get('source');
   const error = searchParams.get('error');
 
-  const [step, setStep] = useState(0); // 0: loading, 1: choose action, 2: linking, 3: success
+  // FORCE CLEAR CORRUPTED STATE IMMEDIATELY
+  useEffect(() => {
+    const token = localStorage.getItem('token');
+    console.log('🔍 Auth State Check:', {
+      isAuthenticated,
+      user,
+      token,
+      userType: typeof user,
+      userKeys: user ? Object.keys(user) : null
+    });
+
+    // If we have inconsistent state, FORCE clear everything
+    if (isAuthenticated || token || user) {
+      console.log('🧹 FORCE CLEARING ALL AUTH DATA');
+      localStorage.clear();
+      sessionStorage.clear();
+      
+      // Force Redux to reset
+      dispatch({ type: 'auth/logout/fulfilled' });
+      
+      // Force page reload to ensure clean state
+      window.location.reload();
+      return;
+    }
+  }, []);
+
+  const [step, setStep] = useState(0);
   const [pensationType, setPensationType] = useState('professional');
   const [loading, setLoading] = useState(true);
   const [pensationInfo, setPensationInfo] = useState(null);
@@ -64,7 +91,7 @@ const PensationSetupPage = () => {
   const checkPensationStatus = async () => {
     try {
       setLoading(true);
-      const response = await fetch(`/nfc/api/${pensationId}`);
+      const response = await fetch(`${process.env.REACT_APP_API_URL || 'http://localhost:3001'}/nfc/api/${pensationId}`);
       const data = await response.json();
       
       setPensationInfo(data.data);
@@ -196,52 +223,40 @@ const PensationSetupPage = () => {
             </Select>
           </FormControl>
 
-          {isAuthenticated ? (
-            <Box>
-              <Alert severity="info" sx={{ mb: 3 }}>
-                <Typography variant="body2">
-                  Link this device to your account: {user?.firstName} {user?.lastName}
-                </Typography>
-              </Alert>
+          {/* ALWAYS show create/login options until we have VALID auth */}
+          <Box>
+            <Typography variant="body1" sx={{ mb: 3 }}>
+              To use this Pensation device, you need a World Talents account:
+            </Typography>
+            
+            <Box sx={{ display: 'flex', gap: 2, flexDirection: { xs: 'column', sm: 'row' } }}>
               <Button
                 variant="contained"
                 fullWidth
                 size="large"
-                onClick={handleLinkDevice}
-                startIcon={<LinkIcon />}
-                disabled={loading}
+                onClick={handleCreateAccount}
+                startIcon={<PersonAdd />}
               >
-                {loading ? 'Linking...' : 'Link to My Account'}
+                Create New Account
+              </Button>
+              <Button
+                variant="outlined"
+                fullWidth
+                size="large"
+                onClick={handleLogin}
+                startIcon={<LinkIcon />}
+              >
+                Login to Existing Account
               </Button>
             </Box>
-          ) : (
-            <Box>
-              <Typography variant="body1" sx={{ mb: 3 }}>
-                To use this Pensation device, you need a World Talents account:
+            
+            {/* Debug info */}
+            <Alert severity="info" sx={{ mt: 2 }}>
+              <Typography variant="body2">
+                Debug: isAuth={String(isAuthenticated)}, user={user ? 'exists' : 'null'}
               </Typography>
-              
-              <Box sx={{ display: 'flex', gap: 2, flexDirection: { xs: 'column', sm: 'row' } }}>
-                <Button
-                  variant="contained"
-                  fullWidth
-                  size="large"
-                  onClick={handleCreateAccount}
-                  startIcon={<PersonAdd />}
-                >
-                  Create New Account
-                </Button>
-                <Button
-                  variant="outlined"
-                  fullWidth
-                  size="large"
-                  onClick={handleLogin}
-                  startIcon={<LinkIcon />}
-                >
-                  Login to Existing Account
-                </Button>
-              </Box>
-            </Box>
-          )}
+            </Alert>
+          </Box>
         </Paper>
       )}
 

@@ -14,7 +14,8 @@ import ContactsPage from './pages/ContactsPage';
 import NetworkPage from './pages/NetworkPage';
 import SettingsPage from './pages/SettingsPage';
 import PensationPage from './pages/PensationPageSimple';
-import PensationSetupPage from './pages/PensationSetupPageSimple';
+import PensationSetupPage from './pages/CleanPensationSetupPage';
+import DevDebugPage from './pages/DevDebugPage';
 
 // Layouts
 import MainLayout from './components/layout/MainLayout';
@@ -51,6 +52,7 @@ function App() {
       {/* Public routes */}
       <Route path="/" element={<HomePage />} />
       <Route path="/pensation/setup" element={<PensationSetupPage />} />
+      <Route path="/debug" element={<DevDebugPage />} />
       
       {/* Auth routes */}
       <Route element={<AuthLayout />}>
