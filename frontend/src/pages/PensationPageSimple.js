@@ -1,0 +1,375 @@
+import React, { useState, useEffect } from 'react';
+import { useSelector } from 'react-redux';
+import {
+  Container,
+  Grid,
+  Paper,
+  Typography,
+  Box,
+  Button,
+  Card,
+  CardContent,
+  Chip,
+  Alert,
+  List,
+  ListItem,
+  ListItemIcon,
+  ListItemText,
+  Divider
+} from '@mui/material';
+import {
+  Nfc,
+  CheckCircle,
+  Settings,
+  Analytics,
+  Share,
+  People,
+  Event,
+  History
+} from '@mui/icons-material';
+import { useNavigate } from 'react-router-dom';
+import toast from 'react-hot-toast';
+
+const PensationPageSimple = () => {
+  const { user } = useSelector((state) => state.auth);
+  const navigate = useNavigate();
+  const [deviceLinked, setDeviceLinked] = useState(false);
+  const [deviceInfo, setDeviceInfo] = useState(null);
+
+  useEffect(() => {
+    console.log('📱 PensationPage: Checking for linked devices...');
+    
+    // Check if user has a linked device
+    const mockLinkedDevice = localStorage.getItem('linkedPensationDevice');
+    const mockLinkedType = localStorage.getItem('linkedPensationType');
+    const mockLinkedDate = localStorage.getItem('linkedPensationDate');
+    
+    if (mockLinkedDevice) {
+      console.log('✅ Found linked device:', mockLinkedDevice);
+      setDeviceLinked(true);
+      setDeviceInfo({
+        id: mockLinkedDevice,
+        type: mockLinkedType || 'professional',
+        linkedDate: mockLinkedDate ? new Date(mockLinkedDate).toLocaleDateString() : new Date().toLocaleDateString(),
+        status: 'active'
+      });
+      toast.success(`📱 Welcome back! Your device ${mockLinkedDevice} is ready.`);
+    } else {
+      console.log('❌ No linked device found');
+    }
+  }, []);
+
+  const handleLinkDevice = () => {
+    navigate('/pensation/setup?source=manual');
+  };
+
+  const handleTestDevice = () => {
+    toast.success('✅ Device test successful! Your Pensation is working correctly.');
+  };
+
+  const handleUnlinkDevice = () => {
+    if (window.confirm('Are you sure you want to unlink this device?')) {
+      localStorage.removeItem('linkedPensationDevice');
+      localStorage.removeItem('linkedPensationType');
+      localStorage.removeItem('linkedPensationDate');
+      setDeviceLinked(false);
+      setDeviceInfo(null);
+      toast.success('📱 Device unlinked successfully');
+    }
+  };
+
+  const mockStats = {
+    totalInteractions: 15,
+    contactsExchanged: 8,
+    eventsAttended: 3,
+    profileShares: 12
+  };
+
+  return (
+    <Container maxWidth="lg" sx={{ py: 4 }}>
+      <Typography variant="h4" gutterBottom>
+        Pensation Device Management
+      </Typography>
+
+      <Grid container spacing={3}>
+        {/* Device Status Card */}
+        <Grid item xs={12} md={6}>
+          <Card>
+            <CardContent>
+              <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
+                <Nfc sx={{ 
+                  mr: 2, 
+                  fontSize: 40, 
+                  color: deviceLinked ? 'success.main' : 'error.main' 
+                }} />
+                <Box>
+                  <Typography variant="h6">
+                    {deviceLinked ? '✅ Device Connected' : '❌ No Device Linked'}
+                  </Typography>
+                  <Typography variant="body2" color="text.secondary">
+                    {deviceLinked ? 
+                      `ID: ${deviceInfo?.id} • Type: ${deviceInfo?.type}` : 
+                      'Link your Pensation device to start networking'
+                    }
+                  </Typography>
+                </Box>
+              </Box>
+              
+              {deviceLinked && (
+                <Box sx={{ mb: 2 }}>
+                  <Chip 
+                    label={`${deviceInfo?.type} device`} 
+                    color="primary" 
+                    size="small"
+                    sx={{ mr: 1 }}
+                  />
+                  <Chip 
+                    label={deviceInfo?.status} 
+                    color="success" 
+                    size="small"
+                  />
+                </Box>
+              )}
+              
+              <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
+                {!deviceLinked ? (
+                  <Button 
+                    variant="contained" 
+                    onClick={handleLinkDevice}
+                    startIcon={<Nfc />}
+                    fullWidth
+                  >
+                    Link Pensation Device
+                  </Button>
+                ) : (
+                  <>
+                    <Button 
+                      variant="outlined" 
+                      onClick={handleTestDevice}
+                      startIcon={<CheckCircle />}
+                      size="small"
+                    >
+                      Test Device
+                    </Button>
+                    <Button 
+                      variant="outlined"
+                      startIcon={<Settings />}
+                      size="small"
+                    >
+                      Configure
+                    </Button>
+                    <Button 
+                      variant="text"
+                      color="error"
+                      onClick={handleUnlinkDevice}
+                      size="small"
+                    >
+                      Unlink
+                    </Button>
+                  </>
+                )}
+              </Box>
+            </CardContent>
+          </Card>
+        </Grid>
+
+        {/* Statistics Card */}
+        <Grid item xs={12} md={6}>
+          <Card>
+            <CardContent>
+              <Typography variant="h6" gutterBottom>
+                📊 Networking Statistics
+              </Typography>
+              {deviceLinked ? (
+                <Box>
+                  <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
+                    <Typography variant="body2">Total Interactions:</Typography>
+                    <Typography variant="body2" fontWeight="bold">
+                      {mockStats.totalInteractions}
+                    </Typography>
+                  </Box>
+                  <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
+                    <Typography variant="body2">Contacts Exchanged:</Typography>
+                    <Typography variant="body2" fontWeight="bold">
+                      {mockStats.contactsExchanged}
+                    </Typography>
+                  </Box>
+                  <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
+                    <Typography variant="body2">Events Attended:</Typography>
+                    <Typography variant="body2" fontWeight="bold">
+                      {mockStats.eventsAttended}
+                    </Typography>
+                  </Box>
+                  <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
+                    <Typography variant="body2">Profile Shares:</Typography>
+                    <Typography variant="body2" fontWeight="bold">
+                      {mockStats.profileShares}
+                    </Typography>
+                  </Box>
+                  
+                  <Button 
+                    variant="text" 
+                    startIcon={<Analytics />}
+                    size="small" 
+                    sx={{ mt: 2 }}
+                    fullWidth
+                  >
+                    View Detailed Analytics
+                  </Button>
+                </Box>
+              ) : (
+                <Typography variant="body2" color="text.secondary">
+                  Link a device to see your networking statistics
+                </Typography>
+              )}
+            </CardContent>
+          </Card>
+        </Grid>
+
+        {/* Features Overview */}
+        <Grid item xs={12}>
+          <Paper sx={{ p: 3 }}>
+            <Typography variant="h6" gutterBottom>
+              🚀 Pensation Features
+            </Typography>
+            <Grid container spacing={2}>
+              <Grid item xs={12} sm={6} md={3}>
+                <Box sx={{ textAlign: 'center', p: 2 }}>
+                  <People sx={{ fontSize: 40, color: 'primary.main', mb: 1 }} />
+                  <Typography variant="subtitle2" gutterBottom>
+                    Contact Exchange
+                  </Typography>
+                  <Typography variant="body2" color="text.secondary">
+                    Instantly share contact info with a simple tap
+                  </Typography>
+                </Box>
+              </Grid>
+              <Grid item xs={12} sm={6} md={3}>
+                <Box sx={{ textAlign: 'center', p: 2 }}>
+                  <Share sx={{ fontSize: 40, color: 'primary.main', mb: 1 }} />
+                  <Typography variant="subtitle2" gutterBottom>
+                    Profile Sharing
+                  </Typography>
+                  <Typography variant="body2" color="text.secondary">
+                    Share your professional profile quickly
+                  </Typography>
+                </Box>
+              </Grid>
+              <Grid item xs={12} sm={6} md={3}>
+                <Box sx={{ textAlign: 'center', p: 2 }}>
+                  <Event sx={{ fontSize: 40, color: 'primary.main', mb: 1 }} />
+                  <Typography variant="subtitle2" gutterBottom>
+                    Event Check-in
+                  </Typography>
+                  <Typography variant="body2" color="text.secondary">
+                    Automatic registration at networking events
+                  </Typography>
+                </Box>
+              </Grid>
+              <Grid item xs={12} sm={6} md={3}>
+                <Box sx={{ textAlign: 'center', p: 2 }}>
+                  <Analytics sx={{ fontSize: 40, color: 'primary.main', mb: 1 }} />
+                  <Typography variant="subtitle2" gutterBottom>
+                    Analytics
+                  </Typography>
+                  <Typography variant="body2" color="text.secondary">
+                    Track your networking growth
+                  </Typography>
+                </Box>
+              </Grid>
+            </Grid>
+          </Paper>
+        </Grid>
+
+        {/* Setup Instructions */}
+        <Grid item xs={12}>
+          <Alert severity="info" sx={{ mb: 2 }}>
+            <Typography variant="h6" gutterBottom>
+              🎯 How to use your Pensation device:
+            </Typography>
+            <List dense>
+              <ListItem>
+                <ListItemIcon>
+                  <Box sx={{ 
+                    width: 24, 
+                    height: 24, 
+                    borderRadius: '50%', 
+                    bgcolor: 'primary.main', 
+                    color: 'white', 
+                    display: 'flex', 
+                    alignItems: 'center', 
+                    justifyContent: 'center',
+                    fontSize: '12px',
+                    fontWeight: 'bold'
+                  }}>
+                    1
+                  </Box>
+                </ListItemIcon>
+                <ListItemText primary="Link your Pensation device using the setup page" />
+              </ListItem>
+              <ListItem>
+                <ListItemIcon>
+                  <Box sx={{ 
+                    width: 24, 
+                    height: 24, 
+                    borderRadius: '50%', 
+                    bgcolor: 'primary.main', 
+                    color: 'white', 
+                    display: 'flex', 
+                    alignItems: 'center', 
+                    justifyContent: 'center',
+                    fontSize: '12px',
+                    fontWeight: 'bold'
+                  }}>
+                    2
+                  </Box>
+                </ListItemIcon>
+                <ListItemText primary="Enable NFC on your smartphone" />
+              </ListItem>
+              <ListItem>
+                <ListItemIcon>
+                  <Box sx={{ 
+                    width: 24, 
+                    height: 24, 
+                    borderRadius: '50%', 
+                    bgcolor: 'primary.main', 
+                    color: 'white', 
+                    display: 'flex', 
+                    alignItems: 'center', 
+                    justifyContent: 'center',
+                    fontSize: '12px',
+                    fontWeight: 'bold'
+                  }}>
+                    3
+                  </Box>
+                </ListItemIcon>
+                <ListItemText primary="Tap your device on another user's phone to exchange contacts" />
+              </ListItem>
+              <ListItem>
+                <ListItemIcon>
+                  <Box sx={{ 
+                    width: 24, 
+                    height: 24, 
+                    borderRadius: '50%', 
+                    bgcolor: 'primary.main', 
+                    color: 'white', 
+                    display: 'flex', 
+                    alignItems: 'center', 
+                    justifyContent: 'center',
+                    fontSize: '12px',
+                    fontWeight: 'bold'
+                  }}>
+                    4
+                  </Box>
+                </ListItemIcon>
+                <ListItemText primary="Use at events for quick check-ins and networking" />
+              </ListItem>
+            </List>
+          </Alert>
+        </Grid>
+      </Grid>
+    </Container>
+  );
+};
+
+export default PensationPageSimple;

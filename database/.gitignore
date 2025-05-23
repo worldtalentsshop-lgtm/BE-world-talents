@@ -1,0 +1,35 @@
+# =====================================
+# DATABASE DIRECTORY .GITIGNORE
+# =====================================
+
+# Database data files
+data/
+mysql-data/
+*.sql.backup
+
+# Database dumps
+*.dump
+*.sql
+backup-*.sql
+dump-*.sql
+
+# Migration backups
+migrations/backup/
+
+# Seed data backups
+seeds/backup/
+
+# Local database configs
+config.local.js
+database.local.json
+
+# Temporary files
+temp/
+tmp/
+
+# Logs
+*.log
+
+# Editor files
+.vscode/
+.idea/

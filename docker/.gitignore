@@ -1,0 +1,37 @@
+# =====================================
+# DOCKER DIRECTORY .GITIGNORE
+# =====================================
+
+# Docker data volumes
+data/
+volumes/
+mysql-data/
+
+# Docker Compose overrides
+docker-compose.override.yml
+docker-compose.local.yml
+docker-compose.dev.yml
+docker-compose.prod.local.yml
+
+# Environment files
+.env
+.env.local
+.env.development
+.env.production
+.env.staging
+
+# Docker build logs
+*.log
+build.log
+
+# Temporary files
+temp/
+tmp/
+
+# Backup files
+*.backup
+*.bak
+
+# Editor files
+.vscode/
+.idea/

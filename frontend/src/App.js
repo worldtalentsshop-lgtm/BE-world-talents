@@ -1,0 +1,79 @@
+import React, { useEffect } from 'react';
+import { Routes, Route, Navigate } from 'react-router-dom';
+import { useDispatch, useSelector } from 'react-redux';
+
+// Pages
+import HomePage from './pages/HomePage';
+import LoginPage from './pages/LoginPage';
+import RegisterPage from './pages/RegisterPage';
+import DashboardPage from './pages/DashboardPage';
+import ProfilePage from './pages/ProfilePage';
+import EventsPage from './pages/EventsPage';
+import EventDetailPage from './pages/EventDetailPage';
+import ContactsPage from './pages/ContactsPage';
+import NetworkPage from './pages/NetworkPage';
+import SettingsPage from './pages/SettingsPage';
+import PensationPage from './pages/PensationPageSimple';
+import PensationSetupPage from './pages/PensationSetupPageSimple';
+
+// Layouts
+import MainLayout from './components/layout/MainLayout';
+import AuthLayout from './components/layout/AuthLayout';
+
+// Components
+import PrivateRoute from './components/common/PrivateRoute';
+import LoadingScreen from './components/common/LoadingScreen';
+
+// Actions
+import { checkAuth, setNotLoading } from './store/slices/authSlice';
+
+function App() {
+  const dispatch = useDispatch();
+  const { isLoading, isAuthenticated } = useSelector((state) => state.auth);
+
+  useEffect(() => {
+    // Only check auth if there's a token in localStorage
+    const token = localStorage.getItem('token');
+    if (token) {
+      dispatch(checkAuth());
+    } else {
+      // If no token, set loading to false immediately
+      dispatch(setNotLoading());
+    }
+  }, [dispatch]);
+
+  if (isLoading) {
+    return <LoadingScreen />;
+  }
+
+  return (
+    <Routes>
+      {/* Public routes */}
+      <Route path="/" element={<HomePage />} />
+      <Route path="/pensation/setup" element={<PensationSetupPage />} />
+      
+      {/* Auth routes */}
+      <Route element={<AuthLayout />}>
+        <Route path="/login" element={isAuthenticated ? <Navigate to="/dashboard" /> : <LoginPage />} />
+        <Route path="/register" element={isAuthenticated ? <Navigate to="/dashboard" /> : <RegisterPage />} />
+      </Route>
+
+      {/* Private routes */}
+      <Route element={<PrivateRoute><MainLayout /></PrivateRoute>}>
+        <Route path="/dashboard" element={<DashboardPage />} />
+        <Route path="/profile/:userId?" element={<ProfilePage />} />
+        <Route path="/events" element={<EventsPage />} />
+        <Route path="/events/:eventId" element={<EventDetailPage />} />
+        <Route path="/contacts" element={<ContactsPage />} />
+        <Route path="/network" element={<NetworkPage />} />
+        <Route path="/pensation" element={<PensationPage />} />
+        <Route path="/settings" element={<SettingsPage />} />
+      </Route>
+
+      {/* Catch all */}
+      <Route path="*" element={<Navigate to="/" />} />
+    </Routes>
+  );
+}
+
+export default App;
