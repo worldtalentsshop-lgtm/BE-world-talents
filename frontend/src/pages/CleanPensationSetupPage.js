@@ -378,6 +378,55 @@ const CleanPensationSetupPage = () => {
                   <Typography variant="body1" sx={{ mb: 3 }}>
                     This is your Pensation device <strong>{pensationInfo.pensationId}</strong>
                   </Typography>
+                  
+                  {/* Shareable Link Section */}
+                  <Box sx={{ 
+                    bgcolor: 'grey.100', 
+                    p: 2, 
+                    borderRadius: 1, 
+                    mb: 3,
+                    border: '1px dashed',
+                    borderColor: 'primary.main'
+                  }}>
+                    <Typography variant="subtitle2" gutterBottom color="primary">
+                      📤 Share Your Professional Profile
+                    </Typography>
+                    <Typography variant="body2" sx={{ mb: 1 }}>
+                      Anyone can scan your device or visit this link to see your professional profile:
+                    </Typography>
+                    <Box sx={{ 
+                      display: 'flex', 
+                      alignItems: 'center', 
+                      bgcolor: 'white', 
+                      p: 1, 
+                      borderRadius: 1,
+                      border: '1px solid',
+                      borderColor: 'grey.300'
+                    }}>
+                      <Typography 
+                        variant="body2" 
+                        sx={{ 
+                          flex: 1, 
+                          fontFamily: 'monospace',
+                          fontSize: '0.75rem',
+                          wordBreak: 'break-all'
+                        }}
+                      >
+                        {window.location.href}
+                      </Typography>
+                      <Button
+                        size="small"
+                        onClick={() => {
+                          navigator.clipboard.writeText(window.location.href);
+                          toast.success('Link copied to clipboard!');
+                        }}
+                        sx={{ ml: 1, minWidth: 'auto' }}
+                      >
+                        📋 Copy
+                      </Button>
+                    </Box>
+                  </Box>
+                  
                   <Box sx={{ display: 'flex', gap: 2, justifyContent: 'center', flexWrap: 'wrap' }}>
                     <Button
                       variant="contained"

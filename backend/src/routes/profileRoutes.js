@@ -27,11 +27,6 @@ router.put('/:userId',
   profileController.updateProfile
 );
 
-// Debug endpoint - Update profile without validation (TEMPORARY)
-router.put('/:userId/debug', 
-  profileController.updateProfile
-);
-
 // Skills management
 router.post('/:userId/skills', 
   profileController.addSkill

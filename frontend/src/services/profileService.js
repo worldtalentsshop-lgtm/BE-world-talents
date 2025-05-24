@@ -8,8 +8,7 @@ const profileService = {
   updateProfile: (userId, profileData) => {
     console.log('🔧 ProfileService: Updating profile for user', userId);
     console.log('📊 ProfileService: Data being sent:', JSON.stringify(profileData, null, 2));
-    // Temporarily use debug endpoint to bypass validation
-    return api.put(`/profiles/${userId}/debug`, profileData);
+    return api.put(`/profiles/${userId}`, profileData);
   },
 
   searchProfiles: (params) => {

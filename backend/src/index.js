@@ -18,6 +18,7 @@ const contactRoutes = require('./routes/contactRoutes');
 const pensationRoutes = require('./routes/pensationRoutes');
 const nfcRoutes = require('./routes/nfcRoutes');
 const nfcTestRoutes = require('./routes/nfcTestRoutes');
+const notificationRoutes = require('./routes/notificationRoutes');
 
 // Initialize Express app
 const app = express();
@@ -47,6 +48,7 @@ app.use('/api/profiles', profileRoutes);
 app.use('/api/events', eventRoutes);
 app.use('/api/contacts', contactRoutes);
 app.use('/api/pensation', pensationRoutes);
+app.use('/api/notifications', notificationRoutes);
 
 // Public NFC routes (without /api prefix for clean URLs)
 app.use('/nfc', nfcRoutes);

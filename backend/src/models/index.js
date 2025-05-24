@@ -4,6 +4,7 @@ const Profile = require('./Profile');
 const Event = require('./Event');
 const Contact = require('./Contact');
 const PensationInteraction = require('./PensationInteraction');
+const Notification = require('./Notification');
 
 // Define associations
 
@@ -109,6 +110,26 @@ PensationInteraction.belongsTo(Event, {
   as: 'event'
 });
 
+// User - Notifications
+User.hasMany(Notification, { 
+  foreignKey: 'userId',
+  as: 'notifications',
+  onDelete: 'CASCADE'
+});
+User.hasMany(Notification, { 
+  foreignKey: 'fromUserId',
+  as: 'sentNotifications',
+  onDelete: 'CASCADE'
+});
+Notification.belongsTo(User, { 
+  foreignKey: 'userId',
+  as: 'user'
+});
+Notification.belongsTo(User, { 
+  foreignKey: 'fromUserId',
+  as: 'fromUser'
+});
+
 module.exports = {
   sequelize,
   User,
@@ -116,5 +137,6 @@ module.exports = {
   Event,
   Contact,
   PensationInteraction,
-  EventAttendee
+  EventAttendee,
+  Notification
 };

@@ -6,7 +6,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import HomePage from './pages/HomePage';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
-import DashboardPage from './pages/DashboardPage';
+import DashboardPage from './pages/RealisticDashboard';
 import ProfilePage from './pages/ProfilePage';
 import EventsPage from './pages/EventsPage';
 import EventDetailPage from './pages/EventDetailPage';
@@ -16,6 +16,7 @@ import SettingsPage from './pages/SettingsPage';
 import PensationPage from './pages/PensationPageSimple';
 import PensationSetupPage from './pages/CleanPensationSetupPage';
 import DevDebugPage from './pages/DevDebugPage';
+import NotificationsPage from './pages/NotificationsPage';
 
 // Layouts
 import MainLayout from './components/layout/MainLayout';
@@ -69,6 +70,7 @@ function App() {
         <Route path="/contacts" element={<ContactsPage />} />
         <Route path="/network" element={<NetworkPage />} />
         <Route path="/pensation" element={<PensationPage />} />
+        <Route path="/notifications" element={<NotificationsPage />} />
         <Route path="/settings" element={<SettingsPage />} />
       </Route>
 

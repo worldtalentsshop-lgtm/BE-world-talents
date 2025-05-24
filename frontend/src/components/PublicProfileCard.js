@@ -47,15 +47,38 @@ const PublicProfileCard = ({ user, pensationId, isAuthenticated, currentUser }) 
     }
   };
 
-  const handleConnect = () => {
+  const handleConnect = async () => {
     if (!isAuthenticated) {
       toast.error('Please login to connect with this person');
       navigate('/login?from=pensation');
       return;
     }
     
-    // TODO: Implement connect functionality
-    toast.success(`Connection request sent to ${user.name}!`);
+    try {
+      // Send connection request via API
+      const response = await fetch('http://localhost:3001/api/notifications/connection-request', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${localStorage.getItem('token')}`
+        },
+        body: JSON.stringify({
+          targetUserId: user.id,
+          pensationId: pensationId
+        })
+      });
+      
+      const data = await response.json();
+      
+      if (response.ok) {
+        toast.success(`Connection request sent to ${user.name}!`);
+      } else {
+        toast.error(data.error || 'Failed to send connection request');
+      }
+    } catch (error) {
+      console.error('Error sending connection request:', error);
+      toast.error('Failed to send connection request');
+    }
   };
 
   const handleViewFullProfile = () => {

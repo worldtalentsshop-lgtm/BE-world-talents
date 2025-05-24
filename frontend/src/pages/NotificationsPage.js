@@ -1,0 +1,253 @@
+import React, { useState, useEffect } from 'react';
+import {
+  Container,
+  Typography,
+  List,
+  ListItem,
+  ListItemText,
+  ListItemAvatar,
+  Avatar,
+  Button,
+  Box,
+  Chip,
+  Divider,
+  Alert,
+  Paper,
+  Tab,
+  Tabs
+} from '@mui/material';
+import {
+  Person,
+  CheckCircle,
+  Event,
+  Nfc,
+  Notifications
+} from '@mui/icons-material';
+import toast from 'react-hot-toast';
+
+const NotificationsPage = () => {
+  const [notifications, setNotifications] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [activeTab, setActiveTab] = useState(0);
+
+  useEffect(() => {
+    fetchNotifications();
+  }, [activeTab]);
+
+  const fetchNotifications = async () => {
+    try {
+      setLoading(true);
+      const unreadOnly = activeTab === 1 ? '?unreadOnly=true' : '';
+      const response = await fetch(`http://localhost:3001/api/notifications${unreadOnly}`, {
+        headers: {
+          'Authorization': `Bearer ${localStorage.getItem('token')}`
+        }
+      });
+      
+      if (response.ok) {
+        const data = await response.json();
+        setNotifications(data.data.notifications || []);
+      }
+    } catch (error) {
+      console.error('Error fetching notifications:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleMarkAsRead = async (notificationId) => {
+    try {
+      const response = await fetch(`http://localhost:3001/api/notifications/${notificationId}/read`, {
+        method: 'PUT',
+        headers: {
+          'Authorization': `Bearer ${localStorage.getItem('token')}`
+        }
+      });
+      
+      if (response.ok) {
+        fetchNotifications();
+      }
+    } catch (error) {
+      console.error('Error marking notification as read:', error);
+    }
+  };
+
+  const handleMarkAllAsRead = async () => {
+    try {
+      const response = await fetch('http://localhost:3001/api/notifications/read-all', {
+        method: 'PUT',
+        headers: {
+          'Authorization': `Bearer ${localStorage.getItem('token')}`
+        }
+      });
+      
+      if (response.ok) {
+        toast.success('All notifications marked as read');
+        fetchNotifications();
+      }
+    } catch (error) {
+      console.error('Error marking all notifications as read:', error);
+    }
+  };
+
+  const handleConnectionAction = async (notificationId, action) => {
+    try {
+      const response = await fetch(`http://localhost:3001/api/notifications/${notificationId}/connection-action`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${localStorage.getItem('token')}`
+        },
+        body: JSON.stringify({ action })
+      });
+      
+      if (response.ok) {
+        toast.success(`Connection ${action}ed successfully!`);
+        fetchNotifications();
+      } else {
+        const data = await response.json();
+        toast.error(data.error || `Failed to ${action} connection`);
+      }
+    } catch (error) {
+      console.error('Error handling connection action:', error);
+      toast.error('Failed to process request');
+    }
+  };
+
+  const getNotificationIcon = (type) => {
+    switch (type) {
+      case 'connection_request': return <Person />;
+      case 'connection_accepted': return <CheckCircle />;
+      case 'event_invitation': return <Event />;
+      case 'pensation_interaction': return <Nfc />;
+      default: return <Notifications />;
+    }
+  };
+
+  const getNotificationColor = (type) => {
+    switch (type) {
+      case 'connection_request': return 'primary.main';
+      case 'connection_accepted': return 'success.main';
+      case 'event_invitation': return 'info.main';
+      case 'pensation_interaction': return 'secondary.main';
+      default: return 'grey.500';
+    }
+  };
+
+  return (
+    <Container maxWidth="md" sx={{ py: 4 }}>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
+        <Typography variant="h4">Notifications</Typography>
+        <Button variant="outlined" onClick={handleMarkAllAsRead}>
+          Mark All as Read
+        </Button>
+      </Box>
+
+      <Paper sx={{ mb: 3 }}>
+        <Tabs 
+          value={activeTab} 
+          onChange={(e, newValue) => setActiveTab(newValue)}
+          variant="fullWidth"
+        >
+          <Tab label="All Notifications" />
+          <Tab label="Unread Only" />
+        </Tabs>
+      </Paper>
+
+      {loading ? (
+        <Typography>Loading notifications...</Typography>
+      ) : notifications.length === 0 ? (
+        <Alert severity="info">
+          {activeTab === 1 ? 'No unread notifications' : 'No notifications yet. Start networking to see updates here!'}
+        </Alert>
+      ) : (
+        <Paper>
+          <List>
+            {notifications.map((notification, index) => (
+              <React.Fragment key={notification.id}>
+                <ListItem
+                  alignItems="flex-start"
+                  sx={{ 
+                    bgcolor: notification.isRead ? 'transparent' : 'action.hover',
+                    py: 2
+                  }}
+                >
+                  <ListItemAvatar>
+                    <Avatar sx={{ bgcolor: getNotificationColor(notification.type) }}>
+                      {getNotificationIcon(notification.type)}
+                    </Avatar>
+                  </ListItemAvatar>
+                  <ListItemText
+                    primary={
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
+                        <Typography variant="h6" sx={{ flex: 1 }}>
+                          {notification.title}
+                        </Typography>
+                        {!notification.isRead && (
+                          <Chip size="small" label="New" color="primary" />
+                        )}
+                      </Box>
+                    }
+                    secondary={
+                      <Box>
+                        <Typography variant="body1" color="text.primary" sx={{ mb: 1 }}>
+                          {notification.message}
+                        </Typography>
+                        
+                        {notification.fromUser && (
+                          <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+                            From: {notification.fromUser.firstName} {notification.fromUser.lastName}
+                          </Typography>
+                        )}
+                        
+                        <Typography variant="caption" color="text.secondary">
+                          {new Date(notification.createdAt).toLocaleString()}
+                        </Typography>
+                        
+                        {/* Connection Request Actions */}
+                        {notification.type === 'connection_request' && 
+                         notification.isActionRequired && 
+                         !notification.actionTaken && (
+                          <Box sx={{ mt: 2, display: 'flex', gap: 1 }}>
+                            <Button
+                              variant="contained"
+                              onClick={() => handleConnectionAction(notification.id, 'accept')}
+                            >
+                              Accept Connection
+                            </Button>
+                            <Button
+                              variant="outlined"
+                              onClick={() => handleConnectionAction(notification.id, 'reject')}
+                            >
+                              Decline
+                            </Button>
+                          </Box>
+                        )}
+                        
+                        {/* Mark as Read Button */}
+                        {!notification.isRead && (
+                          <Box sx={{ mt: 2 }}>
+                            <Button
+                              size="small"
+                              variant="text"
+                              onClick={() => handleMarkAsRead(notification.id)}
+                            >
+                              Mark as Read
+                            </Button>
+                          </Box>
+                        )}
+                      </Box>
+                    }
+                  />
+                </ListItem>
+                {index < notifications.length - 1 && <Divider />}
+              </React.Fragment>
+            ))}
+          </List>
+        </Paper>
+      )}
+    </Container>
+  );
+};
+
+export default NotificationsPage;
