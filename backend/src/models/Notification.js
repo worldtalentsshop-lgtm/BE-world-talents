@@ -11,7 +11,7 @@ const Notification = sequelize.define('Notification', {
     type: DataTypes.INTEGER,
     allowNull: false,
     references: {
-      model: 'User',
+      model: 'users',
       key: 'id'
     }
   },
@@ -19,7 +19,7 @@ const Notification = sequelize.define('Notification', {
     type: DataTypes.INTEGER,
     allowNull: true,
     references: {
-      model: 'User', 
+      model: 'users', 
       key: 'id'
     }
   },
@@ -63,6 +63,8 @@ const Notification = sequelize.define('Notification', {
     type: DataTypes.DATE,
     allowNull: true
   }
+}, {
+  tableName: 'notifications'
 });
 
 module.exports = Notification;

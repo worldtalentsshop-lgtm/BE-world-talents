@@ -11,7 +11,7 @@ const Contact = sequelize.define('Contact', {
     type: DataTypes.INTEGER,
     allowNull: false,
     references: {
-      model: 'User',
+      model: 'users',
       key: 'id'
     }
   },
@@ -19,7 +19,7 @@ const Contact = sequelize.define('Contact', {
     type: DataTypes.INTEGER,
     allowNull: false,
     references: {
-      model: 'User',
+      model: 'users',
       key: 'id'
     }
   },
@@ -64,6 +64,7 @@ const Contact = sequelize.define('Contact', {
     defaultValue: false
   }
 }, {
+  tableName: 'contacts',
   indexes: [
     {
       unique: true,

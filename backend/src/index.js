@@ -121,13 +121,13 @@ const startServer = async () => {
     await database.authenticate();
     logger.info('Database connection established successfully');
     
-    // Sync database models - using force in development to fix key issues
+    // Sync database models - recreando con force para aplicar snake_case
     if (config.nodeEnv === 'development') {
-      // In development, force recreate tables to fix key limit issues
+      // TEMPORAL: forzar recreación para aplicar nombres snake_case
       await database.sync({ force: true });
-      logger.info('Database models force synchronized (development mode)');
+      logger.info('Database models force synchronized (applying snake_case names)');
     } else {
-      // In production, use safer alter
+      // En producción, usar alter más seguro
       await database.sync({ alter: false });
       logger.info('Database models synchronized (production mode)');
     }

@@ -15,7 +15,7 @@ const PensationInteraction = sequelize.define('PensationInteraction', {
     type: DataTypes.INTEGER,
     allowNull: false,
     references: {
-      model: 'User',
+      model: 'users',
       key: 'id'
     }
   },
@@ -33,7 +33,7 @@ const PensationInteraction = sequelize.define('PensationInteraction', {
     type: DataTypes.INTEGER,
     allowNull: true,
     references: {
-      model: 'User',
+      model: 'users',
       key: 'id'
     }
   },
@@ -41,7 +41,7 @@ const PensationInteraction = sequelize.define('PensationInteraction', {
     type: DataTypes.INTEGER,
     allowNull: true,
     references: {
-      model: 'Event',
+      model: 'events',
       key: 'id'
     }
   },
@@ -63,6 +63,8 @@ const PensationInteraction = sequelize.define('PensationInteraction', {
     type: DataTypes.STRING,
     allowNull: true
   }
+}, {
+  tableName: 'pensation_interactions'
 });
 
 module.exports = PensationInteraction;

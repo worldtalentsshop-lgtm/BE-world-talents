@@ -12,7 +12,7 @@ const Profile = sequelize.define('Profile', {
     allowNull: false,
     unique: true,
     references: {
-      model: 'User',
+      model: 'users',
       key: 'id'
     }
   },
@@ -97,6 +97,8 @@ const Profile = sequelize.define('Profile', {
     type: DataTypes.TEXT('long'), // Cambiar a TEXT largo para base64
     allowNull: true
   }
+}, {
+  tableName: 'profiles'
 });
 
 module.exports = Profile;

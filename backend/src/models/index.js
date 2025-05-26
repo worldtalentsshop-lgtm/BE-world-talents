@@ -65,6 +65,7 @@ const EventAttendee = sequelize.define('EventAttendee', {
     defaultValue: false
   }
 }, {
+  tableName: 'event_attendees',
   timestamps: true
 });
 

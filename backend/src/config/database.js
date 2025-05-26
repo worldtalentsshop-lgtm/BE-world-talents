@@ -14,7 +14,7 @@ const sequelize = new Sequelize(
     define: {
       timestamps: true,
       underscored: true,
-      freezeTableName: true
+      freezeTableName: false  // Cambiado a false
     }
   }
 );
