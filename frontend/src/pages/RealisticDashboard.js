@@ -35,6 +35,8 @@ import {
   LocationOn
 } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
+import dashboardService from '../services/dashboardService';
+import profileService from '../services/profileService';
 import toast from 'react-hot-toast';
 
 const RealisticDashboard = () => {
@@ -49,6 +51,8 @@ const RealisticDashboard = () => {
       totalConnections: 0,
       totalInteractions: 0,
       profileViews: 0,
+      pendingRequests: 0,
+      unreadNotifications: 0,
       deviceActive: false
     },
     loading: true
@@ -62,36 +66,29 @@ const RealisticDashboard = () => {
 
   const fetchDashboardData = async () => {
     try {
-      const token = localStorage.getItem('token');
-      const headers = {
-        'Authorization': `Bearer ${token}`,
-        'Content-Type': 'application/json'
-      };
+      // Fetch dashboard statistics from the new endpoint
+      const dashboardRes = await dashboardService.getDashboardStats();
+      const notificationsRes = await fetch(`http://localhost:3001/api/notifications?limit=5`, { 
+        headers: {
+          'Authorization': `Bearer ${localStorage.getItem('token')}`,
+          'Content-Type': 'application/json'
+        }
+      });
 
-      // Fetch multiple data sources in parallel
-      const [profileRes, notificationsRes] = await Promise.all([
-        fetch(`http://localhost:3001/api/profiles/${user.id}`, { headers }),
-        fetch(`http://localhost:3001/api/notifications?limit=5`, { headers })
-      ]);
-
-      const profileData = profileRes.ok ? await profileRes.json() : null;
+      const dashboardData = dashboardRes.data.data;
       const notificationsData = notificationsRes.ok ? await notificationsRes.json() : { data: { notifications: [] } };
 
       setDashboardData({
-        profile: profileData?.data,
+        profile: dashboardData.profile,
         notifications: notificationsData.data.notifications || [],
-        recentInteractions: [], // Mock for now
-        stats: {
-          totalConnections: Math.floor(Math.random() * 25) + 5,
-          totalInteractions: Math.floor(Math.random() * 50) + 10,
-          profileViews: Math.floor(Math.random() * 100) + 20,
-          deviceActive: !!profileData?.data?.pensationId
-        },
+        recentInteractions: dashboardData.recentInteractions || [],
+        stats: dashboardData.stats,
         loading: false
       });
 
     } catch (error) {
       console.error('Error fetching dashboard data:', error);
+      toast.error('Failed to load dashboard data');
       setDashboardData(prev => ({ ...prev, loading: false }));
     }
   };
@@ -125,8 +122,11 @@ const RealisticDashboard = () => {
           <Card sx={{ height: '100%' }}>
             <CardContent>
               <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
-                <Avatar sx={{ width: 60, height: 60, mr: 2, bgcolor: 'primary.main' }}>
-                  {user.firstName[0]}{user.lastName[0]}
+                <Avatar 
+                  src={profile?.profilePicture ? profileService.getProfilePictureUrl(profile.profilePicture) : null}
+                  sx={{ width: 60, height: 60, mr: 2, bgcolor: 'primary.main' }}
+                >
+                  {!profile?.profilePicture && `${user.firstName[0]}${user.lastName[0]}`}
                 </Avatar>
                 <Box sx={{ flex: 1 }}>
                   <Typography variant="h6">
@@ -298,78 +298,127 @@ const RealisticDashboard = () => {
           </Card>
         </Grid>
 
-        {/* Quick Actions */}
+        {/* Recent Interactions */}
         <Grid item xs={12} md={6}>
           <Card sx={{ height: 400 }}>
             <CardContent>
+              <Typography variant="h6" gutterBottom>Recent Interactions</Typography>
+              
+              {recentInteractions.length === 0 ? (
+                <Alert severity="info">
+                  No recent interactions. Use your Pensation device to start networking!
+                </Alert>
+              ) : (
+                <List>
+                  {recentInteractions.slice(0, 4).map((interaction, index) => (
+                    <React.Fragment key={interaction.id}>
+                      <ListItem alignItems="flex-start" sx={{ px: 0 }}>
+                        <ListItemAvatar>
+                          <Avatar 
+                            src={interaction.user?.profile?.profilePicture ? 
+                              profileService.getProfilePictureUrl(interaction.user.profile.profilePicture) : null}
+                            sx={{ bgcolor: 'secondary.main' }}
+                          >
+                            {!interaction.user?.profile?.profilePicture && 
+                              `${interaction.user?.firstName?.[0] || ''}${interaction.user?.lastName?.[0] || ''}`}
+                          </Avatar>
+                        </ListItemAvatar>
+                        <ListItemText
+                          primary={
+                            <Typography variant="body2">
+                              {interaction.user?.firstName} {interaction.user?.lastName}
+                            </Typography>
+                          }
+                          secondary={
+                            <Box>
+                              <Typography variant="body2" color="text.secondary">
+                                {interaction.type === 'contact_exchange' ? '🤝 Contact exchanged' : 
+                                 interaction.type === 'profile_view' ? '👁️ Viewed profile' : 
+                                 '🔗 Connected via Pensation'}
+                              </Typography>
+                              {interaction.location && (
+                                <Typography variant="caption" color="text.secondary">
+                                  📍 {interaction.location}
+                                </Typography>
+                              )}
+                              <Typography variant="caption" color="text.secondary" display="block">
+                                {new Date(interaction.date).toLocaleDateString()}
+                              </Typography>
+                            </Box>
+                          }
+                        />
+                      </ListItem>
+                      {index < recentInteractions.length - 1 && <Divider />}
+                    </React.Fragment>
+                  ))}
+                </List>
+              )}
+            </CardContent>
+          </Card>
+        </Grid>
+
+        {/* Quick Actions */}
+        <Grid item xs={12}>
+          <Card>
+            <CardContent>
               <Typography variant="h6" gutterBottom>Quick Actions</Typography>
               <Grid container spacing={2}>
-                <Grid item xs={12}>
+                <Grid item xs={12} sm={6} md={3}>
                   <Button
                     variant="outlined"
                     fullWidth
                     startIcon={<Person />}
                     onClick={() => navigate('/profile')}
-                    sx={{ mb: 2 }}
                   >
                     Edit Profile
                   </Button>
                 </Grid>
-                <Grid item xs={12}>
+                <Grid item xs={12} sm={6} md={3}>
                   <Button
                     variant="outlined"
                     fullWidth
                     startIcon={<Nfc />}
                     onClick={() => navigate('/pensation')}
-                    sx={{ mb: 2 }}
                   >
-                    Manage Pensation Device
+                    Manage Device
                   </Button>
                 </Grid>
-                <Grid item xs={12}>
+                <Grid item xs={12} sm={6} md={3}>
                   <Button
                     variant="outlined"
                     fullWidth
                     startIcon={<Notifications />}
                     onClick={() => navigate('/notifications')}
-                    sx={{ mb: 2 }}
                   >
-                    View Notifications
+                    Notifications
+                    {stats.unreadNotifications > 0 && (
+                      <Chip 
+                        label={stats.unreadNotifications} 
+                        size="small" 
+                        color="error" 
+                        sx={{ ml: 1 }} 
+                      />
+                    )}
                   </Button>
                 </Grid>
-                {/* Temporarily disabled - not fully implemented */}
-                {/* <Grid item xs={12}>
+                <Grid item xs={12} sm={6} md={3}>
                   <Button
-                    variant="outlined"
+                    variant={stats.pendingRequests > 0 ? "contained" : "outlined"}
                     fullWidth
                     startIcon={<People />}
-                    onClick={() => navigate('/network')}
-                    sx={{ mb: 2 }}
+                    onClick={() => navigate('/notifications')}
                   >
-                    Find People
+                    Connection Requests
+                    {stats.pendingRequests > 0 && (
+                      <Chip 
+                        label={stats.pendingRequests} 
+                        size="small" 
+                        color="primary" 
+                        sx={{ ml: 1 }} 
+                      />
+                    )}
                   </Button>
                 </Grid>
-                <Grid item xs={12}>
-                  <Button
-                    variant="outlined"
-                    fullWidth
-                    startIcon={<Event />}
-                    onClick={() => navigate('/events')}
-                    sx={{ mb: 2 }}
-                  >
-                    Browse Events
-                  </Button>
-                </Grid>
-                <Grid item xs={12}>
-                  <Button
-                    variant="outlined"
-                    fullWidth
-                    startIcon={<ContactMail />}
-                    onClick={() => navigate('/contacts')}
-                  >
-                    My Contacts
-                  </Button>
-                </Grid> */}
               </Grid>
             </CardContent>
           </Card>
