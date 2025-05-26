@@ -84,3 +84,8 @@ private/
 # Backup files
 *.backup
 *.bak
+
+# Uploads directory (keep structure but ignore files)
+uploads/*
+!uploads/.gitkeep
+!uploads/profile-pictures/.gitkeep

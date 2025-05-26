@@ -29,6 +29,29 @@ const profileService = {
 
   updateAvailability: (userId, availability) => {
     return api.put(`/profiles/${userId}/availability`, { availability });
+  },
+
+  uploadProfilePicture: (userId, file) => {
+    const formData = new FormData();
+    formData.append('profilePicture', file);
+    
+    return api.post(`/profiles/${userId}/picture`, formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    });
+  },
+
+  getProfilePictureUrl: (filename) => {
+    if (!filename) return null;
+    
+    // If it's already a data URI (base64), return as is
+    if (filename.startsWith('data:')) {
+      return filename;
+    }
+    
+    // Otherwise, construct URL (legacy support)
+    return `${process.env.REACT_APP_API_URL}/uploads/profile-pictures/${filename}`;
   }
 };
 

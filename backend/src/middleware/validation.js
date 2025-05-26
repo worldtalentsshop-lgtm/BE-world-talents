@@ -110,8 +110,12 @@ exports.validateUpdateProfile = [
     .withMessage('Please provide a valid URL'),
   body('linkedin')
     .optional()
-    .matches(/^https?:\/\/(www\.)?linkedin\.com\/.*/)
-    .withMessage('Please provide a valid LinkedIn URL'),
+    .custom((value) => {
+      if (!value || value.trim() === '') return true;
+      const linkedinRegex = /^(https?:\/\/)?(www\.)?linkedin\.com\/.*|^@?[\w\.-]+$/;
+      return linkedinRegex.test(value);
+    })
+    .withMessage('Please provide a valid LinkedIn URL or username'),
   body('skills')
     .optional()
     .isArray()

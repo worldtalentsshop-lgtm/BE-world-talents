@@ -65,10 +65,11 @@ function App() {
       <Route element={<PrivateRoute><MainLayout /></PrivateRoute>}>
         <Route path="/dashboard" element={<DashboardPage />} />
         <Route path="/profile/:userId?" element={<ProfilePage />} />
-        <Route path="/events" element={<EventsPage />} />
-        <Route path="/events/:eventId" element={<EventDetailPage />} />
-        <Route path="/contacts" element={<ContactsPage />} />
-        <Route path="/network" element={<NetworkPage />} />
+        {/* Temporarily disabled - not fully implemented */}
+        {/* <Route path="/events" element={<EventsPage />} /> */}
+        {/* <Route path="/events/:eventId" element={<EventDetailPage />} /> */}
+        {/* <Route path="/contacts" element={<ContactsPage />} /> */}
+        {/* <Route path="/network" element={<NetworkPage />} /> */}
         <Route path="/pensation" element={<PensationPage />} />
         <Route path="/notifications" element={<NotificationsPage />} />
         <Route path="/settings" element={<SettingsPage />} />

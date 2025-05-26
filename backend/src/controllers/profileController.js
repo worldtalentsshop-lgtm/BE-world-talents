@@ -1,5 +1,6 @@
 const { Profile, User } = require('../models');
 const logger = require('../utils/logger');
+const { deleteOldProfilePicture } = require('../middleware/upload');
 
 // Get profile by user ID
 exports.getProfile = async (req, res, next) => {
@@ -43,12 +44,23 @@ exports.updateProfile = async (req, res, next) => {
 
     let profile = await Profile.findOne({ where: { userId } });
 
+    // If there's a new profile picture, handle the old one
+    if (req.processedFile && profile && profile.profilePicture) {
+      deleteOldProfilePicture(profile.profilePicture);
+    }
+
+    // Prepare update data
+    const updateData = { ...req.body };
+    if (req.processedFile) {
+      updateData.profilePicture = req.processedFile.filename;
+    }
+
     if (!profile) {
       // Create profile if it doesn't exist
-      profile = await Profile.create({ userId, ...req.body });
+      profile = await Profile.create({ userId, ...updateData });
     } else {
       // Update existing profile
-      await profile.update(req.body);
+      await profile.update(updateData);
     }
 
     // Fetch updated profile with user data
@@ -284,6 +296,71 @@ exports.updateAvailability = async (req, res, next) => {
     });
   } catch (error) {
     logger.error('Update availability error:', error);
+    next(error);
+  }
+};
+
+// Upload profile picture
+exports.uploadProfilePicture = async (req, res, next) => {
+  try {
+    const { userId } = req.params;
+
+    // Only allow user to update their own profile
+    if (req.user.id !== parseInt(userId)) {
+      return res.status(403).json({
+        success: false,
+        error: 'You can only update your own profile'
+      });
+    }
+
+    if (!req.processedFile) {
+      return res.status(400).json({
+        success: false,
+        error: 'No image file provided'
+      });
+    }
+
+    let profile = await Profile.findOne({ where: { userId } });
+
+    // Delete old profile picture if exists
+    if (profile && profile.profilePicture) {
+      deleteOldProfilePicture(profile.profilePicture);
+    }
+
+    // Convert image to base64 data URI
+    const fs = require('fs');
+    const imageBuffer = fs.readFileSync(req.processedFile.path);
+    const base64Image = `data:image/jpeg;base64,${imageBuffer.toString('base64')}`;
+
+    if (!profile) {
+      // Create profile if it doesn't exist
+      profile = await Profile.create({ 
+        userId, 
+        profilePicture: base64Image
+      });
+    } else {
+      // Update existing profile
+      await profile.update({ profilePicture: base64Image });
+    }
+
+    // Delete the temp file since we're storing as base64
+    fs.unlinkSync(req.processedFile.path);
+
+    // Fetch updated profile with user data
+    const updatedProfile = await Profile.findOne({
+      where: { userId },
+      include: [{ model: User, as: 'user' }]
+    });
+
+    res.json({
+      success: true,
+      data: {
+        profile: updatedProfile,
+        imageUrl: base64Image
+      }
+    });
+  } catch (error) {
+    logger.error('Upload profile picture error:', error);
     next(error);
   }
 };

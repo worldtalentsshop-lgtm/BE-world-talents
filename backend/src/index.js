@@ -1,6 +1,7 @@
 const express = require('express');
+const path = require('path');
 const cors = require('cors');
-const helmet = require('helmet');
+// const helmet = require('helmet'); // Temporalmente deshabilitado para debugging
 const compression = require('compression');
 const morgan = require('morgan');
 const rateLimit = require('express-rate-limit');
@@ -19,16 +20,41 @@ const pensationRoutes = require('./routes/pensationRoutes');
 const nfcRoutes = require('./routes/nfcRoutes');
 const nfcTestRoutes = require('./routes/nfcTestRoutes');
 const notificationRoutes = require('./routes/notificationRoutes');
+const uploadRoutes = require('./routes/uploadRoutes');
 
 // Initialize Express app
 const app = express();
 
-// Security middleware
-app.use(helmet());
+// Static files middleware (antes que cualquier otro middleware)
+app.use('/api/uploads', express.static(path.join(__dirname, '../uploads'), {
+  setHeaders: (res, path) => {
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+  }
+}));
+
+// CORS middleware
 app.use(cors(config.cors));
 
 // Rate limiting
 const limiter = rateLimit(config.rateLimit);
+
+// Comentando las rutas originales de upload
+// app.use('/api/uploads', uploadRoutes);
+
+// Security middleware para el resto de rutas (temporalmente deshabilitado para debugging)
+// app.use('/api/', helmet({
+//   crossOriginResourcePolicy: false, // Deshabilitar completamente
+//   contentSecurityPolicy: {
+//     directives: {
+//       defaultSrc: ["'self'"],
+//       imgSrc: ["'self'", "data:", "http://localhost:3000", "http://localhost:3001", "*"],
+//       styleSrc: ["'self'", "'unsafe-inline'"],
+//       scriptSrc: ["'self'"]
+//     }
+//   }
+// }), limiter);
+
 app.use('/api/', limiter);
 
 // Body parsing middleware
@@ -41,7 +67,10 @@ app.use(compression());
 // Logging
 app.use(morgan('combined', { stream: logger.stream }));
 
-// Routes
+// Special middleware for uploads (bypass helmet restrictions)
+// (Ya está definido arriba)
+
+// Routes with helmet protection
 app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/profiles', profileRoutes);

@@ -41,6 +41,8 @@ services:
       FRONTEND_URL: http://localhost:3000
     ports:
       - "3001:3001"
+    volumes:
+      - ./backend/uploads:/app/uploads
     depends_on:
       db:
         condition: service_healthy

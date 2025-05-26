@@ -3,6 +3,7 @@ const router = express.Router();
 const profileController = require('../controllers/profileController');
 const validationMiddleware = require('../middleware/validation');
 const authMiddleware = require('../middleware/auth');
+const { upload, processProfilePicture } = require('../middleware/upload');
 
 // Public routes (optional authentication)
 router.get('/search', 
@@ -44,6 +45,13 @@ router.post('/:userId/interests',
 // Update availability
 router.put('/:userId/availability', 
   profileController.updateAvailability
+);
+
+// Upload profile picture
+router.post('/:userId/picture', 
+  upload.single('profilePicture'),
+  processProfilePicture,
+  profileController.uploadProfilePicture
 );
 
 module.exports = router;

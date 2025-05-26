@@ -34,6 +34,7 @@ import {
   Instagram
 } from '@mui/icons-material';
 import profileService from '../services/profileService';
+import ProfilePictureUpload from '../components/profile/ProfilePictureUpload';
 import toast from 'react-hot-toast';
 
 const ProfilePage = () => {
@@ -119,6 +120,10 @@ const ProfilePage = () => {
     } catch (error) {
       toast.error('Failed to remove interest');
     }
+  };
+
+  const handlePictureUpdate = (updatedProfile) => {
+    setProfile(updatedProfile);
   };
 
   const EditProfileDialog = () => {
@@ -238,18 +243,15 @@ const ProfilePage = () => {
         <Grid item xs={12}>
           <Paper sx={{ p: 3 }}>
             <Box sx={{ display: 'flex', alignItems: 'center', mb: 3 }}>
-              <Avatar
-                sx={{
-                  width: 120,
-                  height: 120,
-                  bgcolor: '#84DCC6',
-                  fontSize: '3rem',
-                  mr: 3
-                }}
-              >
-                {profile?.user?.firstName?.[0]}{profile?.user?.lastName?.[0]}
-              </Avatar>
-              <Box sx={{ flexGrow: 1 }}>
+              <ProfilePictureUpload
+                userId={currentUser?.id}
+                currentPicture={profile?.profilePicture}
+                userInitials={`${profile?.user?.firstName?.[0] || ''}${profile?.user?.lastName?.[0] || ''}`}
+                onPictureUpdate={handlePictureUpdate}
+                size={120}
+                editable={isOwnProfile}
+              />
+              <Box sx={{ flexGrow: 1, ml: 3 }}>
                 <Typography variant="h4" gutterBottom>
                   {profile?.user?.firstName} {profile?.user?.lastName}
                 </Typography>

@@ -92,6 +92,10 @@ const Profile = sequelize.define('Profile', {
       collaboration: true,
       hiring: false
     }
+  },
+  profilePicture: {
+    type: DataTypes.TEXT('long'), // Cambiar a TEXT largo para base64
+    allowNull: true
   }
 });
 

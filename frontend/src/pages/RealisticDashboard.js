@@ -319,6 +319,29 @@ const RealisticDashboard = () => {
                   <Button
                     variant="outlined"
                     fullWidth
+                    startIcon={<Nfc />}
+                    onClick={() => navigate('/pensation')}
+                    sx={{ mb: 2 }}
+                  >
+                    Manage Pensation Device
+                  </Button>
+                </Grid>
+                <Grid item xs={12}>
+                  <Button
+                    variant="outlined"
+                    fullWidth
+                    startIcon={<Notifications />}
+                    onClick={() => navigate('/notifications')}
+                    sx={{ mb: 2 }}
+                  >
+                    View Notifications
+                  </Button>
+                </Grid>
+                {/* Temporarily disabled - not fully implemented */}
+                {/* <Grid item xs={12}>
+                  <Button
+                    variant="outlined"
+                    fullWidth
                     startIcon={<People />}
                     onClick={() => navigate('/network')}
                     sx={{ mb: 2 }}
@@ -346,7 +369,7 @@ const RealisticDashboard = () => {
                   >
                     My Contacts
                   </Button>
-                </Grid>
+                </Grid> */}
               </Grid>
             </CardContent>
           </Card>

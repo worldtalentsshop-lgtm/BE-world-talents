@@ -66,10 +66,12 @@ const MainLayout = () => {
   const menuItems = [
     { text: 'Dashboard', icon: <Dashboard />, path: '/dashboard' },
     { text: 'Profile', icon: <Person />, path: `/profile/${user?.id}` },
-    { text: 'Network', icon: <NetworkCheck />, path: '/network' },
-    { text: 'Events', icon: <Event />, path: '/events' },
-    { text: 'Contacts', icon: <ContactMail />, path: '/contacts' },
+    // Temporarily disabled - not fully implemented
+    // { text: 'Network', icon: <NetworkCheck />, path: '/network' },
+    // { text: 'Events', icon: <Event />, path: '/events' },
+    // { text: 'Contacts', icon: <ContactMail />, path: '/contacts' },
     { text: 'Pensation', icon: <Nfc />, path: '/pensation' },
+    { text: 'Notifications', icon: <Notifications />, path: '/notifications' },
     { text: 'Settings', icon: <Settings />, path: '/settings' },
   ];
 
