@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Outlet, useNavigate, Link } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
+import NotificationMenu from '../NotificationMenu';
 import {
   AppBar,
   Box,
@@ -16,19 +17,15 @@ import {
   Menu,
   MenuItem,
   Divider,
-  Badge,
   useTheme,
   useMediaQuery
 } from '@mui/material';
 import {
   Menu as MenuIcon,
   Dashboard,
-  Event,
-  ContactMail,
   Settings,
   Logout,
   Person,
-  NetworkCheck,
   Notifications,
   Nfc
 } from '@mui/icons-material';
@@ -132,11 +129,7 @@ const MainLayout = () => {
           
           <Box sx={{ flexGrow: 1 }} />
           
-          <IconButton color="inherit" sx={{ mx: 1 }}>
-            <Badge badgeContent={3} color="error">
-              <Notifications />
-            </Badge>
-          </IconButton>
+          <NotificationMenu />
           
           <IconButton
             onClick={handleProfileMenuOpen}

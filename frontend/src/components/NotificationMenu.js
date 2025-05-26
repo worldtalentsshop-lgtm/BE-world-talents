@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import {
   IconButton,
   Badge,
@@ -24,52 +24,19 @@ import {
   MoreHoriz
 } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
+import { useNotifications } from '../contexts/NotificationContext';
 import toast from 'react-hot-toast';
 
 const NotificationMenu = () => {
   const [anchorEl, setAnchorEl] = useState(null);
-  const [notifications, setNotifications] = useState([]);
-  const [unreadCount, setUnreadCount] = useState(0);
   const navigate = useNavigate();
-
-  useEffect(() => {
-    fetchNotifications();
-    fetchUnreadCount();
-  }, []);
-
-  const fetchNotifications = async () => {
-    try {
-      const response = await fetch('http://localhost:3001/api/notifications?limit=5', {
-        headers: {
-          'Authorization': `Bearer ${localStorage.getItem('token')}`
-        }
-      });
-      
-      if (response.ok) {
-        const data = await response.json();
-        setNotifications(data.data.notifications || []);
-      }
-    } catch (error) {
-      console.error('Error fetching notifications:', error);
-    }
-  };
-
-  const fetchUnreadCount = async () => {
-    try {
-      const response = await fetch('http://localhost:3001/api/notifications/unread-count', {
-        headers: {
-          'Authorization': `Bearer ${localStorage.getItem('token')}`
-        }
-      });
-      
-      if (response.ok) {
-        const data = await response.json();
-        setUnreadCount(data.data.count || 0);
-      }
-    } catch (error) {
-      console.error('Error fetching unread count:', error);
-    }
-  };
+  const { 
+    notifications, 
+    unreadCount, 
+    loading, 
+    markAsRead, 
+    refreshNotifications 
+  } = useNotifications();
 
   const handleClick = (event) => {
     setAnchorEl(event.currentTarget);
@@ -80,20 +47,9 @@ const NotificationMenu = () => {
   };
 
   const handleMarkAsRead = async (notificationId) => {
-    try {
-      const response = await fetch(`http://localhost:3001/api/notifications/${notificationId}/read`, {
-        method: 'PUT',
-        headers: {
-          'Authorization': `Bearer ${localStorage.getItem('token')}`
-        }
-      });
-      
-      if (response.ok) {
-        fetchNotifications();
-        fetchUnreadCount();
-      }
-    } catch (error) {
-      console.error('Error marking notification as read:', error);
+    const success = await markAsRead(notificationId);
+    if (!success) {
+      toast.error('Failed to mark notification as read');
     }
   };
 
@@ -110,8 +66,7 @@ const NotificationMenu = () => {
       
       if (response.ok) {
         toast.success(`Connection ${action}ed successfully!`);
-        fetchNotifications();
-        fetchUnreadCount();
+        refreshNotifications();
       } else {
         const data = await response.json();
         toast.error(data.error || `Failed to ${action} connection`);

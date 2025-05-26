@@ -37,15 +37,16 @@ import {
 import { useNavigate } from 'react-router-dom';
 import dashboardService from '../services/dashboardService';
 import profileService from '../services/profileService';
+import { useNotifications } from '../contexts/NotificationContext';
 import toast from 'react-hot-toast';
 
 const RealisticDashboard = () => {
   const { user } = useSelector((state) => state.auth);
   const navigate = useNavigate();
+  const { notifications, unreadCount } = useNotifications();
   
   const [dashboardData, setDashboardData] = useState({
     profile: null,
-    notifications: [],
     recentInteractions: [],
     stats: {
       totalConnections: 0,
@@ -58,31 +59,26 @@ const RealisticDashboard = () => {
     loading: true
   });
 
+  // Update dashboard when unread count changes
   useEffect(() => {
     if (user) {
       fetchDashboardData();
     }
-  }, [user]);
+  }, [user, unreadCount]); // Add unreadCount as dependency
 
   const fetchDashboardData = async () => {
     try {
       // Fetch dashboard statistics from the new endpoint
       const dashboardRes = await dashboardService.getDashboardStats();
-      const notificationsRes = await fetch(`http://localhost:3001/api/notifications?limit=5`, { 
-        headers: {
-          'Authorization': `Bearer ${localStorage.getItem('token')}`,
-          'Content-Type': 'application/json'
-        }
-      });
-
       const dashboardData = dashboardRes.data.data;
-      const notificationsData = notificationsRes.ok ? await notificationsRes.json() : { data: { notifications: [] } };
 
       setDashboardData({
         profile: dashboardData.profile,
-        notifications: notificationsData.data.notifications || [],
         recentInteractions: dashboardData.recentInteractions || [],
-        stats: dashboardData.stats,
+        stats: {
+          ...dashboardData.stats,
+          unreadNotifications: unreadCount // Use context value
+        },
         loading: false
       });
 
@@ -93,7 +89,7 @@ const RealisticDashboard = () => {
     }
   };
 
-  const { profile, notifications, recentInteractions, stats, loading } = dashboardData;
+  const { profile, recentInteractions, stats, loading } = dashboardData;
 
   if (loading) {
     return (
@@ -228,7 +224,7 @@ const RealisticDashboard = () => {
             <Grid item xs={6} sm={3}>
               <Card>
                 <CardContent sx={{ textAlign: 'center' }}>
-                  <Badge badgeContent={notifications.filter(n => !n.isRead).length} color="error">
+                  <Badge badgeContent={unreadCount} color="error">
                     <Notifications sx={{ fontSize: 40, color: 'warning.main', mb: 1 }} />
                   </Badge>
                   <Typography variant="h4">{notifications.length}</Typography>
@@ -391,9 +387,9 @@ const RealisticDashboard = () => {
                     onClick={() => navigate('/notifications')}
                   >
                     Notifications
-                    {stats.unreadNotifications > 0 && (
+                    {unreadCount > 0 && (
                       <Chip 
-                        label={stats.unreadNotifications} 
+                        label={unreadCount} 
                         size="small" 
                         color="error" 
                         sx={{ ml: 1 }} 

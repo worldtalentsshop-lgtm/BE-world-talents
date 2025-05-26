@@ -25,6 +25,7 @@ import AuthLayout from './components/layout/AuthLayout';
 // Components
 import PrivateRoute from './components/common/PrivateRoute';
 import LoadingScreen from './components/common/LoadingScreen';
+import { NotificationProvider } from './contexts/NotificationContext';
 
 // Actions
 import { checkAuth, setNotLoading } from './store/slices/authSlice';
@@ -49,35 +50,37 @@ function App() {
   }
 
   return (
-    <Routes>
-      {/* Public routes */}
-      <Route path="/" element={<HomePage />} />
-      <Route path="/pensation/setup" element={<PensationSetupPage />} />
-      <Route path="/debug" element={<DevDebugPage />} />
-      
-      {/* Auth routes */}
-      <Route element={<AuthLayout />}>
-        <Route path="/login" element={isAuthenticated ? <Navigate to="/dashboard" /> : <LoginPage />} />
-        <Route path="/register" element={isAuthenticated ? <Navigate to="/dashboard" /> : <RegisterPage />} />
-      </Route>
+    <NotificationProvider>
+      <Routes>
+        {/* Public routes */}
+        <Route path="/" element={<HomePage />} />
+        <Route path="/pensation/setup" element={<PensationSetupPage />} />
+        <Route path="/debug" element={<DevDebugPage />} />
+        
+        {/* Auth routes */}
+        <Route element={<AuthLayout />}>
+          <Route path="/login" element={isAuthenticated ? <Navigate to="/dashboard" /> : <LoginPage />} />
+          <Route path="/register" element={isAuthenticated ? <Navigate to="/dashboard" /> : <RegisterPage />} />
+        </Route>
 
-      {/* Private routes */}
-      <Route element={<PrivateRoute><MainLayout /></PrivateRoute>}>
-        <Route path="/dashboard" element={<DashboardPage />} />
-        <Route path="/profile/:userId?" element={<ProfilePage />} />
-        {/* Temporarily disabled - not fully implemented */}
-        {/* <Route path="/events" element={<EventsPage />} /> */}
-        {/* <Route path="/events/:eventId" element={<EventDetailPage />} /> */}
-        {/* <Route path="/contacts" element={<ContactsPage />} /> */}
-        {/* <Route path="/network" element={<NetworkPage />} /> */}
-        <Route path="/pensation" element={<PensationPage />} />
-        <Route path="/notifications" element={<NotificationsPage />} />
-        <Route path="/settings" element={<SettingsPage />} />
-      </Route>
+        {/* Private routes */}
+        <Route element={<PrivateRoute><MainLayout /></PrivateRoute>}>
+          <Route path="/dashboard" element={<DashboardPage />} />
+          <Route path="/profile/:userId?" element={<ProfilePage />} />
+          {/* Temporarily disabled - not fully implemented */}
+          {/* <Route path="/events" element={<EventsPage />} /> */}
+          {/* <Route path="/events/:eventId" element={<EventDetailPage />} /> */}
+          {/* <Route path="/contacts" element={<ContactsPage />} /> */}
+          {/* <Route path="/network" element={<NetworkPage />} /> */}
+          <Route path="/pensation" element={<PensationPage />} />
+          <Route path="/notifications" element={<NotificationsPage />} />
+          <Route path="/settings" element={<SettingsPage />} />
+        </Route>
 
-      {/* Catch all */}
-      <Route path="*" element={<Navigate to="/" />} />
-    </Routes>
+        {/* Catch all */}
+        <Route path="*" element={<Navigate to="/" />} />
+      </Routes>
+    </NotificationProvider>
   );
 }
 

@@ -23,22 +23,27 @@ import {
   Nfc,
   Notifications
 } from '@mui/icons-material';
+import { useNotifications } from '../contexts/NotificationContext';
 import toast from 'react-hot-toast';
 
 const NotificationsPage = () => {
-  const [notifications, setNotifications] = useState([]);
-  const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState(0);
+  const [allNotifications, setAllNotifications] = useState([]);
+  const { 
+    notifications: contextNotifications, 
+    loading, 
+    markAsRead, 
+    refreshNotifications 
+  } = useNotifications();
 
   useEffect(() => {
-    fetchNotifications();
-  }, [activeTab]);
+    // Fetch all notifications (not just the 5 from context)
+    fetchAllNotifications();
+  }, []);
 
-  const fetchNotifications = async () => {
+  const fetchAllNotifications = async () => {
     try {
-      setLoading(true);
-      const unreadOnly = activeTab === 1 ? '?unreadOnly=true' : '';
-      const response = await fetch(`http://localhost:3001/api/notifications${unreadOnly}`, {
+      const response = await fetch('http://localhost:3001/api/notifications?limit=50', {
         headers: {
           'Authorization': `Bearer ${localStorage.getItem('token')}`
         }
@@ -46,29 +51,30 @@ const NotificationsPage = () => {
       
       if (response.ok) {
         const data = await response.json();
-        setNotifications(data.data.notifications || []);
+        setAllNotifications(data.data.notifications || []);
+        console.log('📱 Fetched notifications:', data.data.notifications?.length);
+      } else {
+        console.error('❌ Failed to fetch notifications:', response.status);
       }
     } catch (error) {
-      console.error('Error fetching notifications:', error);
-    } finally {
-      setLoading(false);
+      console.error('❌ Error fetching notifications:', error);
     }
   };
 
+  // Determine which notifications to show based on active tab
+  const displayNotifications = activeTab === 1 
+    ? allNotifications.filter(n => !n.isRead)
+    : allNotifications;
+
   const handleMarkAsRead = async (notificationId) => {
-    try {
-      const response = await fetch(`http://localhost:3001/api/notifications/${notificationId}/read`, {
-        method: 'PUT',
-        headers: {
-          'Authorization': `Bearer ${localStorage.getItem('token')}`
-        }
-      });
-      
-      if (response.ok) {
-        fetchNotifications();
-      }
-    } catch (error) {
-      console.error('Error marking notification as read:', error);
+    const success = await markAsRead(notificationId);
+    if (success) {
+      // Update local state too
+      setAllNotifications(prev => 
+        prev.map(n => n.id === notificationId ? { ...n, isRead: true } : n)
+      );
+    } else {
+      toast.error('Failed to mark notification as read');
     }
   };
 
@@ -83,10 +89,12 @@ const NotificationsPage = () => {
       
       if (response.ok) {
         toast.success('All notifications marked as read');
-        fetchNotifications();
+        fetchAllNotifications();
+        refreshNotifications(); // Update context too
       }
     } catch (error) {
       console.error('Error marking all notifications as read:', error);
+      toast.error('Failed to mark all as read');
     }
   };
 
@@ -103,7 +111,8 @@ const NotificationsPage = () => {
       
       if (response.ok) {
         toast.success(`Connection ${action}ed successfully!`);
-        fetchNotifications();
+        fetchAllNotifications(); // Refresh local data
+        refreshNotifications(); // Update context
       } else {
         const data = await response.json();
         toast.error(data.error || `Failed to ${action} connection`);
@@ -156,14 +165,14 @@ const NotificationsPage = () => {
 
       {loading ? (
         <Typography>Loading notifications...</Typography>
-      ) : notifications.length === 0 ? (
+      ) : displayNotifications.length === 0 ? (
         <Alert severity="info">
           {activeTab === 1 ? 'No unread notifications' : 'No notifications yet. Start networking to see updates here!'}
         </Alert>
       ) : (
         <Paper>
           <List>
-            {notifications.map((notification, index) => (
+            {displayNotifications.map((notification, index) => (
               <React.Fragment key={notification.id}>
                 <ListItem
                   alignItems="flex-start"
@@ -240,7 +249,7 @@ const NotificationsPage = () => {
                     }
                   />
                 </ListItem>
-                {index < notifications.length - 1 && <Divider />}
+                {index < displayNotifications.length - 1 && <Divider />}
               </React.Fragment>
             ))}
           </List>

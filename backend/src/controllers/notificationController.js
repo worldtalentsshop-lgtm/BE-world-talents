@@ -31,15 +31,16 @@ exports.getUserNotifications = async (req, res, next) => {
       data: {
         notifications: rows,
         pagination: {
-          page: parseInt(page),
-          limit: parseInt(limit),
           total: count,
-          pages: Math.ceil(count / limit)
+          page: parseInt(page),
+          pages: Math.ceil(count / limit),
+          limit: parseInt(limit)
         }
       }
     });
+
   } catch (error) {
-    logger.error('Get notifications error:', error);
+    logger.error('Get user notifications error:', error);
     next(error);
   }
 };
@@ -65,8 +66,9 @@ exports.markAsRead = async (req, res, next) => {
 
     res.json({
       success: true,
-      data: notification
+      data: { notification }
     });
+
   } catch (error) {
     logger.error('Mark notification as read error:', error);
     next(error);
@@ -87,6 +89,7 @@ exports.markAllAsRead = async (req, res, next) => {
       success: true,
       message: 'All notifications marked as read'
     });
+
   } catch (error) {
     logger.error('Mark all notifications as read error:', error);
     next(error);
@@ -99,13 +102,17 @@ exports.getUnreadCount = async (req, res, next) => {
     const userId = req.user.id;
 
     const count = await Notification.count({
-      where: { userId, isRead: false }
+      where: {
+        userId: userId,
+        isRead: false
+      }
     });
 
     res.json({
       success: true,
       data: { count }
     });
+
   } catch (error) {
     logger.error('Get unread count error:', error);
     next(error);
@@ -124,84 +131,28 @@ exports.createNotification = async (notificationData) => {
   }
 };
 
-// Handle connection request action
-exports.handleConnectionRequest = async (req, res, next) => {
+// Create test notification
+exports.createTestNotification = async (req, res, next) => {
   try {
-    const { id } = req.params;
-    const { action } = req.body; // 'accept' or 'reject'
     const userId = req.user.id;
+    const { type = 'system', title, message } = req.body;
 
-    const notification = await Notification.findOne({
-      where: { 
-        id, 
-        userId, 
-        type: 'connection_request',
-        isActionRequired: true,
-        actionTaken: false
-      }
-    });
-
-    if (!notification) {
-      return res.status(404).json({
-        success: false,
-        error: 'Connection request not found or already processed'
-      });
-    }
-
-    if (action === 'accept') {
-      // Create contact relationship
-      const { Contact } = require('../models');
-      await Contact.create({
-        userId: notification.fromUserId,
-        contactId: userId,
-        status: 'accepted',
-        connectionType: 'professional',
-        notes: 'Connected via World Talents'
-      });
-
-      // Create mutual connection
-      await Contact.create({
-        userId: userId,
-        contactId: notification.fromUserId,
-        status: 'accepted',
-        connectionType: 'professional',
-        notes: 'Connected via World Talents'
-      });
-
-      // Notify the sender that request was accepted
-      await this.createNotification({
-        userId: notification.fromUserId,
-        fromUserId: userId,
-        type: 'connection_accepted',
-        title: 'Connection Accepted!',
-        message: `${req.user.firstName} ${req.user.lastName} accepted your connection request`,
-        data: { userId: userId }
-      });
-    }
-
-    // Update notification
-    await notification.update({
-      isRead: true,
-      actionTaken: true,
-      data: { ...notification.data, action, actionDate: new Date() }
+    const notification = await Notification.create({
+      userId,
+      type,
+      title,
+      message,
+      isRead: false,
+      isActionRequired: false
     });
 
     res.json({
       success: true,
-      message: `Connection request ${action}ed successfully`
+      data: { notification }
     });
 
   } catch (error) {
-    logger.error('Handle connection request error:', error);
+    logger.error('Create test notification error:', error);
     next(error);
   }
-};
-
-module.exports = {
-  getUserNotifications: exports.getUserNotifications,
-  markAsRead: exports.markAsRead,
-  markAllAsRead: exports.markAllAsRead,
-  getUnreadCount: exports.getUnreadCount,
-  createNotification: exports.createNotification,
-  handleConnectionRequest: exports.handleConnectionRequest
 };

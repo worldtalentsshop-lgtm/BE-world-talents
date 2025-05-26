@@ -9,4 +9,27 @@ router.use(authMiddleware.protect);
 // Get dashboard statistics
 router.get('/stats', dashboardController.getDashboardStats);
 
+// Get unread notifications count (redirect to notifications)
+router.get('/unread-count', async (req, res, next) => {
+  try {
+    const userId = req.user.id;
+    const { Notification } = require('../models');
+
+    const count = await Notification.count({
+      where: {
+        userId: userId,
+        isRead: false
+      }
+    });
+
+    res.json({
+      success: true,
+      data: { count }
+    });
+
+  } catch (error) {
+    next(error);
+  }
+});
+
 module.exports = router;

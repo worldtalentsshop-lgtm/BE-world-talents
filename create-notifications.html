@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Create Test Notifications</title>
+</head>
+<body>
+    <h1>Create Test Notifications</h1>
+    <button onclick="createNotifications()">Create 3 Test Notifications</button>
+    
+    <script>
+        async function createNotifications() {
+            const token = prompt('Please paste your JWT token:');
+            if (!token) return;
+            
+            const notifications = [
+                { title: '🔔 Test Notification 1', message: 'This is the first test notification' },
+                { title: '🔔 Test Notification 2', message: 'This is the second test notification' },
+                { title: '🔔 Test Notification 3', message: 'This is the third test notification' }
+            ];
+            
+            for (let i = 0; i < notifications.length; i++) {
+                const response = await fetch('http://localhost:3001/api/notifications/test', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify(notifications[i])
+                });
+                
+                if (response.ok) {
+                    console.log(`✅ Created notification ${i + 1}`);
+                } else {
+                    console.error(`❌ Failed to create notification ${i + 1}`);
+                }
+            }
+            
+            alert('Done! Check your app for notifications.');
+        }
+    </script>
+</body>
+</html>

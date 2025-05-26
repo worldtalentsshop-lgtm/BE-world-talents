@@ -121,9 +121,16 @@ const startServer = async () => {
     await database.authenticate();
     logger.info('Database connection established successfully');
     
-    // Sync database models
-    await database.sync({ alter: true });
-    logger.info('Database models synchronized');
+    // Sync database models - using force in development to fix key issues
+    if (config.nodeEnv === 'development') {
+      // In development, force recreate tables to fix key limit issues
+      await database.sync({ force: true });
+      logger.info('Database models force synchronized (development mode)');
+    } else {
+      // In production, use safer alter
+      await database.sync({ alter: false });
+      logger.info('Database models synchronized (production mode)');
+    }
     
     // Start the server
     const server = app.listen(config.port, () => {
