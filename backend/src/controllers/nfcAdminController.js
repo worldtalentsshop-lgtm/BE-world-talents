@@ -208,7 +208,23 @@ exports.updateDeviceStatus = [requireAdmin, async (req, res, next) => {
 // Get dashboard statistics
 exports.getDashboardStats = [requireAdmin, async (req, res, next) => {
   try {
-    // Get counts by status
+    // Get total devices
+    const totalDevices = await NfcDevice.count();
+    
+    // Get active devices (assigned to users and being used)
+    const activeDevices = await NfcDevice.count({
+      where: { status: 'active' }
+    });
+    
+    // Get available devices (not assigned)
+    const availableDevices = await NfcDevice.count({
+      where: { status: 'available' }
+    });
+    
+    // Get total usage count from all devices
+    const totalUsage = await NfcDevice.sum('usageCount') || 0;
+
+    // Get counts by status for detailed breakdown
     const statusCounts = await NfcDevice.findAll({
       attributes: ['status', [Sequelize.fn('COUNT', 'id'), 'count']],
       group: ['status']
@@ -232,30 +248,32 @@ exports.getDashboardStats = [requireAdmin, async (req, res, next) => {
       }
     });
 
-    // Get total usage count
-    const totalUsage = await NfcDevice.sum('usageCount');
-
     // Get batch statistics
     const batchCounts = await NfcDevice.findAll({
       attributes: ['batchId', [Sequelize.fn('COUNT', 'id'), 'count']],
       group: ['batchId'],
-      order: [[Sequelize.fn('MAX', Sequelize.col('createdAt')), 'DESC']],
+      order: [[Sequelize.fn('MAX', Sequelize.col('created_at')), 'DESC']],
       limit: 10
     });
 
     res.json({
       success: true,
       data: {
+        // Main dashboard counts
+        totalDevices,
+        activeDevices, 
+        availableDevices,
+        totalUsage,
+        // Detailed breakdowns
         statusCounts: statusCounts.reduce((acc, item) => {
-          acc[item.status] = item.dataValues.count;
+          acc[item.status] = parseInt(item.dataValues.count);
           return acc;
         }, {}),
         typeCounts: typeCounts.reduce((acc, item) => {
-          acc[item.deviceType] = item.dataValues.count;
+          acc[item.deviceType] = parseInt(item.dataValues.count);
           return acc;
         }, {}),
         recentActivity,
-        totalUsage: totalUsage || 0,
         recentBatches: batchCounts
       }
     });

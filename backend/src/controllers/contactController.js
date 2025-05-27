@@ -1,4 +1,5 @@
-const { Contact, User, Profile } = require('../models');
+const { Contact, User, Profile, Notification } = require('../models');
+const { Op } = require('sequelize');
 const logger = require('../utils/logger');
 const emailService = require('../services/emailService');
 
@@ -21,7 +22,7 @@ exports.getContacts = async (req, res, next) => {
 
     // Build where clause for contacts
     const where = {
-      $or: [
+      [Op.or]: [
         { userId, status },
         { contactId: userId, status }
       ]
@@ -30,10 +31,10 @@ exports.getContacts = async (req, res, next) => {
     // Build where clause for related users
     const userWhere = {};
     if (search) {
-      userWhere.$or = [
-        { firstName: { $like: `%${search}%` } },
-        { lastName: { $like: `%${search}%` } },
-        { email: { $like: `%${search}%` } }
+      userWhere[Op.or] = [
+        { firstName: { [Op.like]: `%${search}%` } },
+        { lastName: { [Op.like]: `%${search}%` } },
+        { email: { [Op.like]: `%${search}%` } }
       ];
     }
 
@@ -112,7 +113,7 @@ exports.sendContactRequest = async (req, res, next) => {
     // Check if connection already exists
     const existingContact = await Contact.findOne({
       where: {
-        $or: [
+        [Op.or]: [
           { userId, contactId },
           { userId: contactId, contactId: userId }
         ]
@@ -137,12 +138,47 @@ exports.sendContactRequest = async (req, res, next) => {
       metDate: metDate || new Date()
     });
 
-    // Send email notification
-    const requester = await User.findByPk(userId);
-    await emailService.sendContactRequestEmail(
-      contactUser.email,
-      `${requester.firstName} ${requester.lastName}`
-    );
+    // Send email notification (no blocking)
+    const requester = await User.findByPk(userId, {
+      include: [{ model: Profile, as: 'profile' }]
+    });
+    
+    // Try to send email but don't block on failure
+    try {
+      await emailService.sendContactRequestEmail(
+        contactUser.email,
+        `${requester.firstName} ${requester.lastName}`
+      );
+    } catch (emailError) {
+      logger.warn('Failed to send contact request email:', emailError.message);
+      // Continue execution - email failure shouldn't block notification creation
+    }
+
+    // Create notification in database (always create this)
+    try {
+      await Notification.create({
+        userId: contactId, // El que recibe la notificación
+        fromUserId: userId, // El que envía la solicitud
+        type: 'connection_request',
+        title: 'Nueva solicitud de conexión',
+        message: `${requester.firstName} ${requester.lastName} quiere conectar contigo`,
+        data: {
+          requesterId: userId,
+          requesterName: `${requester.firstName} ${requester.lastName}`,
+          requesterProfile: requester.profile?.title || '',
+          requesterCompany: requester.profile?.company || '',
+          connectionType,
+          contactId: contact.id,
+          notes
+        },
+        isRead: false,
+        isActionRequired: true // Importante: requiere acción del usuario
+      });
+      logger.info(`Notification created for connection request: ${userId} -> ${contactId}`);
+    } catch (notificationError) {
+      logger.error('Failed to create notification:', notificationError);
+      // Continue - notification failure shouldn't block the response
+    }
 
     res.status(201).json({
       success: true,
@@ -228,7 +264,7 @@ exports.removeContact = async (req, res, next) => {
 
     const contact = await Contact.findOne({
       where: {
-        $or: [
+        [Op.or]: [
           { userId, contactId },
           { userId: contactId, contactId: userId }
         ],
@@ -263,7 +299,7 @@ exports.blockContact = async (req, res, next) => {
 
     const contact = await Contact.findOne({
       where: {
-        $or: [
+        [Op.or]: [
           { userId, contactId },
           { userId: contactId, contactId: userId }
         ]
@@ -301,7 +337,7 @@ exports.updateContact = async (req, res, next) => {
 
     const contact = await Contact.findOne({
       where: {
-        $or: [
+        [Op.or]: [
           { userId, contactId },
           { userId: contactId, contactId: userId }
         ]

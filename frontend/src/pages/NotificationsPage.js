@@ -216,7 +216,7 @@ const NotificationsPage = () => {
                         {/* Connection Request Actions */}
                         {notification.type === 'connection_request' && 
                          notification.isActionRequired && 
-                         !notification.actionTaken && (
+                         !notification.data?.actionTaken && (
                           <Box sx={{ mt: 2, display: 'flex', gap: 1 }}>
                             <Button
                               variant="contained"

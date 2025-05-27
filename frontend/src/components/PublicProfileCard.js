@@ -19,6 +19,7 @@ import {
   Nfc,
 } from '@mui/icons-material';
 import toast from 'react-hot-toast';
+import pensationService from '../services/pensationService';
 
 const PublicProfileCard = ({ user, pensationId, isAuthenticated, currentUser }) => {
   const navigate = useNavigate();
@@ -56,15 +57,16 @@ const PublicProfileCard = ({ user, pensationId, isAuthenticated, currentUser }) 
     
     try {
       // Send connection request via API
-      const response = await fetch('http://localhost:3001/api/notifications/connection-request', {
+      const response = await fetch('http://localhost:3001/api/contacts/request', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${localStorage.getItem('token')}`
         },
         body: JSON.stringify({
-          targetUserId: user.id,
-          pensationId: pensationId
+          contactId: user.id,
+          connectionType: 'professional',
+          notes: `Connected via Pensation device ${pensationId}`
         })
       });
       
@@ -72,12 +74,34 @@ const PublicProfileCard = ({ user, pensationId, isAuthenticated, currentUser }) 
       
       if (response.ok) {
         toast.success(`Connection request sent to ${user.name}!`);
+        
+        // Registrar interacción de Pensation
+        try {
+          await pensationService.exchangeContacts(
+            user.id, 
+            'web-profile', 
+            { 
+              pensationId, 
+              source: 'profile_card',
+              timestamp: new Date().toISOString()
+            }
+          );
+          console.log('Pensation interaction recorded successfully');
+        } catch (interactionError) {
+          console.warn('Failed to record pensation interaction:', interactionError);
+          // No mostrar error al usuario, es secundario
+        }
       } else {
-        toast.error(data.error || 'Failed to send connection request');
+        // Manejar errores tanto string como object
+        const errorMessage = typeof data.error === 'string' 
+          ? data.error 
+          : data.error?.message || data.message || 'Failed to send connection request';
+        toast.error(errorMessage);
       }
     } catch (error) {
       console.error('Error sending connection request:', error);
-      toast.error('Failed to send connection request');
+      const errorMessage = error.message || 'Failed to send connection request';
+      toast.error(errorMessage);
     }
   };
 
@@ -147,11 +171,20 @@ const PublicProfileCard = ({ user, pensationId, isAuthenticated, currentUser }) 
             <Box sx={{ mb: 2 }}>
               <Typography variant="subtitle2" gutterBottom>Skills</Typography>
               <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5, justifyContent: 'center' }}>
-                {(Array.isArray(profileData.skills) ? profileData.skills : JSON.parse(profileData.skills || '[]'))
+                {(() => {
+                  try {
+                    const skillsArray = Array.isArray(profileData.skills) 
+                      ? profileData.skills 
+                      : JSON.parse(profileData.skills || '[]');
+                    return Array.isArray(skillsArray) ? skillsArray : [];
+                  } catch (e) {
+                    return [];
+                  }
+                })()
                   .slice(0, 6).map((skill, index) => (
                   <Chip 
                     key={index} 
-                    label={skill} 
+                    label={typeof skill === 'string' ? skill : String(skill)} 
                     size="small" 
                     variant="outlined"
                     color="primary"

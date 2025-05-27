@@ -25,7 +25,8 @@ const PensationInteraction = sequelize.define('PensationInteraction', {
       'contact_exchange',
       'event_checkin',
       'document_share',
-      'social_connect'
+      'social_connect',
+      'profile_view'
     ),
     allowNull: false
   },

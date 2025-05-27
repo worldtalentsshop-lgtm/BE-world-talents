@@ -1,4 +1,5 @@
-const { Profile, User } = require('../models');
+const { Profile, User, PensationInteraction } = require('../models');
+const { Op } = require('sequelize');
 const logger = require('../utils/logger');
 const { deleteOldProfilePicture } = require('../middleware/upload');
 
@@ -6,6 +7,7 @@ const { deleteOldProfilePicture } = require('../middleware/upload');
 exports.getProfile = async (req, res, next) => {
   try {
     const { userId } = req.params;
+    const viewerId = req.user?.id; // Usuario que está viendo el perfil
 
     const profile = await Profile.findOne({
       where: { userId },
@@ -17,6 +19,51 @@ exports.getProfile = async (req, res, next) => {
         success: false,
         error: 'Profile not found'
       });
+    }
+
+    // Registrar vista del perfil (solo si no es el mismo usuario viendo su propio perfil)
+    if (viewerId && viewerId !== parseInt(userId)) {
+      try {
+        // Verificar si ya existe una vista del mismo usuario hoy
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const tomorrow = new Date(today);
+        tomorrow.setDate(tomorrow.getDate() + 1);
+
+        const existingView = await PensationInteraction.findOne({
+          where: {
+            userId: viewerId,
+            targetUserId: parseInt(userId),
+            interactionType: 'profile_view',
+            createdAt: {
+              [Op.gte]: today,
+              [Op.lt]: tomorrow
+            }
+          }
+        });
+
+        // Solo registrar si no existe una vista hoy
+        if (!existingView) {
+          await PensationInteraction.create({
+            userId: viewerId,
+            targetUserId: parseInt(userId),
+            interactionType: 'profile_view',
+            pensationId: profile.pensationId || 'web-view',
+            metadata: {
+              source: 'web',
+              timestamp: new Date().toISOString(),
+              userAgent: req.get('User-Agent')
+            },
+            success: true
+          });
+          logger.info(`Profile view registered: User ${viewerId} viewed profile ${userId}`);
+        } else {
+          logger.info(`Profile view skipped (already viewed today): User ${viewerId} -> ${userId}`);
+        }
+      } catch (interactionError) {
+        // No fallar si no se puede registrar la interacción
+        logger.warn('Failed to register profile view:', interactionError.message);
+      }
     }
 
     res.json({

@@ -80,6 +80,31 @@ exports.getDashboardStats = async (req, res, next) => {
       }
     });
 
+    // Calculate detailed networking statistics
+    const contactsExchanged = await PensationInteraction.count({
+      where: {
+        [Op.or]: [
+          { userId: userId },
+          { targetUserId: userId }
+        ],
+        interactionType: 'contact_exchange'
+      }
+    });
+
+    const eventsAttended = await PensationInteraction.count({
+      where: {
+        userId: userId,
+        interactionType: 'event_checkin'
+      }
+    });
+
+    const profileShares = await PensationInteraction.count({
+      where: {
+        userId: userId,
+        interactionType: 'profile_share'
+      }
+    });
+
     res.json({
       success: true,
       data: {
@@ -91,7 +116,11 @@ exports.getDashboardStats = async (req, res, next) => {
           recentInteractionsCount: recentInteractions.length,
           pendingRequests,
           unreadNotifications,
-          deviceActive: !!profile?.pensationId
+          deviceActive: !!profile?.pensationId,
+          // Detailed networking statistics
+          contactsExchanged,
+          eventsAttended,
+          profileShares
         },
         recentInteractions: recentInteractions.map(interaction => ({
           id: interaction.id,

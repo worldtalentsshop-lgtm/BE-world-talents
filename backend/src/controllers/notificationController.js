@@ -1,4 +1,4 @@
-const { Notification, User, Profile } = require('../models');
+const { Notification, User, Profile, Contact } = require('../models');
 const logger = require('../utils/logger');
 
 // Get user notifications
@@ -128,6 +128,101 @@ exports.createNotification = async (notificationData) => {
   } catch (error) {
     logger.error('Create notification error:', error);
     throw error;
+  }
+};
+
+// Handle connection request actions from notifications
+exports.handleConnectionAction = async (req, res, next) => {
+  try {
+    const { id } = req.params; // notification ID
+    const { action } = req.body; // 'accept' or 'reject'
+    const userId = req.user.id;
+
+    // Find the notification
+    const notification = await Notification.findOne({
+      where: { id, userId, type: 'connection_request' }
+    });
+
+    if (!notification) {
+      return res.status(404).json({
+        success: false,
+        error: 'Connection request notification not found'
+      });
+    }
+
+    const { contactId, requesterId } = notification.data;
+
+    // Find the contact request
+    const contact = await Contact.findByPk(contactId);
+    if (!contact) {
+      return res.status(404).json({
+        success: false,
+        error: 'Contact request not found'
+      });
+    }
+
+    if (action === 'accept') {
+      // Accept the connection
+      await contact.update({ status: 'accepted' });
+      
+      // Create notification for the requester
+      await Notification.create({
+        userId: requesterId,
+        fromUserId: userId,
+        type: 'connection_accepted',
+        title: 'Conexión aceptada',
+        message: `${req.user.firstName} ${req.user.lastName} ha aceptado tu solicitud de conexión`,
+        data: {
+          acceptedBy: userId,
+          contactId: contact.id
+        },
+        isRead: false
+      });
+
+      // Mark original notification as handled
+      await notification.update({ 
+        isRead: true,
+        data: {
+          ...notification.data,
+          actionTaken: 'accepted',
+          actionDate: new Date()
+        }
+      });
+
+      res.json({
+        success: true,
+        message: 'Connection accepted successfully'
+      });
+
+    } else if (action === 'reject') {
+      // Reject the connection
+      await contact.update({ status: 'rejected' });
+
+      // Mark notification as handled
+      await notification.update({ 
+        isRead: true,
+        data: {
+          ...notification.data,
+          actionTaken: 'rejected',
+          actionDate: new Date()
+        }
+      });
+
+      res.json({
+        success: true,
+        message: 'Connection request rejected'
+      });
+
+    } else {
+      return res.status(400).json({
+        success: false,
+        error: 'Invalid action. Must be "accept" or "reject"'
+      });
+    }
+
+  } catch (error) {
+    logger.error('Handle connection action error:', error);
+    next(error);
   }
 };
 

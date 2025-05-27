@@ -201,6 +201,24 @@ const NfcAdminPanel = () => {
     }
   };
 
+  const handleViewDetails = (device) => {
+    // Crear modal o dialog con detalles del dispositivo
+    const deviceDetails = `
+Detalles del Dispositivo:
+- ID: ${device.deviceId}
+- Estado: ${device.status}
+- Tipo: ${device.deviceType}
+- Usuario: ${device.user ? `${device.user.firstName} ${device.user.lastName} (${device.user.email})` : 'Sin asignar'}
+- Último uso: ${device.lastUsedAt ? new Date(device.lastUsedAt).toLocaleString('es-ES') : 'Nunca'}
+- Usos totales: ${device.usageCount || 0}
+- URL: ${device.profileUrl}
+- Creado: ${new Date(device.createdAt).toLocaleString('es-ES')}
+- Notas: ${device.notes || 'Sin notas'}
+    `;
+    
+    alert(deviceDetails); // Temporal - después se puede mejorar con un Dialog
+  };
+
   const getStatusColor = (status) => {
     switch (status) {
       case 'available': return 'primary';
@@ -432,7 +450,11 @@ const NfcAdminPanel = () => {
                       </Tooltip>
                     )}
                     <Tooltip title="Ver detalles">
-                      <IconButton size="small" color="info">
+                      <IconButton 
+                        size="small" 
+                        color="info"
+                        onClick={() => handleViewDetails(device)}
+                      >
                         <InfoIcon />
                       </IconButton>
                     </Tooltip>

@@ -35,12 +35,47 @@ const PensationPageSimple = () => {
   const navigate = useNavigate();
   const [deviceLinked, setDeviceLinked] = useState(false);
   const [deviceInfo, setDeviceInfo] = useState(null);
+  const [dashboardStats, setDashboardStats] = useState({
+    totalInteractions: 0,
+    contactsExchanged: 0,
+    eventsAttended: 0,
+    profileShares: 0
+  });
 
   useEffect(() => {
     if (user && user.id) {
       checkUserPensationDevice();
+      loadDashboardStats();
     }
   }, [user]);
+
+  const loadDashboardStats = async () => {
+    try {
+      const apiUrl = process.env.REACT_APP_API_URL || 'http://localhost:3001/api';
+      const token = localStorage.getItem('token');
+      
+      const response = await fetch(`${apiUrl}/dashboard/stats`, {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        }
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        if (data.data?.stats) {
+          setDashboardStats({
+            totalInteractions: data.data.stats.totalInteractions || 0,
+            contactsExchanged: data.data.stats.contactsExchanged || 0,
+            eventsAttended: data.data.stats.eventsAttended || 0,
+            profileShares: data.data.stats.profileShares || 0
+          });
+        }
+      }
+    } catch (error) {
+      console.error('Error loading dashboard stats:', error);
+    }
+  };
 
   const checkUserPensationDevice = async () => {
     try {
@@ -140,13 +175,6 @@ const PensationPageSimple = () => {
       console.error('Error unlinking device:', error);
       toast.error('Failed to unlink device');
     }
-  };
-
-  const mockStats = {
-    totalInteractions: 15,
-    contactsExchanged: 8,
-    eventsAttended: 3,
-    profileShares: 12
   };
 
   return (
@@ -249,25 +277,25 @@ const PensationPageSimple = () => {
                   <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
                     <Typography variant="body2">Total Interactions:</Typography>
                     <Typography variant="body2" fontWeight="bold">
-                      {mockStats.totalInteractions}
+                      {dashboardStats.totalInteractions}
                     </Typography>
                   </Box>
                   <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
                     <Typography variant="body2">Contacts Exchanged:</Typography>
                     <Typography variant="body2" fontWeight="bold">
-                      {mockStats.contactsExchanged}
+                      {dashboardStats.contactsExchanged}
                     </Typography>
                   </Box>
                   <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
                     <Typography variant="body2">Events Attended:</Typography>
                     <Typography variant="body2" fontWeight="bold">
-                      {mockStats.eventsAttended}
+                      {dashboardStats.eventsAttended}
                     </Typography>
                   </Box>
                   <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
                     <Typography variant="body2">Profile Shares:</Typography>
                     <Typography variant="body2" fontWeight="bold">
-                      {mockStats.profileShares}
+                      {dashboardStats.profileShares}
                     </Typography>
                   </Box>
                   
@@ -275,6 +303,7 @@ const PensationPageSimple = () => {
                     variant="text" 
                     startIcon={<Analytics />}
                     size="small" 
+                    onClick={() => navigate('/dashboard')}
                     sx={{ mt: 2 }}
                     fullWidth
                   >

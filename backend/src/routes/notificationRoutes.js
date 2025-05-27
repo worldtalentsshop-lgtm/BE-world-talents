@@ -18,6 +18,9 @@ router.put('/:id/read', notificationController.markAsRead);
 // Mark all notifications as read
 router.put('/read-all', notificationController.markAllAsRead);
 
+// Handle connection request actions
+router.post('/:id/connection-action', notificationController.handleConnectionAction);
+
 // Create test notification
 router.post('/test', notificationController.createTestNotification);
 
