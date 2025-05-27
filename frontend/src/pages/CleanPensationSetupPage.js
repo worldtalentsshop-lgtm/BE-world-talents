@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useSearchParams, useNavigate } from 'react-router-dom';
+import { useSearchParams, useNavigate, useParams } from 'react-router-dom';
 import {
   Container,
   Paper,
@@ -27,10 +27,12 @@ import PublicProfileCard from '../components/PublicProfileCard';
 
 const CleanPensationSetupPage = () => {
   const [searchParams] = useSearchParams();
+  const { id: urlPensationId } = useParams(); // Para ruta /nfc/:id
   const navigate = useNavigate();
 
-  const pensationId = searchParams.get('id');
-  const source = searchParams.get('source');
+  // Obtener pensationId de params URL o query params
+  const pensationId = urlPensationId || searchParams.get('id');
+  const source = searchParams.get('source') || 'nfc';
   const error = searchParams.get('error');
 
   const [step, setStep] = useState(0);

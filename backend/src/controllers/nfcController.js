@@ -52,15 +52,69 @@ exports.getPensationInfo = async (req, res, next) => {
   try {
     const { pensationId } = req.params;
     
-    // Validate device ID format
-    if (!nfcHashService.validateDeviceId(pensationId)) {
+    logger.info(`Checking pensation info for device: ${pensationId}`);
+    
+    // Validate pensation ID exists
+    if (!pensationId) {
+      logger.warn('Request made without pensationId parameter');
       return res.status(400).json({
         success: false,
-        error: 'Invalid device ID format'
+        error: 'Pensation ID is required'
       });
     }
 
-    // Check if device exists in system
+    // Validate device ID format with better error messaging
+    if (!nfcHashService.validateDeviceId(pensationId)) {
+      logger.warn(`Invalid device ID format: ${pensationId}`);
+      return res.status(400).json({
+        success: false,
+        error: 'Invalid device ID format',
+        details: 'Device ID must contain letters, numbers, and hyphens only',
+        receivedId: pensationId
+      });
+    }
+
+    logger.info(`Device ID ${pensationId} passed validation`);
+
+    // First check if this Pensation ID is already linked to a profile
+    const existingProfile = await Profile.findOne({
+      where: { pensationId },
+      include: [{
+        model: User,
+        as: 'user',
+        attributes: ['id', 'firstName', 'lastName', 'email']
+      }]
+    });
+
+    if (existingProfile) {
+      logger.info(`Device ${pensationId} found linked to profile (user ${existingProfile.user.id})`);
+      return res.json({
+        success: true,
+        data: {
+          pensationId,
+          isValid: true,
+          isLinked: true,
+          isActive: true,
+          status: 'linked',
+          deviceType: existingProfile.pensationType || 'professional',
+          user: {
+            id: existingProfile.user.id,
+            name: `${existingProfile.user.firstName} ${existingProfile.user.lastName}`,
+            email: existingProfile.user.email,
+            profile: {
+              title: existingProfile.title,
+              company: existingProfile.company,
+              bio: existingProfile.bio,
+              profilePicture: existingProfile.profilePicture
+            }
+          },
+          lastUsed: new Date(),
+          usageCount: 1
+        }
+      });
+    }
+
+    // If not linked to a profile, check if device exists in NFC system
     const nfcDevice = await NfcDevice.findOne({
       where: { deviceId: pensationId },
       include: [{
@@ -76,47 +130,61 @@ exports.getPensationInfo = async (req, res, next) => {
       }]
     });
 
-    if (!nfcDevice) {
-      return res.status(404).json({
-        success: false,
-        error: 'Device not found in system',
+    if (nfcDevice) {
+      logger.info(`Device ${pensationId} found in NFC devices table`);
+      
+      // Update usage statistics
+      await nfcDevice.update({
+        lastUsedAt: new Date(),
+        usageCount: nfcDevice.usageCount + 1
+      });
+
+      return res.json({
+        success: true,
         data: {
           pensationId,
-          isValid: false,
-          isLinked: false
+          isValid: true,
+          isLinked: !!nfcDevice.user,
+          isActive: nfcDevice.status === 'active',
+          status: nfcDevice.status,
+          deviceType: nfcDevice.deviceType,
+          user: nfcDevice.user ? {
+            id: nfcDevice.user.id,
+            name: `${nfcDevice.user.firstName} ${nfcDevice.user.lastName}`,
+            email: nfcDevice.user.email,
+            profile: nfcDevice.user.profile
+          } : null,
+          profileUrl: nfcDevice.profileUrl,
+          lastUsed: nfcDevice.lastUsedAt,
+          usageCount: nfcDevice.usageCount
         }
       });
     }
 
-    // Update usage statistics
-    await nfcDevice.update({
-      lastUsedAt: new Date(),
-      usageCount: nfcDevice.usageCount + 1
-    });
-
-    res.json({
+    // If device doesn't exist in either table, it's NOT valid (modelo cerrado)
+    logger.warn(`Device ${pensationId} not found in database - only pre-registered devices are valid`);
+    return res.json({
       success: true,
       data: {
         pensationId,
-        isValid: true,
-        isLinked: !!nfcDevice.user,
-        isActive: nfcDevice.status === 'active',
-        status: nfcDevice.status,
-        deviceType: nfcDevice.deviceType,
-        user: nfcDevice.user ? {
-          id: nfcDevice.user.id,
-          name: `${nfcDevice.user.firstName} ${nfcDevice.user.lastName}`,
-          email: nfcDevice.user.email,
-          profile: nfcDevice.user.profile
-        } : null,
-        profileUrl: nfcDevice.profileUrl,
-        lastUsed: nfcDevice.lastUsedAt,
-        usageCount: nfcDevice.usageCount
+        isValid: false,  // ← CAMBIO: Solo dispositivos en DB son válidos
+        isLinked: false,
+        isActive: false,
+        status: 'unregistered',  // ← Nuevo status
+        deviceType: 'professional',
+        user: null,
+        lastUsed: null,
+        usageCount: 0,
+        message: 'Device not found in system. Only pre-registered devices are valid.'
       }
     });
   } catch (error) {
     logger.error('Get pensation info error:', error);
-    next(error);
+    return res.status(500).json({
+      success: false,
+      error: 'Internal server error',
+      details: process.env.NODE_ENV === 'development' ? error.message : 'Something went wrong'
+    });
   }
 };
 

@@ -1,4 +1,5 @@
 const { NfcDevice, User, Profile, sequelize } = require('../models');
+const { Sequelize } = require('sequelize');
 const nfcHashService = require('../services/nfcHashService');
 const { requireAdmin, requireSuperAdmin } = require('../middleware/permissions');
 const { Op } = require('sequelize');
@@ -209,13 +210,13 @@ exports.getDashboardStats = [requireAdmin, async (req, res, next) => {
   try {
     // Get counts by status
     const statusCounts = await NfcDevice.findAll({
-      attributes: ['status', [sequelize.fn('COUNT', 'id'), 'count']],
+      attributes: ['status', [Sequelize.fn('COUNT', 'id'), 'count']],
       group: ['status']
     });
 
     // Get counts by device type
     const typeCounts = await NfcDevice.findAll({
-      attributes: ['deviceType', [sequelize.fn('COUNT', 'id'), 'count']],
+      attributes: ['deviceType', [Sequelize.fn('COUNT', 'id'), 'count']],
       group: ['deviceType']
     });
 
@@ -236,9 +237,9 @@ exports.getDashboardStats = [requireAdmin, async (req, res, next) => {
 
     // Get batch statistics
     const batchCounts = await NfcDevice.findAll({
-      attributes: ['batchId', [sequelize.fn('COUNT', 'id'), 'count']],
+      attributes: ['batchId', [Sequelize.fn('COUNT', 'id'), 'count']],
       group: ['batchId'],
-      order: [[sequelize.fn('MAX', sequelize.col('createdAt')), 'DESC']],
+      order: [[Sequelize.fn('MAX', Sequelize.col('createdAt')), 'DESC']],
       limit: 10
     });
 

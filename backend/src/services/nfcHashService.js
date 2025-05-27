@@ -90,9 +90,22 @@ class NfcHashService {
    * @returns {boolean} True si es válido
    */
   validateDeviceId(deviceId) {
-    // Validar formato básico
-    const formatRegex = /^[A-Z]{3}-[A-F0-9]{12}$/;
-    return formatRegex.test(deviceId);
+    // Validar que no esté vacío
+    if (!deviceId || typeof deviceId !== 'string') {
+      return false;
+    }
+
+    // Formato más flexible: permite diferentes prefijos y longitudes
+    // Ejemplos válidos: PEN-ABC123456789, V1-2913488DCC7E, TEST-123, KID-ABCDEF
+    const formatRegex = /^[A-Z0-9]+-[A-F0-9]+$/i;
+    
+    // Validar longitud mínima y máxima
+    const minLength = 5; // ej: A-1
+    const maxLength = 50; // límite razonable
+    
+    return formatRegex.test(deviceId) && 
+           deviceId.length >= minLength && 
+           deviceId.length <= maxLength;
   }
 
   /**

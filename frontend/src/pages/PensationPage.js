@@ -190,6 +190,19 @@ const PensationPage = () => {
                     <Typography variant="body2">Event Check-ins:</Typography>
                     <Typography variant="body2" fontWeight="bold">{stats.interactionsByType?.event_checkin || 0}</Typography>
                   </Box>
+                  
+                  {/* View Detailed Analytics Button */}
+                  <Box sx={{ mt: 2 }}>
+                    <Button
+                      variant="outlined"
+                      size="small"
+                      fullWidth
+                      onClick={() => window.open('/analytics/detailed', '_blank')}
+                      startIcon={<Analytics />}
+                    >
+                      View Detailed Analytics
+                    </Button>
+                  </Box>
                 </Box>
               ) : (
                 <Typography variant="body2" color="text.secondary">

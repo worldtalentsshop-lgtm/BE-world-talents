@@ -56,6 +56,7 @@ function App() {
         {/* Public routes */}
         <Route path="/" element={<HomePage />} />
         <Route path="/pensation/setup" element={<PensationSetupPage />} />
+        <Route path="/nfc/:id" element={<PensationSetupPage />} />
         <Route path="/debug" element={<DevDebugPage />} />
         
         {/* Auth routes */}
