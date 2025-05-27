@@ -217,6 +217,9 @@ const RegisterPage = () => {
                       onBlur={handleBlur}
                       error={touched.phoneNumber && !!errors.phoneNumber}
                       helperText={touched.phoneNumber && errors.phoneNumber}
+                      inputProps={{
+                        autoComplete: 'tel'
+                      }}
                       InputProps={{
                         startAdornment: (
                           <InputAdornment position="start">

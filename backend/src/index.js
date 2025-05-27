@@ -19,6 +19,7 @@ const contactRoutes = require('./routes/contactRoutes');
 const pensationRoutes = require('./routes/pensationRoutes');
 const nfcRoutes = require('./routes/nfcRoutes');
 const nfcTestRoutes = require('./routes/nfcTestRoutes');
+const nfcAdminRoutes = require('./routes/nfcAdminRoutes');
 const notificationRoutes = require('./routes/notificationRoutes');
 const uploadRoutes = require('./routes/uploadRoutes');
 const dashboardRoutes = require('./routes/dashboardRoutes');
@@ -80,6 +81,7 @@ app.use('/api/contacts', contactRoutes);
 app.use('/api/pensation', pensationRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/dashboard', dashboardRoutes);
+app.use('/api/admin/nfc', nfcAdminRoutes);
 
 // Public NFC routes (without /api prefix for clean URLs)
 app.use('/nfc', nfcRoutes);
@@ -121,11 +123,11 @@ const startServer = async () => {
     await database.authenticate();
     logger.info('Database connection established successfully');
     
-    // Sync database models - recreando con force para aplicar snake_case
+    // Sync database models - preservando datos existentes
     if (config.nodeEnv === 'development') {
-      // TEMPORAL: forzar recreación para aplicar nombres snake_case
-      await database.sync({ force: true });
-      logger.info('Database models force synchronized (applying snake_case names)');
+      // En desarrollo, usar alter para preservar datos existentes
+      await database.sync({ alter: true });
+      logger.info('Database models synchronized with alter (preserving data)');
     } else {
       // En producción, usar alter más seguro
       await database.sync({ alter: false });

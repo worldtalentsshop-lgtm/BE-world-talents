@@ -98,7 +98,9 @@ const Profile = sequelize.define('Profile', {
     allowNull: true
   }
 }, {
-  tableName: 'profiles'
+  tableName: 'profiles',
+  timestamps: true,
+  underscored: true
 });
 
 module.exports = Profile;

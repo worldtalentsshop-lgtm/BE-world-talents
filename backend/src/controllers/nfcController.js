@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
-const { Profile, User } = require('../models');
+const { Profile, User, NfcDevice } = require('../models');
+const nfcHashService = require('../services/nfcHashService');
 const logger = require('../utils/logger');
 
 // Public NFC scan endpoint - redirects to frontend with pensation ID
@@ -51,25 +52,66 @@ exports.getPensationInfo = async (req, res, next) => {
   try {
     const { pensationId } = req.params;
     
-    const existingProfile = await Profile.findOne({
-      where: { pensationId },
+    // Validate device ID format
+    if (!nfcHashService.validateDeviceId(pensationId)) {
+      return res.status(400).json({
+        success: false,
+        error: 'Invalid device ID format'
+      });
+    }
+
+    // Check if device exists in system
+    const nfcDevice = await NfcDevice.findOne({
+      where: { deviceId: pensationId },
       include: [{
         model: User,
         as: 'user',
-        attributes: ['id', 'firstName', 'lastName', 'email']
+        required: false,
+        attributes: ['id', 'firstName', 'lastName', 'email'],
+        include: [{
+          model: Profile,
+          as: 'profile',
+          attributes: ['title', 'company', 'bio', 'profilePicture']
+        }]
       }]
+    });
+
+    if (!nfcDevice) {
+      return res.status(404).json({
+        success: false,
+        error: 'Device not found in system',
+        data: {
+          pensationId,
+          isValid: false,
+          isLinked: false
+        }
+      });
+    }
+
+    // Update usage statistics
+    await nfcDevice.update({
+      lastUsedAt: new Date(),
+      usageCount: nfcDevice.usageCount + 1
     });
 
     res.json({
       success: true,
       data: {
         pensationId,
-        isLinked: !!existingProfile,
-        user: existingProfile ? {
-          id: existingProfile.user.id,
-          name: `${existingProfile.user.firstName} ${existingProfile.user.lastName}`,
-          email: existingProfile.user.email
-        } : null
+        isValid: true,
+        isLinked: !!nfcDevice.user,
+        isActive: nfcDevice.status === 'active',
+        status: nfcDevice.status,
+        deviceType: nfcDevice.deviceType,
+        user: nfcDevice.user ? {
+          id: nfcDevice.user.id,
+          name: `${nfcDevice.user.firstName} ${nfcDevice.user.lastName}`,
+          email: nfcDevice.user.email,
+          profile: nfcDevice.user.profile
+        } : null,
+        profileUrl: nfcDevice.profileUrl,
+        lastUsed: nfcDevice.lastUsedAt,
+        usageCount: nfcDevice.usageCount
       }
     });
   } catch (error) {

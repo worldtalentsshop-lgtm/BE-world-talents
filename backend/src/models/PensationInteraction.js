@@ -64,7 +64,9 @@ const PensationInteraction = sequelize.define('PensationInteraction', {
     allowNull: true
   }
 }, {
-  tableName: 'pensation_interactions'
+  tableName: 'pensation_interactions',
+  timestamps: true,
+  underscored: true
 });
 
 module.exports = PensationInteraction;

@@ -176,7 +176,7 @@ const RealisticDashboard = () => {
                 onClick={() => navigate('/pensation')}
                 startIcon={<Nfc />}
               >
-                {stats.deviceActive ? 'Manage Device' : 'Link Device'}
+                {stats.deviceActive ? 'Manage Device' : 'View Device Info'}
               </Button>
             </CardContent>
           </Card>

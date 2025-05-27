@@ -94,7 +94,9 @@ const Event = sequelize.define('Event', {
     defaultValue: true
   }
 }, {
-  tableName: 'events'
+  tableName: 'events',
+  timestamps: true,
+  underscored: true
 });
 
 module.exports = Event;

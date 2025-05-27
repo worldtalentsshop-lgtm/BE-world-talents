@@ -1,4 +1,4 @@
-const { PensationInteraction, User, Profile, Contact, EventAttendee } = require('../models');
+const { PensationInteraction, User, Profile, Contact, EventAttendee, NfcDevice } = require('../models');
 const { Op } = require('sequelize');
 const sequelize = require('../config/database');
 const logger = require('../utils/logger');
@@ -256,15 +256,29 @@ exports.linkPensation = async (req, res, next) => {
     const userId = req.user.id;
     const { pensationId, pensationType } = req.body;
 
-    // Check if Pensation ID is already linked
-    const existingProfile = await Profile.findOne({
-      where: { pensationId }
+    // Check if NFC device exists and is available
+    const nfcDevice = await NfcDevice.findOne({
+      where: { deviceId: pensationId }
     });
 
-    if (existingProfile && existingProfile.userId !== userId) {
+    if (!nfcDevice) {
+      return res.status(404).json({
+        success: false,
+        error: 'NFC device not found in system'
+      });
+    }
+
+    if (nfcDevice.status === 'disabled') {
       return res.status(400).json({
         success: false,
-        error: 'Pensation ID already linked to another profile'
+        error: 'NFC device is disabled'
+      });
+    }
+
+    if (nfcDevice.userId && nfcDevice.userId !== userId) {
+      return res.status(400).json({
+        success: false,
+        error: 'NFC device already linked to another user'
       });
     }
 
@@ -277,11 +291,32 @@ exports.linkPensation = async (req, res, next) => {
       });
     }
 
-    await profile.update({ pensationId, pensationType });
+    // Update profile with pensation info
+    await profile.update({ 
+      pensationId, 
+      pensationType: pensationType || nfcDevice.deviceType 
+    });
+
+    // Update NFC device
+    await nfcDevice.update({
+      userId,
+      status: 'active',
+      assignedAt: new Date(),
+      activatedAt: new Date(),
+      profileUrl: `${process.env.FRONTEND_URL || 'http://localhost:3000'}/profile/${userId}?pensation=${pensationId}`
+    });
 
     res.json({
       success: true,
-      data: profile
+      data: {
+        profile,
+        nfcDevice: {
+          deviceId: nfcDevice.deviceId,
+          deviceType: nfcDevice.deviceType,
+          status: nfcDevice.status,
+          profileUrl: nfcDevice.profileUrl
+        }
+      }
     });
   } catch (error) {
     logger.error('Link Pensation error:', error);

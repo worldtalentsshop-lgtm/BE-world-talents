@@ -18,7 +18,8 @@ import {
   MenuItem,
   Divider,
   useTheme,
-  useMediaQuery
+  useMediaQuery,
+  Chip
 } from '@mui/material';
 import {
   Menu as MenuIcon,
@@ -27,7 +28,8 @@ import {
   Logout,
   Person,
   Notifications,
-  Nfc
+  Nfc,
+  AdminPanelSettings
 } from '@mui/icons-material';
 import { logout } from '../../store/slices/authSlice';
 
@@ -72,6 +74,11 @@ const MainLayout = () => {
     { text: 'Settings', icon: <Settings />, path: '/settings' },
   ];
 
+  // Add admin menu items for admin users
+  const adminMenuItems = ['admin', 'super_admin'].includes(user?.role) ? [
+    { text: 'Admin Panel', icon: <AdminPanelSettings />, path: '/admin/nfc' },
+  ] : [];
+
   const drawer = (
     <Box>
       <Toolbar>
@@ -81,7 +88,7 @@ const MainLayout = () => {
       </Toolbar>
       <Divider />
       <List>
-        {menuItems.map((item) => (
+        {[...menuItems, ...adminMenuItems].map((item) => (
           <ListItem
             button
             key={item.text}
@@ -91,13 +98,34 @@ const MainLayout = () => {
             sx={{
               '&:hover': {
                 bgcolor: '#84DCC620'
-              }
+              },
+              ...(adminMenuItems.includes(item) && {
+                bgcolor: '#f5f5f5',
+                borderLeft: '3px solid #ff9800'
+              })
             }}
           >
-            <ListItemIcon sx={{ color: '#4B4E6D' }}>
+            <ListItemIcon sx={{ 
+              color: adminMenuItems.includes(item) ? '#ff9800' : '#4B4E6D'
+            }}>
               {item.icon}
             </ListItemIcon>
-            <ListItemText primary={item.text} />
+            <ListItemText 
+              primary={item.text} 
+              sx={{
+                '& .MuiListItemText-primary': {
+                  fontWeight: adminMenuItems.includes(item) ? 600 : 400
+                }
+              }}
+            />
+            {adminMenuItems.includes(item) && user?.role === 'super_admin' && (
+              <Chip 
+                label="SA" 
+                size="small" 
+                color="error" 
+                sx={{ fontSize: '0.6rem', height: '16px' }}
+              />
+            )}
           </ListItem>
         ))}
       </List>

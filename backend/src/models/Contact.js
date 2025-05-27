@@ -65,6 +65,8 @@ const Contact = sequelize.define('Contact', {
   }
 }, {
   tableName: 'contacts',
+  timestamps: true,
+  underscored: true,
   indexes: [
     {
       unique: true,

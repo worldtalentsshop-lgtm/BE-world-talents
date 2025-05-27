@@ -64,7 +64,9 @@ const Notification = sequelize.define('Notification', {
     allowNull: true
   }
 }, {
-  tableName: 'notifications'
+  tableName: 'notifications',
+  timestamps: true,
+  underscored: true
 });
 
 module.exports = Notification;

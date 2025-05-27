@@ -164,6 +164,9 @@ const SettingsPage = () => {
                   label="Phone Number"
                   value={formData.phoneNumber}
                   onChange={(e) => setFormData({ ...formData, phoneNumber: e.target.value })}
+                  inputProps={{
+                    autoComplete: 'tel'
+                  }}
                 />
               </Grid>
               <Grid item xs={12}>

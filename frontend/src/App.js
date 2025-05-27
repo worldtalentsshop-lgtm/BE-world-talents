@@ -17,6 +17,7 @@ import PensationPage from './pages/PensationPageSimple';
 import PensationSetupPage from './pages/CleanPensationSetupPage';
 import DevDebugPage from './pages/DevDebugPage';
 import NotificationsPage from './pages/NotificationsPage';
+import NfcAdminPanel from './pages/NfcAdminPanel';
 
 // Layouts
 import MainLayout from './components/layout/MainLayout';
@@ -75,6 +76,7 @@ function App() {
           <Route path="/pensation" element={<PensationPage />} />
           <Route path="/notifications" element={<NotificationsPage />} />
           <Route path="/settings" element={<SettingsPage />} />
+          <Route path="/admin/nfc" element={<NfcAdminPanel />} />
         </Route>
 
         {/* Catch all */}

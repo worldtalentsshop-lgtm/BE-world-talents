@@ -59,9 +59,20 @@ const User = sequelize.define('User', {
   profilePicture: {
     type: DataTypes.STRING,
     allowNull: true
+  },
+  role: {
+    type: DataTypes.ENUM('user', 'admin', 'super_admin'),
+    defaultValue: 'user'
+  },
+  permissions: {
+    type: DataTypes.JSON,
+    allowNull: true,
+    defaultValue: []
   }
 }, {
   tableName: 'users',
+  timestamps: true,
+  underscored: true, // Usar snake_case para columnas
   hooks: {
     beforeCreate: async (user) => {
       if (user.password) {

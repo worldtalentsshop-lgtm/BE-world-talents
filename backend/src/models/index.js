@@ -5,6 +5,7 @@ const Event = require('./Event');
 const Contact = require('./Contact');
 const PensationInteraction = require('./PensationInteraction');
 const Notification = require('./Notification');
+const NfcDevice = require('./NfcDevice');
 
 // Define associations
 
@@ -131,6 +132,26 @@ Notification.belongsTo(User, {
   as: 'fromUser'
 });
 
+// User - NFC Devices
+User.hasMany(NfcDevice, { 
+  foreignKey: 'userId',
+  as: 'nfcDevices',
+  onDelete: 'SET NULL'
+});
+User.hasMany(NfcDevice, { 
+  foreignKey: 'createdBy',
+  as: 'createdNfcDevices',
+  onDelete: 'RESTRICT'
+});
+NfcDevice.belongsTo(User, { 
+  foreignKey: 'userId',
+  as: 'user'
+});
+NfcDevice.belongsTo(User, { 
+  foreignKey: 'createdBy',
+  as: 'creator'
+});
+
 module.exports = {
   sequelize,
   User,
@@ -139,5 +160,6 @@ module.exports = {
   Contact,
   PensationInteraction,
   EventAttendee,
-  Notification
+  Notification,
+  NfcDevice
 };

@@ -8,18 +8,10 @@ import {
   Box,
   Button,
   TextField,
-  FormControl,
-  InputLabel,
-  Select,
-  MenuItem,
   Card,
   CardContent,
   CardActions,
   Chip,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
   List,
   ListItem,
   ListItemIcon,
@@ -48,9 +40,6 @@ const PensationPage = () => {
   const { user } = useSelector((state) => state.auth);
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [linkDialog, setLinkDialog] = useState(false);
-  const [pensationId, setPensationId] = useState('');
-  const [pensationType, setPensationType] = useState('professional');
   const [interactions, setInteractions] = useState([]);
   const [stats, setStats] = useState(null);
   const [activeTab, setActiveTab] = useState(0);
@@ -86,23 +75,6 @@ const PensationPage = () => {
       setStats(response.data.data);
     } catch (error) {
       console.error('Error fetching stats:', error);
-    }
-  };
-
-  const handleLinkPensation = async () => {
-    if (!pensationId.trim()) {
-      toast.error('Please enter a valid Pensation ID');
-      return;
-    }
-
-    try {
-      await pensationService.linkPensation(pensationId, pensationType);
-      toast.success('Pensation device linked successfully!');
-      setLinkDialog(false);
-      setPensationId('');
-      fetchUserProfile();
-    } catch (error) {
-      toast.error(error.response?.data?.error || 'Error linking Pensation device');
     }
   };
 
@@ -174,13 +146,9 @@ const PensationPage = () => {
               
               <Box sx={{ display: 'flex', gap: 2 }}>
                 {!profile?.pensationId ? (
-                  <Button 
-                    variant="contained" 
-                    onClick={() => setLinkDialog(true)}
-                    startIcon={<LinkIcon />}
-                  >
-                    Link Device
-                  </Button>
+                  <Alert severity="info">
+                    Tu dispositivo NFC debe ser vinculado desde el dispositivo físico.
+                  </Alert>
                 ) : (
                   <>
                     <Button 
@@ -189,13 +157,6 @@ const PensationPage = () => {
                       startIcon={<CheckCircle />}
                     >
                       Test Connection
-                    </Button>
-                    <Button 
-                      variant="contained" 
-                      onClick={() => setLinkDialog(true)}
-                      startIcon={<LinkIcon />}
-                    >
-                      Change Device
                     </Button>
                   </>
                 )}
@@ -295,50 +256,6 @@ const PensationPage = () => {
           </Alert>
         </Grid>
       </Grid>
-
-      {/* Link Device Dialog */}
-      <Dialog open={linkDialog} onClose={() => setLinkDialog(false)} maxWidth="sm" fullWidth>
-        <DialogTitle>
-          {profile?.pensationId ? 'Change Pensation Device' : 'Link Pensation Device'}
-        </DialogTitle>
-        <DialogContent>
-          <Box sx={{ pt: 1 }}>
-            <TextField
-              fullWidth
-              label="Pensation Device ID"
-              value={pensationId}
-              onChange={(e) => setPensationId(e.target.value)}
-              placeholder="Enter the ID found on your Pensation device"
-              sx={{ mb: 3 }}
-            />
-            
-            <FormControl fullWidth>
-              <InputLabel>Device Type</InputLabel>
-              <Select
-                value={pensationType}
-                onChange={(e) => setPensationType(e.target.value)}
-                label="Device Type"
-              >
-                <MenuItem value="professional">Professional</MenuItem>
-                <MenuItem value="kids">Kids</MenuItem>
-                <MenuItem value="kids-plus">Kids Plus</MenuItem>
-              </Select>
-            </FormControl>
-            
-            {profile?.pensationId && (
-              <Alert severity="warning" sx={{ mt: 2 }}>
-                Changing your device will unlink your current Pensation ID: {profile.pensationId}
-              </Alert>
-            )}
-          </Box>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setLinkDialog(false)}>Cancel</Button>
-          <Button variant="contained" onClick={handleLinkPensation}>
-            {profile?.pensationId ? 'Change Device' : 'Link Device'}
-          </Button>
-        </DialogActions>
-      </Dialog>
     </Container>
   );
 };
