@@ -197,14 +197,14 @@ const PensationPageSimple = () => {
               
               <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
                 {!deviceLinked ? (
-                  <Button 
-                    variant="contained" 
-                    onClick={handleLinkDevice}
-                    startIcon={<Nfc />}
-                    fullWidth
+                  // Botón removido: Solo dispositivos pre-registrados son válidos
+                  <Typography 
+                    variant="body2" 
+                    color="text.secondary"
+                    sx={{ p: 2, textAlign: 'center', width: '100%' }}
                   >
-                    Link Pensation Device
-                  </Button>
+                    Contact admin to get a pre-registered Pensation device
+                  </Typography>
                 ) : (
                   <>
                     <Button 

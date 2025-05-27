@@ -72,7 +72,7 @@ class NfcHashService {
         deviceId,
         deviceType,
         batchId,
-        profileUrl: `${process.env.FRONTEND_URL || 'http://localhost:3000'}/pensation/setup?id=${deviceId}&source=nfc`,
+        profileUrl: `${process.env.FRONTEND_URL || 'http://localhost:3000'}/nfc/${deviceId}`,
         metadata: {
           generatedAt: new Date().toISOString(),
           batchIndex: i + 1,
