@@ -22,11 +22,11 @@ import {
   Email, 
   Lock, 
   Person, 
-  Phone,
   Nfc 
 } from '@mui/icons-material';
 import { register, clearError } from '../store/slices/authSlice';
 import pensationService from '../services/pensationService';
+import CountryPhoneInput from '../components/common/CountryPhoneInput';
 import toast from 'react-hot-toast';
 
 const validationSchema = Yup.object({
@@ -40,7 +40,13 @@ const validationSchema = Yup.object({
     .email('Invalid email address')
     .required('Email is required'),
   phoneNumber: Yup.string()
-    .matches(/^[+]?[(]?[0-9]{3}[)]?[-\s.]?[0-9]{3}[-\s.]?[0-9]{4,6}$/, 'Invalid phone number'),
+    .optional(),
+  country: Yup.string()
+    .when('phoneNumber', {
+      is: (phoneNumber) => phoneNumber && phoneNumber.trim() !== '',
+      then: (schema) => schema.required('Country is required when phone number is provided'),
+      otherwise: (schema) => schema.optional()
+    }),
   password: Yup.string()
     .min(6, 'Password must be at least 6 characters')
     .matches(/^(?=.*[A-Za-z])(?=.*\d)/, 'Password must contain at least one letter and one number')
@@ -57,6 +63,7 @@ const RegisterPage = () => {
   const { isLoading, error } = useSelector((state) => state.auth);
   const [showPassword, setShowPassword] = React.useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = React.useState(false);
+  const [phoneValidation, setPhoneValidation] = React.useState(null);
 
   const fromPensation = searchParams.get('from') === 'pensation';
 
@@ -66,6 +73,13 @@ const RegisterPage = () => {
 
   const handleSubmit = async (values) => {
     const { confirmPassword, ...userData } = values;
+    
+    // Agregar información del país si hay teléfono
+    if (userData.phoneNumber && userData.country) {
+      // El nombre del país se obtiene del servicio o se mantiene como está
+      userData.countryName = userData.countryName || userData.country;
+    }
+    
     const result = await dispatch(register(userData));
     
     if (register.fulfilled.match(result)) {
@@ -86,6 +100,7 @@ const RegisterPage = () => {
           navigate('/dashboard');
         }
       } else {
+        toast.success('Account created successfully!');
         navigate('/dashboard');
       }
     }
@@ -140,13 +155,15 @@ const RegisterPage = () => {
               lastName: '',
               email: '',
               phoneNumber: '',
+              country: '',
+              countryName: '',
               password: '',
               confirmPassword: '',
             }}
             validationSchema={validationSchema}
             onSubmit={handleSubmit}
           >
-            {({ values, errors, touched, handleChange, handleBlur }) => (
+            {({ values, errors, touched, handleChange, handleBlur, setFieldValue }) => (
               <Form style={{ width: '100%' }}>
                 <Grid container spacing={2}>
                   <Grid item xs={12} sm={6}>
@@ -208,25 +225,21 @@ const RegisterPage = () => {
                     />
                   </Grid>
                   <Grid item xs={12}>
-                    <TextField
-                      fullWidth
-                      name="phoneNumber"
-                      label="Phone Number (optional)"
-                      value={values.phoneNumber}
-                      onChange={handleChange}
-                      onBlur={handleBlur}
+                    <CountryPhoneInput
+                      phoneValue={values.phoneNumber}
+                      countryValue={values.country}
+                      onPhoneChange={(phone) => setFieldValue('phoneNumber', phone)}
+                      onCountryChange={(country) => {
+                        setFieldValue('country', country);
+                        // También guardar el nombre del país si está disponible
+                        // Esto se podría mejorar obteniendo el nombre del país del servicio
+                      }}
+                      onValidationChange={(validation) => {
+                        setPhoneValidation(validation);
+                      }}
                       error={touched.phoneNumber && !!errors.phoneNumber}
                       helperText={touched.phoneNumber && errors.phoneNumber}
-                      inputProps={{
-                        autoComplete: 'tel'
-                      }}
-                      InputProps={{
-                        startAdornment: (
-                          <InputAdornment position="start">
-                            <Phone />
-                          </InputAdornment>
-                        ),
-                      }}
+                      label="Phone Number (Optional)"
                     />
                   </Grid>
                   <Grid item xs={12}>

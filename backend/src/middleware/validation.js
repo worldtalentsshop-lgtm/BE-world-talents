@@ -1,4 +1,5 @@
 const { body, param, query, validationResult } = require('express-validator');
+const PhoneService = require('../services/phoneService');
 
 // Validation helper
 const validate = (req, res, next) => {
@@ -40,8 +41,45 @@ exports.validateRegister = [
     .withMessage('Last name must be between 2 and 50 characters'),
   body('phoneNumber')
     .optional()
-    .isMobilePhone()
-    .withMessage('Please provide a valid phone number'),
+    .custom((value, { req }) => {
+      if (value && value.trim() !== '') {
+        const country = req.body.country;
+        if (!country) {
+          throw new Error('Country is required when phone number is provided');
+        }
+        
+        try {
+          const validation = PhoneService.validatePhoneNumber(value, country);
+          if (!validation.isValid) {
+            throw new Error(validation.error);
+          }
+        } catch (error) {
+          throw new Error(error.message);
+        }
+      }
+      return true;
+    }),
+  body('country')
+    .optional()
+    .custom((value, { req }) => {
+      const phoneNumber = req.body.phoneNumber;
+      if (phoneNumber && phoneNumber.trim() !== '' && (!value || value.trim() === '')) {
+        throw new Error('Country is required when phone number is provided');
+      }
+      
+      if (value && value.trim() !== '') {
+        try {
+          PhoneService.getCountryInfo(value);
+        } catch (error) {
+          throw new Error('Invalid country code. Please use ISO 2-letter codes (e.g., US, ES, AR)');
+        }
+      }
+      return true;
+    }),
+  body('countryName')
+    .optional()
+    .isLength({ max: 100 })
+    .withMessage('Country name must be less than 100 characters'),
   validate
 ];
 
@@ -217,5 +255,24 @@ exports.validateSearch = [
     .withMessage('Search query is required')
     .isLength({ min: 2 })
     .withMessage('Search query must be at least 2 characters'),
+  validate
+];
+
+// Phone validation
+exports.validatePhone = [
+  body('phoneNumber')
+    .notEmpty()
+    .withMessage('Phone number is required'),
+  body('country')
+    .notEmpty()
+    .withMessage('Country is required')
+    .custom((value) => {
+      try {
+        PhoneService.getCountryInfo(value);
+        return true;
+      } catch (error) {
+        throw new Error('Invalid country code');
+      }
+    }),
   validate
 ];

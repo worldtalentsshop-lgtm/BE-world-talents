@@ -33,6 +33,17 @@ router.get('/verify-email/:token',
   authController.verifyEmail
 );
 
+// Get supported countries
+router.get('/countries', 
+  authController.getCountries
+);
+
+// Validate phone number
+router.post('/validate-phone', 
+  validationMiddleware.validatePhone, 
+  authController.validatePhone
+);
+
 // Protected routes
 router.post('/logout', 
   authMiddleware.protect, 

@@ -1,4 +1,4 @@
-const logger = require('../utils/logger');
+const logger = require('../utils/simple-logger'); // Usando logger simple temporal
 
 const errorHandler = (err, req, res, next) => {
   let error = { ...err };

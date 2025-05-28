@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>World Talents - Registration Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+        button {
+            background: #007bff;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            width: 100%;
+            margin-top: 10px;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 5px;
+        }
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .phone-validation {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        .valid {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        .invalid {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .phone-example {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+        .loading {
+            opacity: 0.7;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🌟 World Talents Registration</h1>
+        <p style="text-align: center; color: #666; margin-bottom: 30px;">
+            Test the new phone validation and country selection features
+        </p>
+        
+        <form id="registrationForm">
+            <div class="form-group">
+                <label for="firstName">First Name *</label>
+                <input type="text" id="firstName" name="firstName" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="lastName">Last Name *</label>
+                <input type="text" id="lastName" name="lastName" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="email">Email *</label>
+                <input type="email" id="email" name="email" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="country">Country (Required if phone provided)</label>
+                <select id="country" name="country">
+                    <option value="">Select a country...</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="phoneNumber">Phone Number (Optional)</label>
+                <input type="tel" id="phoneNumber" name="phoneNumber" placeholder="Enter phone number">
+                <div class="phone-example" id="phoneExample"></div>
+                <div class="phone-validation" id="phoneValidation" style="display: none;"></div>
+            </div>
+            
+            <div class="form-group">
+                <label for="password">Password *</label>
+                <input type="password" id="password" name="password" required minlength="6">
+                <div class="phone-example">Must be at least 6 characters with letters and numbers</div>
+            </div>
+            
+            <button type="submit" id="submitBtn">Create Account</button>
+        </form>
+        
+        <div id="result" style="display: none;"></div>
+    </div>
+
+    <script>
+        const API_BASE_URL = 'http://localhost:3001/api';
+        
+        let countries = [];
+        let phoneValidationTimeout = null;
+        
+        // Load countries on page load
+        async function loadCountries() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/auth/countries`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    countries = data.data;
+                    const countrySelect = document.getElementById('country');
+                    
+                    countries.forEach(country => {
+                        const option = document.createElement('option');
+                        option.value = country.code;
+                        option.textContent = `${country.name} (${country.dialCode})`;
+                        countrySelect.appendChild(option);
+                    });
+                }
+            } catch (error) {
+                console.error('Error loading countries:', error);
+            }
+        }
+        
+        // Validate phone number
+        async function validatePhone(phoneNumber, countryCode) {
+            if (!phoneNumber || !countryCode) {
+                hidePhoneValidation();
+                return;
+            }
+            
+            try {
+                showPhoneValidation('Validating...', 'loading');
+                
+                const response = await fetch(`${API_BASE_URL}/auth/validate-phone`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        phoneNumber: phoneNumber,
+                        country: countryCode
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showPhoneValidation('✅ Valid phone number', 'valid');
+                } else {
+                    showPhoneValidation(`❌ ${data.error}`, 'invalid');
+                }
+            } catch (error) {
+                showPhoneValidation(`❌ Validation error: ${error.message}`, 'invalid');
+            }
+        }
+        
+        function showPhoneValidation(message, type) {
+            const validationDiv = document.getElementById('phoneValidation');
+            validationDiv.textContent = message;
+            validationDiv.className = `phone-validation ${type}`;
+            validationDiv.style.display = 'block';
+        }
+        
+        function hidePhoneValidation() {
+            document.getElementById('phoneValidation').style.display = 'none';
+        }
+        
+        function updatePhoneExample() {
+            const countryCode = document.getElementById('country').value;
+            const exampleDiv = document.getElementById('phoneExample');
+            
+            if (countryCode) {
+                const country = countries.find(c => c.code === countryCode);
+                if (country) {
+                    exampleDiv.textContent = `Example: ${country.example}`;
+                }
+            } else {
+                exampleDiv.textContent = '';
+            }
+        }
+        
+        // Event listeners
+        document.getElementById('country').addEventListener('change', function() {
+            updatePhoneExample();
+            const phoneNumber = document.getElementById('phoneNumber').value;
+            if (phoneNumber) {
+                clearTimeout(phoneValidationTimeout);
+                phoneValidationTimeout = setTimeout(() => {
+                    validatePhone(phoneNumber, this.value);
+                }, 500);
+            }
+        });
+        
+        document.getElementById('phoneNumber').addEventListener('input', function() {
+            const countryCode = document.getElementById('country').value;
+            
+            clearTimeout(phoneValidationTimeout);
+            phoneValidationTimeout = setTimeout(() => {
+                validatePhone(this.value, countryCode);
+            }, 500);
+        });
+        
+        // Form submission
+        document.getElementById('registrationForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const submitBtn = document.getElementById('submitBtn');
+            const resultDiv = document.getElementById('result');
+            
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Creating Account...';
+            
+            const formData = new FormData(this);
+            const userData = {
+                firstName: formData.get('firstName'),
+                lastName: formData.get('lastName'),
+                email: formData.get('email'),
+                phoneNumber: formData.get('phoneNumber'),
+                country: formData.get('country'),
+                password: formData.get('password')
+            };
+            
+            // Add country name if country is selected
+            if (userData.country) {
+                const selectedCountry = countries.find(c => c.code === userData.country);
+                if (selectedCountry) {
+                    userData.countryName = selectedCountry.name;
+                }
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/auth/register`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(userData)
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    resultDiv.innerHTML = `
+                        <div class="success">
+                            <h3>✅ Registration Successful!</h3>
+                            <p><strong>User ID:</strong> ${data.data.user.id}</p>
+                            <p><strong>Email:</strong> ${data.data.user.email}</p>
+                            <p><strong>Name:</strong> ${data.data.user.firstName} ${data.data.user.lastName}</p>
+                            ${data.data.user.phoneNumber ? `<p><strong>Phone:</strong> ${data.data.user.phoneNumber}</p>` : ''}
+                            ${data.data.user.country ? `<p><strong>Country:</strong> ${data.data.user.countryName} (${data.data.user.country})</p>` : ''}
+                        </div>
+                    `;
+                    this.reset();
+                    hidePhoneValidation();
+                    updatePhoneExample();
+                } else {
+                    resultDiv.innerHTML = `
+                        <div class="error">
+                            <h3>❌ Registration Failed</h3>
+                            <p>${data.error}</p>
+                            ${data.field ? `<p><strong>Field:</strong> ${data.field}</p>` : ''}
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="error">
+                        <h3>❌ Network Error</h3>
+                        <p>${error.message}</p>
+                    </div>
+                `;
+            }
+            
+            resultDiv.style.display = 'block';
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Create Account';
+        });
+        
+        // Load countries when page loads
+        loadCountries();
+    </script>
+</body>
+</html>

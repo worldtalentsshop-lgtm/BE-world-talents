@@ -2,8 +2,9 @@ const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
 const { User, Profile } = require('../models');
 const config = require('../config/config');
-const logger = require('../utils/logger');
+const logger = require('../utils/simple-logger'); // Usando logger simple temporal
 const emailService = require('../services/emailService');
+const PhoneService = require('../services/phoneService');
 
 // Generate JWT token
 const generateToken = (userId) => {
@@ -15,15 +16,40 @@ const generateToken = (userId) => {
 // Register new user
 exports.register = async (req, res, next) => {
   try {
-    const { email, password, firstName, lastName, phoneNumber } = req.body;
+    const { email, password, firstName, lastName, phoneNumber, country, countryName } = req.body;
 
-    // Check if user already exists
-    const existingUser = await User.findByEmail(email);
-    if (existingUser) {
+    // Check if user already exists by email
+    const existingUserByEmail = await User.findByEmail(email);
+    if (existingUserByEmail) {
       return res.status(400).json({
         success: false,
-        error: 'User already exists with this email'
+        error: 'A user already exists with this email address',
+        field: 'email'
       });
+    }
+
+    // Validate and normalize phone number if provided
+    let normalizedPhone = null;
+    if (phoneNumber && phoneNumber.trim() !== '') {
+      try {
+        normalizedPhone = PhoneService.normalizePhoneNumber(phoneNumber, country);
+        
+        // Check if phone number already exists
+        const existingUserByPhone = await User.findByPhoneNumber(normalizedPhone);
+        if (existingUserByPhone) {
+          return res.status(400).json({
+            success: false,
+            error: 'A user already exists with this phone number',
+            field: 'phoneNumber'
+          });
+        }
+      } catch (phoneError) {
+        return res.status(400).json({
+          success: false,
+          error: phoneError.message,
+          field: 'phoneNumber'
+        });
+      }
     }
 
     // Create verification token
@@ -35,7 +61,9 @@ exports.register = async (req, res, next) => {
       password,
       firstName,
       lastName,
-      phoneNumber,
+      phoneNumber: normalizedPhone,
+      country: country ? country.toUpperCase() : null,
+      countryName,
       verificationToken
     });
 
@@ -59,6 +87,25 @@ exports.register = async (req, res, next) => {
     });
   } catch (error) {
     logger.error('Registration error:', error);
+    
+    // Handle Sequelize unique constraint errors
+    if (error.name === 'SequelizeUniqueConstraintError') {
+      const field = error.errors[0].path;
+      let message = 'This information is already registered';
+      
+      if (field === 'email') {
+        message = 'A user already exists with this email address';
+      } else if (field === 'phone_number') {
+        message = 'A user already exists with this phone number';
+      }
+      
+      return res.status(400).json({
+        success: false,
+        error: message,
+        field: field === 'phone_number' ? 'phoneNumber' : field
+      });
+    }
+    
     next(error);
   }
 };
@@ -307,6 +354,56 @@ exports.getMe = async (req, res, next) => {
       data: user.toJSON()
     });
   } catch (error) {
+    next(error);
+  }
+};
+
+// Get list of supported countries
+exports.getCountries = async (req, res, next) => {
+  try {
+    const countries = PhoneService.getAllCountries();
+    
+    res.json({
+      success: true,
+      data: countries
+    });
+  } catch (error) {
+    logger.error('Get countries error:', error);
+    next(error);
+  }
+};
+
+// Validate phone number format
+exports.validatePhone = async (req, res, next) => {
+  try {
+    const { phoneNumber, country } = req.body;
+    
+    if (!phoneNumber || !country) {
+      return res.status(400).json({
+        success: false,
+        error: 'Phone number and country are required'
+      });
+    }
+    
+    const validation = PhoneService.validatePhoneNumber(phoneNumber, country);
+    
+    if (!validation.isValid) {
+      return res.status(400).json({
+        success: false,
+        error: validation.error
+      });
+    }
+    
+    res.json({
+      success: true,
+      data: {
+        isValid: true,
+        formattedNumber: validation.formattedNumber,
+        displayNumber: PhoneService.formatPhoneNumber(phoneNumber, country)
+      }
+    });
+  } catch (error) {
+    logger.error('Phone validation error:', error);
     next(error);
   }
 };

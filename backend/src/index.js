@@ -6,7 +6,7 @@ const compression = require('compression');
 const morgan = require('morgan');
 const rateLimit = require('express-rate-limit');
 const config = require('./config/config');
-const logger = require('./utils/logger');
+const logger = require('./utils/simple-logger'); // Usando logger simple temporal
 const errorHandler = require('./middleware/errorHandler');
 const database = require('./config/database');
 

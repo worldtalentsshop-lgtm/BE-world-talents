@@ -30,6 +30,36 @@ const User = sequelize.define('User', {
   },
   phoneNumber: {
     type: DataTypes.STRING,
+    allowNull: true,
+    unique: true, // Agregar restricción única
+    validate: {
+      isValidPhoneNumber(value) {
+        if (value && value.trim() !== '') {
+          // Validación básica de formato internacional
+          const phoneRegex = /^\+[1-9]\d{1,14}$/;
+          if (!phoneRegex.test(value)) {
+            throw new Error('Phone number must be in international format (+1234567890)');
+          }
+        }
+      }
+    }
+  },
+  country: {
+    type: DataTypes.STRING(2), // Código ISO de 2 letras (US, ES, AR, etc.)
+    allowNull: true,
+    validate: {
+      isISO2CountryCode(value) {
+        if (value && value.trim() !== '') {
+          const countryRegex = /^[A-Z]{2}$/;
+          if (!countryRegex.test(value)) {
+            throw new Error('Country must be a valid ISO 2-letter code (e.g., US, ES, AR)');
+          }
+        }
+      }
+    }
+  },
+  countryName: {
+    type: DataTypes.STRING(100), // Nombre completo del país
     allowNull: true
   },
   isActive: {
@@ -104,6 +134,10 @@ User.prototype.toJSON = function() {
 // Class methods
 User.findByEmail = async function(email) {
   return await this.findOne({ where: { email } });
+};
+
+User.findByPhoneNumber = async function(phoneNumber) {
+  return await this.findOne({ where: { phoneNumber } });
 };
 
 module.exports = User;
