@@ -15,6 +15,7 @@ import NetworkPage from './pages/NetworkPage';
 import SettingsPage from './pages/SettingsPage';
 import PensationPage from './pages/PensationPageSimple';
 import PensationSetupPage from './pages/CleanPensationSetupPage';
+import DisabledDevicePage from './pages/DisabledDevicePage';
 import DevDebugPage from './pages/DevDebugPage';
 import NotificationsPage from './pages/NotificationsPage';
 import NfcAdminPanel from './pages/NfcAdminPanel';
@@ -56,6 +57,7 @@ function App() {
         {/* Public routes */}
         <Route path="/" element={<HomePage />} />
         <Route path="/pensation/setup" element={<PensationSetupPage />} />
+        <Route path="/pensation/disabled" element={<DisabledDevicePage />} />
         <Route path="/nfc/:id" element={<PensationSetupPage />} />
         <Route path="/debug" element={<DevDebugPage />} />
         

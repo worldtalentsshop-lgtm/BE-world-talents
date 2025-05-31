@@ -34,6 +34,7 @@ import {
 } from '@mui/icons-material';
 import pensationService from '../services/pensationService';
 import profileService from '../services/profileService';
+import DeviceStatusCard from '../components/DeviceStatusCard';
 import toast from 'react-hot-toast';
 
 const PensationPage = () => {
@@ -118,51 +119,10 @@ const PensationPage = () => {
         Pensation Device Management
       </Typography>
 
-      {/* Device Status Card */}
+      {/* 📱 Enhanced Device Status Card */}
       <Grid container spacing={3}>
         <Grid item xs={12} md={6}>
-          <Card>
-            <CardContent>
-              <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
-                <Nfc sx={{ mr: 2, fontSize: 40, color: profile?.pensationId ? '#4caf50' : '#f44336' }} />
-                <Box>
-                  <Typography variant="h6">
-                    {profile?.pensationId ? 'Device Connected' : 'No Device Linked'}
-                  </Typography>
-                  <Typography variant="body2" color="text.secondary">
-                    {profile?.pensationId ? `ID: ${profile.pensationId}` : 'Link your Pensation device to start networking'}
-                  </Typography>
-                </Box>
-              </Box>
-              
-              {profile?.pensationId && (
-                <Chip 
-                  label={profile.pensationType || 'professional'} 
-                  color="primary" 
-                  size="small"
-                  sx={{ mb: 2 }}
-                />
-              )}
-              
-              <Box sx={{ display: 'flex', gap: 2 }}>
-                {!profile?.pensationId ? (
-                  <Alert severity="info">
-                    Tu dispositivo NFC debe ser vinculado desde el dispositivo físico.
-                  </Alert>
-                ) : (
-                  <>
-                    <Button 
-                      variant="outlined" 
-                      onClick={handleTestConnection}
-                      startIcon={<CheckCircle />}
-                    >
-                      Test Connection
-                    </Button>
-                  </>
-                )}
-              </Box>
-            </CardContent>
-          </Card>
+          <DeviceStatusCard variant="full" />
         </Grid>
 
         {/* Statistics Card */}

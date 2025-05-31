@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Outlet, useNavigate, Link } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import NotificationMenu from '../NotificationMenu';
+import DeviceStatusIndicator from '../DeviceStatusIndicator';
 import {
   AppBar,
   Box,
@@ -157,6 +158,7 @@ const MainLayout = () => {
           
           <Box sx={{ flexGrow: 1 }} />
           
+          <DeviceStatusIndicator />
           <NotificationMenu />
           
           <IconButton

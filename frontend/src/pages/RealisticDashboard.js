@@ -38,6 +38,7 @@ import { useNavigate } from 'react-router-dom';
 import dashboardService from '../services/dashboardService';
 import profileService from '../services/profileService';
 import { useNotifications } from '../contexts/NotificationContext';
+import DeviceStatusAlert from '../components/DeviceStatusAlert';
 import toast from 'react-hot-toast';
 
 const RealisticDashboard = () => {
@@ -111,6 +112,9 @@ const RealisticDashboard = () => {
           Here's what's happening with your networking activity
         </Typography>
       </Box>
+
+      {/* 📱 Device Status Alert */}
+      <DeviceStatusAlert />
 
       <Grid container spacing={3}>
         {/* Profile Overview */}

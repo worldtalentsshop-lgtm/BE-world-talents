@@ -9,6 +9,9 @@ router.use(authMiddleware.protect);
 // Get dashboard statistics
 router.get('/stats', dashboardController.getDashboardStats);
 
+// Get user device status
+router.get('/device-status', dashboardController.getUserDeviceStatus);
+
 // Get unread notifications count (redirect to notifications)
 router.get('/unread-count', async (req, res, next) => {
   try {

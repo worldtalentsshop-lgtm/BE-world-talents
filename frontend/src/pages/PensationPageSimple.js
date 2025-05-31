@@ -28,6 +28,7 @@ import {
   History
 } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
+import DeviceStatusCard from '../components/DeviceStatusCard';
 import toast from 'react-hot-toast';
 
 const PensationPageSimple = () => {
@@ -184,85 +185,9 @@ const PensationPageSimple = () => {
       </Typography>
 
       <Grid container spacing={3}>
-        {/* Device Status Card */}
+        {/* 📱 Enhanced Device Status Card */}
         <Grid item xs={12} md={6}>
-          <Card>
-            <CardContent>
-              <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
-                <Nfc sx={{ 
-                  mr: 2, 
-                  fontSize: 40, 
-                  color: deviceLinked ? 'success.main' : 'error.main' 
-                }} />
-                <Box>
-                  <Typography variant="h6">
-                    {deviceLinked ? '✅ Device Connected' : '❌ No Device Linked'}
-                  </Typography>
-                  <Typography variant="body2" color="text.secondary">
-                    {deviceLinked ? 
-                      `ID: ${deviceInfo?.id} • Type: ${deviceInfo?.type}` : 
-                      'Link your Pensation device to start networking'
-                    }
-                  </Typography>
-                </Box>
-              </Box>
-              
-              {deviceLinked && (
-                <Box sx={{ mb: 2 }}>
-                  <Chip 
-                    label={`${deviceInfo?.type} device`} 
-                    color="primary" 
-                    size="small"
-                    sx={{ mr: 1 }}
-                  />
-                  <Chip 
-                    label={deviceInfo?.status} 
-                    color="success" 
-                    size="small"
-                  />
-                </Box>
-              )}
-              
-              <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
-                {!deviceLinked ? (
-                  // Botón removido: Solo dispositivos pre-registrados son válidos
-                  <Typography 
-                    variant="body2" 
-                    color="text.secondary"
-                    sx={{ p: 2, textAlign: 'center', width: '100%' }}
-                  >
-                    Contact admin to get a pre-registered Pensation device
-                  </Typography>
-                ) : (
-                  <>
-                    <Button 
-                      variant="outlined" 
-                      onClick={handleTestDevice}
-                      startIcon={<CheckCircle />}
-                      size="small"
-                    >
-                      Test Device
-                    </Button>
-                    <Button 
-                      variant="outlined"
-                      startIcon={<Settings />}
-                      size="small"
-                    >
-                      Configure
-                    </Button>
-                    <Button 
-                      variant="text"
-                      color="error"
-                      onClick={handleUnlinkDevice}
-                      size="small"
-                    >
-                      Unlink
-                    </Button>
-                  </>
-                )}
-              </Box>
-            </CardContent>
-          </Card>
+          <DeviceStatusCard variant="full" />
         </Grid>
 
         {/* Statistics Card */}

@@ -337,6 +337,22 @@ app.post('/api/auth/register', registerUser);
 app.get('/api/auth/countries', getCountries);
 app.post('/api/auth/validate-phone', validatePhone);
 
+// Dashboard routes
+const dashboardRoutes = require('./src/routes/dashboardRoutes');
+app.use('/api/dashboard', dashboardRoutes);
+
+// Notifications routes
+const notificationRoutes = require('./src/routes/notificationRoutes');
+app.use('/api/notifications', notificationRoutes);
+
+// NFC Admin routes
+const nfcAdminRoutes = require('./src/routes/nfcAdminRoutes');
+app.use('/api/admin/nfc', nfcAdminRoutes);
+
+// Profile routes
+const profileRoutes = require('./src/routes/profileRoutes');
+app.use('/api/profile', profileRoutes);
+
 // Public NFC routes
 app.get('/nfc/:pensationId', handleNFCScan);
 app.get('/nfc/api/:pensationId', getPensationInfo);

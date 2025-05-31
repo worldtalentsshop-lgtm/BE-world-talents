@@ -1,6 +1,7 @@
 const { Profile, User, Contact, PensationInteraction, Notification } = require('../models');
 const { Op } = require('sequelize');
 const logger = require('../utils/logger');
+const DeviceNotificationService = require('../services/deviceNotificationService');
 
 // Get dashboard statistics
 exports.getDashboardStats = async (req, res, next) => {
@@ -80,6 +81,12 @@ exports.getDashboardStats = async (req, res, next) => {
       }
     });
 
+    // 📱 Obtener estado del dispositivo NFC del usuario
+    const deviceStatus = await DeviceNotificationService.getUserDeviceStatus(userId);
+
+    // 🔔 Obtener notificaciones de dispositivo pendientes
+    const deviceNotifications = await DeviceNotificationService.getDeviceNotifications(userId);
+
     // Calculate detailed networking statistics
     const contactsExchanged = await PensationInteraction.count({
       where: {
@@ -122,6 +129,10 @@ exports.getDashboardStats = async (req, res, next) => {
           eventsAttended,
           profileShares
         },
+        // 📱 Estado del dispositivo NFC
+        deviceStatus,
+        // 🔔 Notificaciones específicas de dispositivo
+        deviceNotifications,
         recentInteractions: recentInteractions.map(interaction => ({
           id: interaction.id,
           type: interaction.interactionType,
@@ -135,6 +146,29 @@ exports.getDashboardStats = async (req, res, next) => {
 
   } catch (error) {
     logger.error('Get dashboard stats error:', error);
+    next(error);
+  }
+};
+
+// Get user device status (specific endpoint)
+exports.getUserDeviceStatus = async (req, res, next) => {
+  try {
+    const userId = req.user.id;
+    
+    const deviceStatus = await DeviceNotificationService.getUserDeviceStatus(userId);
+    const deviceNotifications = await DeviceNotificationService.getDeviceNotifications(userId);
+
+    res.json({
+      success: true,
+      data: {
+        deviceStatus,
+        notifications: deviceNotifications,
+        hasAlert: deviceStatus.isDisabled || deviceNotifications.length > 0
+      }
+    });
+
+  } catch (error) {
+    logger.error('Get user device status error:', error);
     next(error);
   }
 };

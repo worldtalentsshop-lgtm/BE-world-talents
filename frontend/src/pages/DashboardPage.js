@@ -22,10 +22,13 @@ import {
   TrendingUp,
   EventAvailable,
   PersonAdd,
-  Notifications
+  Notifications,
+  Nfc
 } from '@mui/icons-material';
 import { useSelector } from 'react-redux';
 import { Link } from 'react-router-dom';
+import DeviceStatusAlert from '../components/DeviceStatusAlert';
+import DeviceStatusCard from '../components/DeviceStatusCard';
 
 const DashboardPage = () => {
   const { user } = useSelector((state) => state.auth);
@@ -119,6 +122,9 @@ const DashboardPage = () => {
           Here's your networking summary for this month
         </Typography>
       </Box>
+
+      {/* 📱 Device Status Alert */}
+      <DeviceStatusAlert />
 
       {/* Stats Grid */}
       <Grid container spacing={3} sx={{ mb: 4 }}>
@@ -263,6 +269,21 @@ const DashboardPage = () => {
                 </ListItem>
               ))}
             </List>
+          </Paper>
+        </Grid>
+
+        {/* 📱 Device Management Section */}
+        <Grid item xs={12} md={6}>
+          <Paper elevation={0} sx={{ p: 0, border: '1px solid #e0e0e0', borderRadius: 2 }}>
+            <Box sx={{ p: 2, borderBottom: '1px solid #e0e0e0' }}>
+              <Typography variant="h6">
+                <Nfc sx={{ mr: 1, verticalAlign: 'middle' }} />
+                NFC Device Status
+              </Typography>
+            </Box>
+            <Box sx={{ p: 2 }}>
+              <DeviceStatusCard variant="compact" />
+            </Box>
           </Paper>
         </Grid>
 

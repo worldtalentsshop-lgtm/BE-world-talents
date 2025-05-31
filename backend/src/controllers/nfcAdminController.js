@@ -4,6 +4,7 @@ const nfcHashService = require('../services/nfcHashService');
 const { requireAdmin, requireSuperAdmin } = require('../middleware/permissions');
 const { Op } = require('sequelize');
 const logger = require('../utils/logger');
+const DeviceNotificationService = require('../services/deviceNotificationService');
 
 // Generate NFC devices batch
 exports.generateDeviceBatch = [requireAdmin, async (req, res, next) => {
@@ -187,6 +188,7 @@ exports.updateDeviceStatus = [requireAdmin, async (req, res, next) => {
       });
     }
 
+    const oldStatus = device.status;
     let finalStatus = status;
     
     // LÓGICA INTELIGENTE: Si se está habilitando un dispositivo, determinar el estado correcto
@@ -200,7 +202,28 @@ exports.updateDeviceStatus = [requireAdmin, async (req, res, next) => {
 
     await device.update(updateData);
 
-    logger.info(`Admin ${req.user.id} updated device ${id} status from ${device.status} to ${finalStatus}`);
+    // 🔔 ENVIAR NOTIFICACIONES cuando cambia el estado
+    try {
+      if (oldStatus !== 'disabled' && finalStatus === 'disabled') {
+        // Dispositivo fue DESHABILITADO
+        await DeviceNotificationService.notifyDeviceDisabled(
+          device.deviceId,
+          req.user.id,
+          notes || 'Dispositivo deshabilitado por administrador'
+        );
+      } else if (oldStatus === 'disabled' && finalStatus !== 'disabled') {
+        // Dispositivo fue HABILITADO
+        await DeviceNotificationService.notifyDeviceEnabled(
+          device.deviceId,
+          req.user.id
+        );
+      }
+    } catch (notificationError) {
+      logger.error('Error sending device status notification:', notificationError);
+      // No fallar la operación principal por error en notificación
+    }
+
+    logger.info(`Admin ${req.user.id} updated device ${id} status from ${oldStatus} to ${finalStatus}`);
 
     res.json({
       success: true,
@@ -313,26 +336,61 @@ exports.bulkUpdateDevices = [requireAdmin, async (req, res, next) => {
         break;
         
       case 'disable':
+        // Obtener dispositivos antes de deshabilitar para notificar
+        const devicesToDisable = await NfcDevice.findAll({
+          where: { id: { [Op.in]: deviceIds } },
+          attributes: ['id', 'deviceId', 'userId', 'status']
+        });
+
         [updatedCount] = await NfcDevice.update({ status: 'disabled' }, {
           where: { id: { [Op.in]: deviceIds } }
         });
+
+        // 🔔 Enviar notificaciones de deshabilitación
+        for (const device of devicesToDisable) {
+          if (device.status !== 'disabled' && device.userId) {
+            try {
+              await DeviceNotificationService.notifyDeviceDisabled(
+                device.deviceId,
+                req.user.id,
+                'Dispositivo deshabilitado mediante operación masiva'
+              );
+            } catch (notificationError) {
+              logger.error(`Error notifying device disabled: ${device.deviceId}`, notificationError);
+            }
+          }
+        }
         break;
         
       case 'enable':
         // LÓGICA INTELIGENTE: al habilitar, determinar el estado correcto
         const devicesToEnable = await NfcDevice.findAll({
           where: { id: { [Op.in]: deviceIds } },
-          attributes: ['id', 'userId']
+          attributes: ['id', 'deviceId', 'userId', 'status']
         });
         
         // Actualizar cada dispositivo con el estado apropiado
         for (const device of devicesToEnable) {
+          const wasDisabled = device.status === 'disabled';
           const newStatus = device.userId ? 'active' : 'available';
+          
           await NfcDevice.update(
             { status: newStatus }, 
             { where: { id: device.id } }
           );
           updatedCount++;
+
+          // 🔔 Enviar notificación si estaba deshabilitado y tiene usuario
+          if (wasDisabled && device.userId) {
+            try {
+              await DeviceNotificationService.notifyDeviceEnabled(
+                device.deviceId,
+                req.user.id
+              );
+            } catch (notificationError) {
+              logger.error(`Error notifying device enabled: ${device.deviceId}`, notificationError);
+            }
+          }
         }
         break;
         

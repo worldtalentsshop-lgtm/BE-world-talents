@@ -30,7 +30,9 @@ const Notification = sequelize.define('Notification', {
       'event_invitation',
       'pensation_interaction',
       'message',
-      'system'
+      'system',
+      'device_disabled',
+      'device_enabled'
     ),
     allowNull: false
   },
