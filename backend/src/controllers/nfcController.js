@@ -19,7 +19,36 @@ exports.handleNFCScan = async (req, res, next) => {
     // Log the scan attempt
     logger.info(`NFC scan detected for Pensation ID: ${pensationId}`);
 
-    // Check if this Pensation ID already exists
+    const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:3000';
+
+    // PRIORIDAD 1: Verificar en sistema NFC (gestión de estados)
+    const nfcDevice = await NfcDevice.findOne({
+      where: { deviceId: pensationId },
+      include: [{
+        model: User,
+        as: 'user',
+        required: false,
+        attributes: ['id', 'firstName', 'lastName', 'email']
+      }]
+    });
+
+    if (nfcDevice) {
+      // Verificar si el dispositivo está deshabilitado
+      if (nfcDevice.status === 'disabled') {
+        logger.warn(`Blocked scan attempt for disabled device: ${pensationId}`);
+        return res.redirect(`${frontendUrl}/pensation/disabled?id=${pensationId}`);
+      }
+
+      // Si tiene usuario asignado, redirigir al perfil
+      if (nfcDevice.user) {
+        return res.redirect(`${frontendUrl}/profile/${nfcDevice.user.id}?pensation=${pensationId}&action=view`);
+      } else {
+        // Dispositivo disponible, redirigir a setup
+        return res.redirect(`${frontendUrl}/pensation/setup?id=${pensationId}&source=nfc`);
+      }
+    }
+
+    // PRIORIDAD 2: Sistema legacy (Profile.pensationId)
     const existingProfile = await Profile.findOne({
       where: { pensationId },
       include: [{
@@ -29,14 +58,12 @@ exports.handleNFCScan = async (req, res, next) => {
       }]
     });
 
-    const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:3000';
-
     if (existingProfile) {
-      // Device is already linked - redirect to the user's profile
+      // Device is already linked in legacy system - redirect to the user's profile
       return res.redirect(`${frontendUrl}/profile/${existingProfile.userId}?pensation=${pensationId}&action=view`);
     } else {
-      // Device is not linked - redirect to setup page
-      return res.redirect(`${frontendUrl}/pensation/setup?id=${pensationId}&source=nfc`);
+      // Device not found in any system - redirect to error
+      return res.redirect(`${frontendUrl}/pensation/setup?id=${pensationId}&error=device_not_found`);
     }
   } catch (error) {
     logger.error('NFC scan error:', error);
@@ -76,7 +103,101 @@ exports.getPensationInfo = async (req, res, next) => {
 
     logger.info(`Device ID ${pensationId} passed validation`);
 
-    // First check if this Pensation ID is already linked to a profile
+    // PRIORIDAD 1: Verificar si el dispositivo existe en la tabla NfcDevice (sistema nuevo)
+    const nfcDevice = await NfcDevice.findOne({
+      where: { deviceId: pensationId },
+      include: [{
+        model: User,
+        as: 'user',
+        required: false,
+        attributes: ['id', 'firstName', 'lastName', 'email'],
+        include: [{
+          model: Profile,
+          as: 'profile',
+          attributes: ['title', 'company', 'bio', 'profilePicture']
+        }]
+      }]
+    });
+
+    if (nfcDevice) {
+      logger.info(`Device ${pensationId} found in NFC devices table with status: ${nfcDevice.status}`);
+      
+      // CASO 1: Dispositivo DESHABILITADO
+      if (nfcDevice.status === 'disabled') {
+        logger.warn(`Device ${pensationId} is disabled - blocking access`);
+        return res.json({
+          success: true,
+          data: {
+            pensationId,
+            isValid: false,
+            isLinked: !!nfcDevice.user,
+            isActive: false,
+            status: 'disabled',
+            deviceType: nfcDevice.deviceType,
+            user: null, // NO mostrar información del usuario si está deshabilitado
+            message: 'This device has been disabled by an administrator',
+            lastUsed: nfcDevice.lastUsedAt,
+            usageCount: nfcDevice.usageCount
+          }
+        });
+      }
+      
+      // CASO 2: Dispositivo con usuario asignado
+      if (nfcDevice.user) {
+        // Actualizar estadísticas de uso
+        await nfcDevice.update({
+          lastUsedAt: new Date(),
+          usageCount: nfcDevice.usageCount + 1,
+          status: 'active' // Asegurar que dispositivos con usuario estén marcados como activos
+        });
+
+        return res.json({
+          success: true,
+          data: {
+            pensationId,
+            isValid: true,
+            isLinked: true,
+            isActive: true,
+            status: 'active', // Siempre activo si tiene usuario y no está deshabilitado
+            deviceType: nfcDevice.deviceType,
+            user: {
+              id: nfcDevice.user.id,
+              name: `${nfcDevice.user.firstName} ${nfcDevice.user.lastName}`,
+              email: nfcDevice.user.email,
+              profile: nfcDevice.user.profile
+            },
+            profileUrl: nfcDevice.profileUrl,
+            lastUsed: nfcDevice.lastUsedAt,
+            usageCount: nfcDevice.usageCount
+          }
+        });
+      }
+      
+      // CASO 3: Dispositivo disponible (sin usuario)
+      // Actualizar estadísticas de uso
+      await nfcDevice.update({
+        lastUsedAt: new Date(),
+        usageCount: nfcDevice.usageCount + 1
+      });
+
+      return res.json({
+        success: true,
+        data: {
+          pensationId,
+          isValid: true,
+          isLinked: false,
+          isActive: false,
+          status: nfcDevice.status, // available, assigned, etc.
+          deviceType: nfcDevice.deviceType,
+          user: null,
+          profileUrl: nfcDevice.profileUrl,
+          lastUsed: nfcDevice.lastUsedAt,
+          usageCount: nfcDevice.usageCount
+        }
+      });
+    }
+
+    // PRIORIDAD 2: Sistema legacy - buscar en Profile.pensationId
     const existingProfile = await Profile.findOne({
       where: { pensationId },
       include: [{
@@ -87,7 +208,7 @@ exports.getPensationInfo = async (req, res, next) => {
     });
 
     if (existingProfile) {
-      logger.info(`Device ${pensationId} found linked to profile (user ${existingProfile.user.id})`);
+      logger.info(`Device ${pensationId} found in legacy system (profile)`);
       return res.json({
         success: true,
         data: {
@@ -95,7 +216,7 @@ exports.getPensationInfo = async (req, res, next) => {
           isValid: true,
           isLinked: true,
           isActive: true,
-          status: 'linked',
+          status: 'linked_legacy',
           deviceType: existingProfile.pensationType || 'professional',
           user: {
             id: existingProfile.user.id,
@@ -114,63 +235,16 @@ exports.getPensationInfo = async (req, res, next) => {
       });
     }
 
-    // If not linked to a profile, check if device exists in NFC system
-    const nfcDevice = await NfcDevice.findOne({
-      where: { deviceId: pensationId },
-      include: [{
-        model: User,
-        as: 'user',
-        required: false,
-        attributes: ['id', 'firstName', 'lastName', 'email'],
-        include: [{
-          model: Profile,
-          as: 'profile',
-          attributes: ['title', 'company', 'bio', 'profilePicture']
-        }]
-      }]
-    });
-
-    if (nfcDevice) {
-      logger.info(`Device ${pensationId} found in NFC devices table`);
-      
-      // Update usage statistics
-      await nfcDevice.update({
-        lastUsedAt: new Date(),
-        usageCount: nfcDevice.usageCount + 1
-      });
-
-      return res.json({
-        success: true,
-        data: {
-          pensationId,
-          isValid: true,
-          isLinked: !!nfcDevice.user,
-          isActive: nfcDevice.status === 'active',
-          status: nfcDevice.status,
-          deviceType: nfcDevice.deviceType,
-          user: nfcDevice.user ? {
-            id: nfcDevice.user.id,
-            name: `${nfcDevice.user.firstName} ${nfcDevice.user.lastName}`,
-            email: nfcDevice.user.email,
-            profile: nfcDevice.user.profile
-          } : null,
-          profileUrl: nfcDevice.profileUrl,
-          lastUsed: nfcDevice.lastUsedAt,
-          usageCount: nfcDevice.usageCount
-        }
-      });
-    }
-
-    // If device doesn't exist in either table, it's NOT valid (modelo cerrado)
+    // PRIORIDAD 3: Dispositivo no encontrado en ningún sistema
     logger.warn(`Device ${pensationId} not found in database - only pre-registered devices are valid`);
     return res.json({
       success: true,
       data: {
         pensationId,
-        isValid: false,  // ← CAMBIO: Solo dispositivos en DB son válidos
+        isValid: false,
         isLinked: false,
         isActive: false,
-        status: 'unregistered',  // ← Nuevo status
+        status: 'unregistered',
         deviceType: 'professional',
         user: null,
         lastUsed: null,

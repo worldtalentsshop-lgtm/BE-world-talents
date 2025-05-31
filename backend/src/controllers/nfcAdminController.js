@@ -187,17 +187,25 @@ exports.updateDeviceStatus = [requireAdmin, async (req, res, next) => {
       });
     }
 
-    const updateData = { status };
+    let finalStatus = status;
+    
+    // LÓGICA INTELIGENTE: Si se está habilitando un dispositivo, determinar el estado correcto
+    if (status === 'available' || status === 'enabled') {
+      // Si el dispositivo tiene usuario asignado, debe ser 'active', sino 'available'
+      finalStatus = device.userId ? 'active' : 'available';
+    }
+
+    const updateData = { status: finalStatus };
     if (notes) updateData.notes = notes;
 
     await device.update(updateData);
 
-    logger.info(`Admin ${req.user.id} updated device ${id} status to ${status}`);
+    logger.info(`Admin ${req.user.id} updated device ${id} status from ${device.status} to ${finalStatus}`);
 
     res.json({
       success: true,
       data: device,
-      message: 'Device status updated successfully'
+      message: `Device status updated to ${finalStatus}`
     });
   } catch (error) {
     logger.error('Update device status error:', error);
@@ -295,32 +303,45 @@ exports.bulkUpdateDevices = [requireAdmin, async (req, res, next) => {
       });
     }
 
-    let updateData = {};
+    let updatedCount = 0;
     
     switch (action) {
       case 'updateStatus':
-        updateData.status = value;
+        [updatedCount] = await NfcDevice.update({ status: value }, {
+          where: { id: { [Op.in]: deviceIds } }
+        });
         break;
+        
       case 'disable':
-        updateData.status = 'disabled';
+        [updatedCount] = await NfcDevice.update({ status: 'disabled' }, {
+          where: { id: { [Op.in]: deviceIds } }
+        });
         break;
+        
       case 'enable':
-        updateData.status = 'available';
+        // LÓGICA INTELIGENTE: al habilitar, determinar el estado correcto
+        const devicesToEnable = await NfcDevice.findAll({
+          where: { id: { [Op.in]: deviceIds } },
+          attributes: ['id', 'userId']
+        });
+        
+        // Actualizar cada dispositivo con el estado apropiado
+        for (const device of devicesToEnable) {
+          const newStatus = device.userId ? 'active' : 'available';
+          await NfcDevice.update(
+            { status: newStatus }, 
+            { where: { id: device.id } }
+          );
+          updatedCount++;
+        }
         break;
+        
       default:
         return res.status(400).json({
           success: false,
           error: 'Invalid action'
         });
     }
-
-    const [updatedCount] = await NfcDevice.update(updateData, {
-      where: {
-        id: {
-          [Op.in]: deviceIds
-        }
-      }
-    });
 
     logger.info(`Admin ${req.user.id} bulk updated ${updatedCount} devices with action: ${action}`);
 
