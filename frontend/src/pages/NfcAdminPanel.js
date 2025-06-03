@@ -40,7 +40,9 @@ import {
   QrCode as QrCodeIcon,
   Delete as DeleteIcon,
   Download as DownloadIcon,
-  SupervisorAccount as SuperAdminIcon
+  SupervisorAccount as SuperAdminIcon,
+  People as PeopleIcon,
+  Nfc as NfcIcon
 } from '@mui/icons-material';
 import { useSelector } from 'react-redux';
 import api from '../services/api';
@@ -49,6 +51,11 @@ import toast from 'react-hot-toast';
 const NfcAdminPanel = () => {
   const { user } = useSelector((state) => state.auth);
   const isSuperAdmin = user?.role === 'super_admin';
+  
+  // Navigation state
+  const [activeSection, setActiveSection] = useState('devices');
+  
+  // Device management states
   const [devices, setDevices] = useState([]);
   const [stats, setStats] = useState({});
   const [loading, setLoading] = useState(false);
@@ -60,7 +67,17 @@ const NfcAdminPanel = () => {
     notes: ''
   });
   
-  // Filters and pagination
+  // Users management states
+  const [users, setUsers] = useState([]);
+  const [usersLoading, setUsersLoading] = useState(false);
+  const [userFilters, setUserFilters] = useState({
+    role: '',
+    search: ''
+  });
+  const [userPage, setUserPage] = useState(1);
+  const [userTotalPages, setUserTotalPages] = useState(1);
+  
+  // Device filters and pagination
   const [filters, setFilters] = useState({
     status: '',
     deviceType: '',
@@ -69,10 +86,81 @@ const NfcAdminPanel = () => {
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
 
+  // ===== USUARIOS MANAGEMENT FUNCTIONS =====
+  const fetchUsers = async () => {
+    if (!isSuperAdmin) return;
+    
+    try {
+      setUsersLoading(true);
+      const params = new URLSearchParams({
+        page: userPage,
+        limit: 20,
+        ...userFilters
+      });
+
+      const response = await api.get(`/admin/nfc/users?${params}`);
+      
+      if (response.data.success) {
+        setUsers(response.data.data.users);
+        setUserTotalPages(response.data.data.pagination.pages);
+      }
+    } catch (error) {
+      toast.error('Error al cargar usuarios');
+      console.error('Error fetching users:', error);
+    } finally {
+      setUsersLoading(false);
+    }
+  };
+
+  const handleChangeUserRole = async (userId, newRole) => {
+    if (!isSuperAdmin) {
+      toast.error('Solo Super Admins pueden cambiar roles');
+      return;
+    }
+
+    if (userId === user.id) {
+      toast.error('No puedes cambiar tu propio rol');
+      return;
+    }
+
+    const confirmMessage = `¿Estás seguro de cambiar el rol del usuario a "${newRole}"?`;
+    if (!window.confirm(confirmMessage)) {
+      return;
+    }
+
+    try {
+      await api.patch(`/admin/nfc/users/${userId}/role`, { role: newRole });
+      toast.success(`Rol de usuario actualizado a ${newRole}`);
+      fetchUsers();
+    } catch (error) {
+      toast.error('Error al cambiar rol del usuario');
+      console.error('Error changing user role:', error);
+    }
+  };
+
+  const handleUserSearch = (event) => {
+    const search = event.target.value;
+    setUserFilters(prev => ({ ...prev, search }));
+    setUserPage(1);
+  };
+
+  const handleUserRoleFilter = (event) => {
+    const role = event.target.value;
+    setUserFilters(prev => ({ ...prev, role }));
+    setUserPage(1);
+  };
+
   useEffect(() => {
     fetchDevices();
     fetchStats();
   }, [page, filters]);
+
+  // Load users when switching to users section
+  useEffect(() => {
+    if (activeSection === 'users' && isSuperAdmin) {
+      fetchUsers();
+    }
+  }, [activeSection, userPage, userFilters, isSuperAdmin]);
 
   // Check if user is admin
   if (!user || !['admin', 'super_admin'].includes(user.role)) {
@@ -243,21 +331,43 @@ Detalles del Dispositivo:
     <Box p={3}>
       <Box display="flex" alignItems="center" gap={2} mb={2}>
         <Typography variant="h4">
-          Panel de Administración NFC
+          Panel de Administración
         </Typography>
         {isSuperAdmin && (
           <Chip 
             icon={<SuperAdminIcon />} 
             label="SUPER ADMIN" 
             color="error" 
-            variant="outlined"
             size="small"
           />
         )}
       </Box>
 
-      {/* Statistics Cards */}
-      <Grid container spacing={3} sx={{ mb: 3 }}>
+      {/* Navigation Buttons */}
+      <Box display="flex" gap={2} mb={3}>
+        <Button
+          variant={activeSection === 'devices' ? 'contained' : 'outlined'}
+          startIcon={<NfcIcon />}
+          onClick={() => setActiveSection('devices')}
+        >
+          Dispositivos NFC
+        </Button>
+        {isSuperAdmin && (
+          <Button
+            variant={activeSection === 'users' ? 'contained' : 'outlined'}
+            startIcon={<PeopleIcon />}
+            onClick={() => setActiveSection('users')}
+          >
+            Gestión de Usuarios
+          </Button>
+        )}
+      </Box>
+
+      {/* ===== DEVICES SECTION ===== */}
+      {activeSection === 'devices' && (
+        <>
+          {/* Statistics Cards */}
+          <Grid container spacing={3} sx={{ mb: 3 }}>
         <Grid item xs={12} sm={6} md={3}>
           <Card>
             <CardContent>
@@ -487,6 +597,149 @@ Detalles del Dispositivo:
           color="primary"
         />
       </Box>
+        </>
+      )}
+
+      {/* ===== USERS SECTION ===== */}
+      {activeSection === 'users' && isSuperAdmin && (
+        <>
+          <Box display="flex" alignItems="center" justifyContent="space-between" mb={3}>
+            <Typography variant="h5">
+              Gestión de Usuarios
+            </Typography>
+            <Button
+              startIcon={<RefreshIcon />}
+              onClick={fetchUsers}
+              disabled={usersLoading}
+            >
+              Actualizar
+            </Button>
+          </Box>
+
+          {/* Users Filters */}
+          <Box display="flex" gap={2} mb={3}>
+            <TextField
+              label="Buscar usuarios"
+              value={userFilters.search}
+              onChange={handleUserSearch}
+              InputProps={{
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <SearchIcon />
+                  </InputAdornment>
+                ),
+              }}
+              size="small"
+            />
+            <FormControl size="small" sx={{ minWidth: 120 }}>
+              <InputLabel>Rol</InputLabel>
+              <Select
+                value={userFilters.role}
+                label="Rol"
+                onChange={handleUserRoleFilter}
+              >
+                <MenuItem value="">Todos</MenuItem>
+                <MenuItem value="user">Usuario</MenuItem>
+                <MenuItem value="admin">Admin</MenuItem>
+                <MenuItem value="super_admin">Super Admin</MenuItem>
+              </Select>
+            </FormControl>
+          </Box>
+
+          {/* Users Table */}
+          <TableContainer component={Paper}>
+            <Table>
+              <TableHead>
+                <TableRow>
+                  <TableCell>Usuario</TableCell>
+                  <TableCell>Email</TableCell>
+                  <TableCell>Rol</TableCell>
+                  <TableCell>Empresa</TableCell>
+                  <TableCell>Dispositivo NFC</TableCell>
+                  <TableCell>Registrado</TableCell>
+                  <TableCell>Acciones</TableCell>
+                </TableRow>
+              </TableHead>
+              <TableBody>
+                {users.map((userItem) => (
+                  <TableRow key={userItem.id}>
+                    <TableCell>
+                      <Box>
+                        <Typography variant="body2" fontWeight="medium">
+                          {userItem.firstName} {userItem.lastName}
+                        </Typography>
+                        <Typography variant="caption" color="text.secondary">
+                          ID: {userItem.id}
+                        </Typography>
+                      </Box>
+                    </TableCell>
+                    <TableCell>{userItem.email}</TableCell>
+                    <TableCell>
+                      <Chip
+                        label={userItem.role}
+                        color={
+                          userItem.role === 'super_admin' ? 'error' :
+                          userItem.role === 'admin' ? 'warning' : 'default'
+                        }
+                        size="small"
+                      />
+                    </TableCell>
+                    <TableCell>
+                      {userItem.profile?.company || 'N/A'}
+                    </TableCell>
+                    <TableCell>
+                      {userItem.profile?.pensationId ? (
+                        <Chip
+                          icon={<CheckCircleIcon />}
+                          label={userItem.profile.pensationId}
+                          color="success"
+                          size="small"
+                        />
+                      ) : (
+                        <Chip
+                          label="Sin dispositivo"
+                          variant="outlined"
+                          size="small"
+                        />
+                      )}
+                    </TableCell>
+                    <TableCell>
+                      <Typography variant="caption">
+                        {new Date(userItem.createdAt).toLocaleDateString()}
+                      </Typography>
+                    </TableCell>
+                    <TableCell>
+                      <Box display="flex" gap={1}>
+                        <FormControl size="small" sx={{ minWidth: 120 }}>
+                          <Select
+                            value={userItem.role}
+                            onChange={(e) => handleChangeUserRole(userItem.id, e.target.value)}
+                            disabled={userItem.id === user.id}
+                          >
+                            <MenuItem value="user">Usuario</MenuItem>
+                            <MenuItem value="admin">Admin</MenuItem>
+                            <MenuItem value="super_admin">Super Admin</MenuItem>
+                          </Select>
+                        </FormControl>
+                      </Box>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </TableContainer>
+
+          {/* Users Pagination */}
+          <Box display="flex" justifyContent="center" mt={3}>
+            <Pagination
+              count={userTotalPages}
+              page={userPage}
+              onChange={(e, newPage) => setUserPage(newPage)}
+              color="primary"
+            />
+          </Box>
+        </>
+      )}
 
       {/* Generate Devices Dialog */}
       <Dialog open={openGenerateDialog} onClose={() => setOpenGenerateDialog(false)}>
