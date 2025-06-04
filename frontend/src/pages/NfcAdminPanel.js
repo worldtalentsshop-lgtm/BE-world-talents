@@ -42,11 +42,14 @@ import {
   Download as DownloadIcon,
   SupervisorAccount as SuperAdminIcon,
   People as PeopleIcon,
-  Nfc as NfcIcon
+  Nfc as NfcIcon,
+  Palette as PaletteIcon
 } from '@mui/icons-material';
 import { useSelector } from 'react-redux';
 import api from '../services/api';
 import toast from 'react-hot-toast';
+import BatchTemplateManager from '../components/admin/BatchTemplateManager';
+import batchTemplateService from '../services/batchTemplateService';
 
 const NfcAdminPanel = () => {
   const { user } = useSelector((state) => state.auth);
@@ -64,11 +67,19 @@ const NfcAdminPanel = () => {
     count: 1,
     deviceType: 'professional',
     prefix: 'PEN',
+    templateId: '',
     notes: ''
   });
   
   // Users management states
   const [users, setUsers] = useState([]);
+  
+  // Template change dialog states
+  const [openTemplateDialog, setOpenTemplateDialog] = useState(false);
+  const [selectedDevice, setSelectedDevice] = useState(null);
+  const [availableTemplates, setAvailableTemplates] = useState([]);
+  const [selectedTemplateId, setSelectedTemplateId] = useState('');
+  const [templateLoading, setTemplateLoading] = useState(false);
   const [usersLoading, setUsersLoading] = useState(false);
   const [userFilters, setUserFilters] = useState({
     role: '',
@@ -109,6 +120,21 @@ const NfcAdminPanel = () => {
       console.error('Error fetching users:', error);
     } finally {
       setUsersLoading(false);
+    }
+  };
+
+  // ===== TEMPLATES MANAGEMENT FUNCTIONS =====
+  const fetchTemplates = async () => {
+    try {
+      const response = await batchTemplateService.getAllTemplates({ isActive: true });
+      if (response.success) {
+        setAvailableTemplates(Array.isArray(response.data.templates) ? response.data.templates : response.data || []);
+      } else {
+        setAvailableTemplates([]);
+      }
+    } catch (error) {
+      console.error('Error fetching templates:', error);
+      setAvailableTemplates([]);
     }
   };
 
@@ -153,6 +179,7 @@ const NfcAdminPanel = () => {
   useEffect(() => {
     fetchDevices();
     fetchStats();
+    fetchTemplates();
   }, [page, filters]);
 
   // Load users when switching to users section
@@ -214,6 +241,7 @@ const NfcAdminPanel = () => {
         count: 1,
         deviceType: 'professional',
         prefix: 'PEN',
+        templateId: '',
         notes: ''
       });
       
@@ -289,6 +317,58 @@ const NfcAdminPanel = () => {
     }
   };
 
+  // Template management functions
+  const handleOpenTemplateDialog = async (device) => {
+    setSelectedDevice(device);
+    setSelectedTemplateId(device.templateId || '');
+    setOpenTemplateDialog(true);
+    
+    // Fetch available templates
+    try {
+      setTemplateLoading(true);
+      const response = await batchTemplateService.getAllTemplates({ isActive: true });
+      if (response.success) {
+        setAvailableTemplates(Array.isArray(response.data.templates) ? response.data.templates : []);
+      } else {
+        setAvailableTemplates([]);
+      }
+    } catch (error) {
+      toast.error('Error al cargar templates');
+      console.error('Error fetching templates:', error);
+    } finally {
+      setTemplateLoading(false);
+    }
+  };
+
+  const handleCloseTemplateDialog = () => {
+    setOpenTemplateDialog(false);
+    setSelectedDevice(null);
+    setSelectedTemplateId('');
+    setAvailableTemplates([]);
+  };
+
+  const handleUpdateDeviceTemplate = async () => {
+    if (!selectedDevice) return;
+    
+    try {
+      setTemplateLoading(true);
+      await batchTemplateService.updateDeviceTemplate(
+        selectedDevice.deviceId, 
+        selectedTemplateId || null
+      );
+      
+      toast.success('Template actualizado correctamente');
+      handleCloseTemplateDialog();
+      fetchDevices();
+    } catch (error) {
+      const errorMessage = error.response?.data?.error || 'Error al actualizar template';
+      toast.error(errorMessage);
+      console.error('Error updating device template:', error);
+    } finally {
+      setTemplateLoading(false);
+    }
+  };
+
   const handleViewDetails = (device) => {
     // Crear modal o dialog con detalles del dispositivo
     const deviceDetails = `
@@ -361,6 +441,13 @@ Detalles del Dispositivo:
             Gestión de Usuarios
           </Button>
         )}
+        <Button
+          variant={activeSection === 'templates' ? 'contained' : 'outlined'}
+          startIcon={<PaletteIcon />}
+          onClick={() => setActiveSection('templates')}
+        >
+          Templates
+        </Button>
       </Box>
 
       {/* ===== DEVICES SECTION ===== */}
@@ -487,6 +574,7 @@ Detalles del Dispositivo:
               <TableCell>ID Dispositivo</TableCell>
               <TableCell>Estado</TableCell>
               <TableCell>Tipo</TableCell>
+              <TableCell>Template</TableCell>
               <TableCell>Usuario</TableCell>
               <TableCell>Último Uso</TableCell>
               <TableCell>Usos</TableCell>
@@ -512,6 +600,20 @@ Detalles del Dispositivo:
                   />
                 </TableCell>
                 <TableCell>{device.deviceType}</TableCell>
+                <TableCell>
+                  {device.template ? (
+                    <Chip
+                      label={device.template.name}
+                      color="info"
+                      size="small"
+                      variant="outlined"
+                    />
+                  ) : (
+                    <Typography variant="body2" color="textSecondary">
+                      Sin template
+                    </Typography>
+                  )}
+                </TableCell>
                 <TableCell>
                   {device.user ? (
                     <Box>
@@ -566,6 +668,15 @@ Detalles del Dispositivo:
                         onClick={() => handleViewDetails(device)}
                       >
                         <InfoIcon />
+                      </IconButton>
+                    </Tooltip>
+                    <Tooltip title="Cambiar Template">
+                      <IconButton
+                        size="small"
+                        color="primary"
+                        onClick={() => handleOpenTemplateDialog(device)}
+                      >
+                        <PaletteIcon />
                       </IconButton>
                     </Tooltip>
                     {isSuperAdmin && (
@@ -741,6 +852,11 @@ Detalles del Dispositivo:
         </>
       )}
 
+      {/* ===== TEMPLATES SECTION ===== */}
+      {activeSection === 'templates' && (
+        <BatchTemplateManager />
+      )}
+
       {/* Generate Devices Dialog */}
       <Dialog open={openGenerateDialog} onClose={() => setOpenGenerateDialog(false)}>
         <DialogTitle>Generar Nuevos Dispositivos NFC</DialogTitle>
@@ -769,6 +885,23 @@ Detalles del Dispositivo:
                 <MenuItem value="kids-plus">Kids Plus</MenuItem>
               </Select>
             </FormControl>
+            <FormControl>
+              <InputLabel>Template (Opcional)</InputLabel>
+              <Select
+                value={generateData.templateId}
+                label="Template (Opcional)"
+                onChange={(e) => setGenerateData({ ...generateData, templateId: e.target.value })}
+              >
+                <MenuItem value="">
+                  <em>Sin template personalizado</em>
+                </MenuItem>
+                {Array.isArray(availableTemplates) && availableTemplates.map((template) => (
+                  <MenuItem key={template.id} value={template.id}>
+                    {template.name}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
             <TextField
               label="Prefijo"
               value={generateData.prefix}
@@ -795,6 +928,73 @@ Detalles del Dispositivo:
             disabled={loading}
           >
             Generar {generateData.count} Dispositivo{generateData.count !== 1 ? 's' : ''}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Change Template Dialog */}
+      <Dialog open={openTemplateDialog} onClose={handleCloseTemplateDialog} maxWidth="sm" fullWidth>
+        <DialogTitle>
+          Cambiar Template del Device
+          {selectedDevice && (
+            <Typography variant="body2" color="textSecondary">
+              Device: {selectedDevice.deviceId}
+            </Typography>
+          )}
+        </DialogTitle>
+        <DialogContent>
+          <Box display="flex" flexDirection="column" gap={2} pt={1}>
+            {selectedDevice && selectedDevice.template && (
+              <Alert severity="info">
+                Template actual: <strong>{selectedDevice.template.name}</strong>
+              </Alert>
+            )}
+            
+            <FormControl fullWidth>
+              <InputLabel>Nuevo Template</InputLabel>
+              <Select
+                value={selectedTemplateId}
+                label="Nuevo Template"
+                onChange={(e) => setSelectedTemplateId(e.target.value)}
+                disabled={templateLoading}
+              >
+                <MenuItem value="">
+                  <em>Sin template (usar diseño por defecto)</em>
+                </MenuItem>
+                {Array.isArray(availableTemplates) && availableTemplates.map((template) => (
+                  <MenuItem key={template.id} value={template.id}>
+                    <Box>
+                      <Typography variant="body2">
+                        {template.name}
+                      </Typography>
+                      {template.description && (
+                        <Typography variant="caption" color="textSecondary">
+                          {template.description}
+                        </Typography>
+                      )}
+                    </Box>
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+
+            <Alert severity="warning">
+              <Typography variant="body2">
+                Al cambiar el template, todos los usuarios que accedan a este device verán el nuevo diseño inmediatamente.
+              </Typography>
+            </Alert>
+          </Box>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={handleCloseTemplateDialog} disabled={templateLoading}>
+            Cancelar
+          </Button>
+          <Button 
+            onClick={handleUpdateDeviceTemplate}
+            variant="contained"
+            disabled={templateLoading}
+          >
+            {templateLoading ? 'Actualizando...' : 'Cambiar Template'}
           </Button>
         </DialogActions>
       </Dialog>

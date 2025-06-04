@@ -1,12 +1,27 @@
 const { DataTypes } = require('sequelize');
 const bcrypt = require('bcryptjs');
+const crypto = require('crypto');
 const sequelize = require('../config/database');
+
+// Helper function to generate unique external ID
+const generateExternalId = () => {
+  // Generar ID basado en timestamp + random para unicidad
+  const timestamp = Date.now().toString(36); // Base36 para compactar
+  const random = crypto.randomBytes(8).toString('hex'); // 16 chars
+  return `u_${timestamp}_${random.substring(0, 8)}`; // Formato: u_timestamp_random
+};
 
 const User = sequelize.define('User', {
   id: {
     type: DataTypes.INTEGER,
     primaryKey: true,
     autoIncrement: true
+  },
+  externalId: {
+    type: DataTypes.STRING(32),
+    allowNull: true, // Permitir NULL temporalmente para migración
+    unique: true,
+    comment: 'Public-safe external identifier for URLs'
   },
   email: {
     type: DataTypes.STRING,
@@ -105,6 +120,12 @@ const User = sequelize.define('User', {
   underscored: true, // Usar snake_case para columnas
   hooks: {
     beforeCreate: async (user) => {
+      // Generar external ID único
+      if (!user.externalId) {
+        user.externalId = generateExternalId();
+      }
+      
+      // Hash password
       if (user.password) {
         user.password = await bcrypt.hash(user.password, 10);
       }
@@ -138,6 +159,10 @@ User.findByEmail = async function(email) {
 
 User.findByPhoneNumber = async function(phoneNumber) {
   return await this.findOne({ where: { phoneNumber } });
+};
+
+User.findByExternalId = async function(externalId) {
+  return await this.findOne({ where: { externalId } });
 };
 
 module.exports = User;

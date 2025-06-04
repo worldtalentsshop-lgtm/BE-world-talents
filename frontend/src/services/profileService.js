@@ -51,7 +51,7 @@ const profileService = {
     }
     
     // Otherwise, construct URL (legacy support)
-    return `${process.env.REACT_APP_API_URL}/uploads/profile-pictures/${filename}`;
+    return `http://localhost:3001/uploads/profile-pictures/${filename}`;
   }
 };
 

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams, useNavigate, useParams } from 'react-router-dom';
+import { API_ENDPOINTS } from '../config/globalApiConfig';
 import {
   Container,
   Paper,
@@ -67,8 +68,7 @@ const CleanPensationSetupPage = () => {
     }
 
     try {
-      const apiUrl = process.env.REACT_APP_API_URL || 'http://localhost:3001/api';
-      const response = await fetch(`${apiUrl}/auth/me`, {
+      const response = await fetch(API_ENDPOINTS.AUTH_ME, {
         headers: {
           'Authorization': `Bearer ${token}`
         }
@@ -116,11 +116,8 @@ const CleanPensationSetupPage = () => {
   const checkPensationStatus = async () => {
     try {
       setLoading(true);
-      // Use base URL without /api since /nfc routes are public and not under /api
-      const baseUrl = process.env.REACT_APP_API_URL ? 
-        process.env.REACT_APP_API_URL.replace('/api', '') : 
-        'http://localhost:3001';
-      const response = await fetch(`${baseUrl}/nfc/api/${pensationId}`);
+      // Use hardcoded URL for NFC endpoints
+      const response = await fetch(`http://localhost:3001/nfc/api/${pensationId}`);
       
       if (!response.ok) {
         throw new Error(`HTTP ${response.status}: ${response.statusText}`);
@@ -188,8 +185,7 @@ const CleanPensationSetupPage = () => {
       setLoading(true);
 
       const token = localStorage.getItem('token');
-      const apiUrl = process.env.REACT_APP_API_URL || 'http://localhost:3001/api';
-      const response = await fetch(`${apiUrl}/pensation/link`, {
+      const response = await fetch(`http://localhost:3001/api/pensation/link`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

@@ -1,6 +1,5 @@
 import axios from 'axios';
-
-const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:3001/api';
+import { API_ENDPOINTS } from '../config/globalApiConfig';
 
 class CountryPhoneService {
   /**
@@ -8,7 +7,7 @@ class CountryPhoneService {
    */
   async getCountries() {
     try {
-      const response = await axios.get(`${API_BASE_URL}/auth/countries`);
+      const response = await axios.get(API_ENDPOINTS.AUTH_COUNTRIES);
       return response.data.data;
     } catch (error) {
       console.error('Error fetching countries:', error);
@@ -21,7 +20,7 @@ class CountryPhoneService {
    */
   async validatePhoneNumber(phoneNumber, countryCode) {
     try {
-      const response = await axios.post(`${API_BASE_URL}/auth/validate-phone`, {
+      const response = await axios.post(API_ENDPOINTS.AUTH_VALIDATE_PHONE, {
         phoneNumber,
         country: countryCode
       });

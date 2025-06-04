@@ -21,7 +21,8 @@ import {
   ListItemText,
   Divider,
   Tab,
-  Tabs
+  Tabs,
+  Alert
 } from '@mui/material';
 import {
   Edit,
@@ -31,10 +32,12 @@ import {
   Link as LinkIcon,
   LinkedIn,
   Twitter,
-  Instagram
+  Instagram,
+  Devices
 } from '@mui/icons-material';
 import profileService from '../services/profileService';
 import ProfilePictureUpload from '../components/profile/ProfilePictureUpload';
+import DeviceTemplateDisplay from '../components/common/DeviceTemplateDisplay';
 import toast from 'react-hot-toast';
 
 const ProfilePage = () => {
@@ -47,7 +50,7 @@ const ProfilePage = () => {
   const [skillInput, setSkillInput] = useState('');
   const [interestInput, setInterestInput] = useState('');
 
-  const isOwnProfile = !userId || userId === currentUser?.id?.toString();
+  const isOwnProfile = !userId || userId === currentUser?.externalId || userId === currentUser?.id?.toString();
 
   useEffect(() => {
     fetchProfile();
@@ -237,41 +240,45 @@ const ProfilePage = () => {
   }
 
   return (
-    <Container maxWidth="lg" sx={{ py: 4 }}>
-      <Grid container spacing={3}>
-        {/* Profile Header */}
-        <Grid item xs={12}>
-          <Paper sx={{ p: 3 }}>
-            <Box sx={{ display: 'flex', alignItems: 'center', mb: 3 }}>
-              <ProfilePictureUpload
-                userId={currentUser?.id}
-                currentPicture={profile?.profilePicture}
-                userInitials={`${profile?.user?.firstName?.[0] || ''}${profile?.user?.lastName?.[0] || ''}`}
-                onPictureUpdate={handlePictureUpdate}
-                size={120}
-                editable={isOwnProfile}
-              />
-              <Box sx={{ flexGrow: 1, ml: 3 }}>
-                <Typography variant="h4" gutterBottom>
-                  {profile?.user?.firstName} {profile?.user?.lastName}
-                </Typography>
-                <Typography variant="h6" color="text.secondary" gutterBottom>
-                  {profile?.title || 'No title set'}
-                </Typography>
-                <Typography variant="body1" color="text.secondary">
-                  {profile?.company || 'No company set'}
-                </Typography>
+    <DeviceTemplateDisplay 
+      template={profile?.templateInfo} 
+      userProfile={profile}
+    >
+      <Container maxWidth="lg" sx={{ py: 4 }}>
+        <Grid container spacing={3}>
+          {/* Profile Header */}
+          <Grid item xs={12}>
+            <Paper sx={{ p: 3 }}>
+              <Box sx={{ display: 'flex', alignItems: 'center', mb: 3 }}>
+                <ProfilePictureUpload
+                  userId={currentUser?.id}
+                  currentPicture={profile?.profilePicture}
+                  userInitials={`${profile?.user?.firstName?.[0] || ''}${profile?.user?.lastName?.[0] || ''}`}
+                  onPictureUpdate={handlePictureUpdate}
+                  size={120}
+                  editable={isOwnProfile}
+                />
+                <Box sx={{ flexGrow: 1, ml: 3 }}>
+                  <Typography variant="h4" gutterBottom>
+                    {profile?.user?.firstName} {profile?.user?.lastName}
+                  </Typography>
+                  <Typography variant="h6" color="text.secondary" gutterBottom>
+                    {profile?.title || 'No title set'}
+                  </Typography>
+                  <Typography variant="body1" color="text.secondary">
+                    {profile?.company || 'No company set'}
+                  </Typography>
+                </Box>
+                {isOwnProfile && (
+                  <Button
+                    variant="contained"
+                    startIcon={<Edit />}
+                    onClick={() => setEditMode(true)}
+                  >
+                    Edit Profile
+                  </Button>
+                )}
               </Box>
-              {isOwnProfile && (
-                <Button
-                  variant="contained"
-                  startIcon={<Edit />}
-                  onClick={() => setEditMode(true)}
-                >
-                  Edit Profile
-                </Button>
-              )}
-            </Box>
 
             <Grid container spacing={2}>
               <Grid item xs={12} sm={6} md={3}>
@@ -432,6 +439,24 @@ const ProfilePage = () => {
                     <Typography variant="body2" color="text.secondary" paragraph>
                       Your Pensation device is linked and ready for networking!
                     </Typography>
+                    
+                    {/* Mostrar template si está disponible */}
+                    {profile.templateInfo && (
+                      <Box sx={{ mt: 3, mb: 3 }}>
+                        <Alert severity="info" sx={{ mb: 2 }}>
+                          <Typography variant="body2">
+                            <Devices sx={{ mr: 1, verticalAlign: 'middle' }} />
+                            <strong>Device Template Active:</strong> {profile.templateInfo.name}
+                          </Typography>
+                        </Alert>
+                        
+                        <DeviceTemplateDisplay 
+                          template={profile.templateInfo}
+                          userProfile={profile}
+                        />
+                      </Box>
+                    )}
+                    
                     <Button 
                       variant="outlined" 
                       component={Link} 
@@ -466,10 +491,11 @@ const ProfilePage = () => {
             )}
           </Paper>
         </Grid>
-      </Grid>
 
-      {editMode && <EditProfileDialog />}
+        {editMode && <EditProfileDialog />}
+      </Grid>
     </Container>
+    </DeviceTemplateDisplay>
   );
 };
 

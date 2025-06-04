@@ -2,8 +2,8 @@ FROM node:18-alpine
 
 WORKDIR /app
 
-# Install dumb-init to handle signals properly
-RUN apk add --no-cache dumb-init
+# Install dumb-init, netcat for database waiting, wget for healthcheck, and mysql-client for migrations
+RUN apk add --no-cache dumb-init netcat-openbsd wget mysql-client
 
 # Copy package.json
 COPY package.json ./
@@ -13,6 +13,9 @@ RUN npm install
 
 # Copy source code
 COPY . .
+
+# Make scripts executable
+RUN chmod +x start.sh check-external-id.sh
 
 # Create non-root user and change ownership
 RUN addgroup -g 1001 -S nodejs && \
@@ -25,6 +28,6 @@ USER nodejs
 # Expose port
 EXPOSE 3001
 
-# Use dumb-init to start the application
+# Use dumb-init to start the application with our custom script
 ENTRYPOINT ["dumb-init", "--"]
-CMD ["node", "src/index.js"]
+CMD ["./start.sh"]

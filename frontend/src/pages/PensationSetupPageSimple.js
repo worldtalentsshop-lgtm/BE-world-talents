@@ -30,6 +30,7 @@ import {
 } from '@mui/icons-material';
 import pensationService from '../services/pensationService';
 import toast from 'react-hot-toast';
+import { getErrorMessage } from '../utils/errorUtils';
 
 const PensationSetupPage = () => {
   const [searchParams] = useSearchParams();
@@ -243,7 +244,7 @@ const PensationSetupPage = () => {
       {/* Linking Error */}
       {linkingError && (
         <Alert severity="error" sx={{ mb: 3 }}>
-          {linkingError}
+          {getErrorMessage(linkingError)}
         </Alert>
       )}
 

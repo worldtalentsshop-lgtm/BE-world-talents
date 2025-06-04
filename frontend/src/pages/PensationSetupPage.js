@@ -91,7 +91,7 @@ const PensationSetupPage = () => {
   const checkPensationStatus = async () => {
     try {
       setLoading(true);
-      const response = await fetch(`${process.env.REACT_APP_API_URL || 'http://localhost:3001'}/nfc/api/${pensationId}`);
+      const response = await fetch(`http://localhost:3001/nfc/api/${pensationId}`);
       const data = await response.json();
       
       setPensationInfo(data.data);

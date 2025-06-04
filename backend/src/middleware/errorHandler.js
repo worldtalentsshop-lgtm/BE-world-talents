@@ -44,10 +44,13 @@ const errorHandler = (err, req, res, next) => {
   // Send error response
   res.status(error.status || 500).json({
     success: false,
-    error: {
-      message: error.message || 'Server Error',
-      ...(process.env.NODE_ENV === 'development' && { stack: err.stack })
-    }
+    error: error.message || 'Server Error',
+    ...(process.env.NODE_ENV === 'development' && { 
+      details: {
+        message: error.message,
+        stack: err.stack
+      }
+    })
   });
 };
 

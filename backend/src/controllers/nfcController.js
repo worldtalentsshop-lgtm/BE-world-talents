@@ -28,7 +28,7 @@ exports.handleNFCScan = async (req, res, next) => {
         model: User,
         as: 'user',
         required: false,
-        attributes: ['id', 'firstName', 'lastName', 'email']
+        attributes: ['id', 'external_id', 'firstName', 'lastName', 'email']
       }]
     });
 
@@ -39,9 +39,11 @@ exports.handleNFCScan = async (req, res, next) => {
         return res.redirect(`${frontendUrl}/pensation/disabled?id=${pensationId}`);
       }
 
-      // Si tiene usuario asignado, redirigir al perfil
+      // Si tiene usuario asignado, redirigir al perfil usando external_id
       if (nfcDevice.user) {
-        return res.redirect(`${frontendUrl}/profile/${nfcDevice.user.id}?pensation=${pensationId}&action=view`);
+        const externalId = nfcDevice.user.dataValues?.external_id || nfcDevice.user.get('external_id');
+        const userId = externalId || nfcDevice.user.id;
+        return res.redirect(`${frontendUrl}/profile/${userId}?pensation=${pensationId}&action=view`);
       } else {
         // Dispositivo disponible, redirigir a setup
         return res.redirect(`${frontendUrl}/pensation/setup?id=${pensationId}&source=nfc`);
@@ -54,13 +56,15 @@ exports.handleNFCScan = async (req, res, next) => {
       include: [{
         model: User,
         as: 'user',
-        attributes: ['id', 'firstName', 'lastName', 'email']
+        attributes: ['id', 'external_id', 'firstName', 'lastName', 'email']
       }]
     });
 
     if (existingProfile) {
-      // Device is already linked in legacy system - redirect to the user's profile
-      return res.redirect(`${frontendUrl}/profile/${existingProfile.userId}?pensation=${pensationId}&action=view`);
+      // Device is already linked in legacy system - redirect using external_id
+      const externalId = existingProfile.user.dataValues?.external_id || existingProfile.user.get('external_id');
+      const userId = externalId || existingProfile.userId;
+      return res.redirect(`${frontendUrl}/profile/${userId}?pensation=${pensationId}&action=view`);
     } else {
       // Device not found in any system - redirect to error
       return res.redirect(`${frontendUrl}/pensation/setup?id=${pensationId}&error=device_not_found`);
@@ -110,7 +114,7 @@ exports.getPensationInfo = async (req, res, next) => {
         model: User,
         as: 'user',
         required: false,
-        attributes: ['id', 'firstName', 'lastName', 'email'],
+        attributes: ['id', 'external_id', 'firstName', 'lastName', 'email'],
         include: [{
           model: Profile,
           as: 'profile',
@@ -144,6 +148,10 @@ exports.getPensationInfo = async (req, res, next) => {
       
       // CASO 2: Dispositivo con usuario asignado
       if (nfcDevice.user) {
+        // Debug logging simplificado
+        const externalId = nfcDevice.user.dataValues?.external_id || nfcDevice.user.get('external_id');
+        console.log('🔍 External ID found:', externalId);
+        
         // Actualizar estadísticas de uso
         await nfcDevice.update({
           lastUsedAt: new Date(),
@@ -158,10 +166,12 @@ exports.getPensationInfo = async (req, res, next) => {
             isValid: true,
             isLinked: true,
             isActive: true,
-            status: 'active', // Siempre activo si tiene usuario y no está deshabilitado
+            status: 'active',
             deviceType: nfcDevice.deviceType,
             user: {
-              id: nfcDevice.user.id,
+              id: externalId || nfcDevice.user.id, // Usar external_id como ID público
+              internalId: nfcDevice.user.id, // Mantener ID interno para logs
+              externalId: externalId,
               name: `${nfcDevice.user.firstName} ${nfcDevice.user.lastName}`,
               email: nfcDevice.user.email,
               profile: nfcDevice.user.profile
@@ -203,7 +213,7 @@ exports.getPensationInfo = async (req, res, next) => {
       include: [{
         model: User,
         as: 'user',
-        attributes: ['id', 'firstName', 'lastName', 'email']
+        attributes: ['id', 'external_id', 'firstName', 'lastName', 'email']
       }]
     });
 
@@ -219,7 +229,9 @@ exports.getPensationInfo = async (req, res, next) => {
           status: 'linked_legacy',
           deviceType: existingProfile.pensationType || 'professional',
           user: {
-            id: existingProfile.user.id,
+            id: existingProfile.user.dataValues?.external_id || existingProfile.user.get('external_id') || existingProfile.user.id,
+            internalId: existingProfile.user.id, 
+            externalId: existingProfile.user.dataValues?.external_id || existingProfile.user.get('external_id'),
             name: `${existingProfile.user.firstName} ${existingProfile.user.lastName}`,
             email: existingProfile.user.email,
             profile: {

@@ -6,6 +6,7 @@ const Contact = require('./Contact');
 const PensationInteraction = require('./PensationInteraction');
 const Notification = require('./Notification');
 const NfcDevice = require('./NfcDevice');
+const BatchTemplate = require('./BatchTemplate');
 
 // Define associations
 
@@ -152,6 +153,37 @@ NfcDevice.belongsTo(User, {
   as: 'creator'
 });
 
+// BatchTemplate - NFC Devices
+BatchTemplate.hasMany(NfcDevice, { 
+  foreignKey: 'templateId',
+  as: 'devices',
+  onDelete: 'SET NULL'
+});
+NfcDevice.belongsTo(BatchTemplate, { 
+  foreignKey: 'templateId',
+  as: 'template'
+});
+
+// User - BatchTemplate
+User.hasMany(BatchTemplate, { 
+  foreignKey: 'createdBy',
+  as: 'createdTemplates',
+  onDelete: 'RESTRICT'
+});
+User.hasMany(BatchTemplate, { 
+  foreignKey: 'lastModifiedBy',
+  as: 'modifiedTemplates',
+  onDelete: 'SET NULL'
+});
+BatchTemplate.belongsTo(User, { 
+  foreignKey: 'createdBy',
+  as: 'creator'
+});
+BatchTemplate.belongsTo(User, { 
+  foreignKey: 'lastModifiedBy',
+  as: 'lastModifier'
+});
+
 module.exports = {
   sequelize,
   User,
@@ -161,5 +193,6 @@ module.exports = {
   PensationInteraction,
   EventAttendee,
   Notification,
-  NfcDevice
+  NfcDevice,
+  BatchTemplate
 };

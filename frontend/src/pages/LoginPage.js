@@ -19,6 +19,7 @@ import { Visibility, VisibilityOff, Email, Lock, Nfc } from '@mui/icons-material
 import { login, clearError } from '../store/slices/authSlice';
 import pensationService from '../services/pensationService';
 import toast from 'react-hot-toast';
+import { getErrorMessage } from '../utils/errorUtils';
 
 const validationSchema = Yup.object({
   email: Yup.string()
@@ -106,7 +107,7 @@ const LoginPage = () => {
           
           {error && (
             <Alert severity="error" sx={{ width: '100%', mb: 2 }}>
-              {error}
+              {getErrorMessage(error)}
             </Alert>
           )}
 

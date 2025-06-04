@@ -20,6 +20,7 @@ import {
 } from '@mui/icons-material';
 import toast from 'react-hot-toast';
 import pensationService from '../services/pensationService';
+import DeviceTemplateDisplay from './common/DeviceTemplateDisplay';
 
 const PublicProfileCard = ({ user, pensationId, isAuthenticated, currentUser }) => {
   const navigate = useNavigate();
@@ -28,12 +29,13 @@ const PublicProfileCard = ({ user, pensationId, isAuthenticated, currentUser }) 
 
   useEffect(() => {
     fetchPublicProfile();
-  }, [user.id]);
+  }, [user.externalId || user.id]); // Usar external_id como dependencia principal
 
   const fetchPublicProfile = async () => {
     try {
-      console.log('🔍 Fetching public profile for user:', user.id);
-      const response = await fetch(`http://localhost:3001/api/profiles/${user.id}`);
+      const userId = user.externalId || user.id; // Preferir external_id
+      console.log('🔍 Fetching public profile for user:', userId);
+      const response = await fetch(`http://localhost:3001/api/profiles/${userId}`);
       if (response.ok) {
         const data = await response.json();
         console.log('👤 Public profile data:', data.data);
@@ -106,7 +108,7 @@ const PublicProfileCard = ({ user, pensationId, isAuthenticated, currentUser }) 
   };
 
   const handleViewFullProfile = () => {
-    navigate(`/profile/${user.id}`);
+    navigate(`/profile/${user.externalId || user.id}`);
   };
 
   if (loading) {
@@ -114,146 +116,148 @@ const PublicProfileCard = ({ user, pensationId, isAuthenticated, currentUser }) 
   }
 
   return (
-    <Box>
-      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', mb: 2 }}>
-        <Nfc sx={{ fontSize: 24, mr: 1, color: 'primary.main' }} />
-        <Typography variant="h5" color="primary">
-          Professional Profile
-        </Typography>
-      </Box>
-      
-      <Card sx={{ maxWidth: 500, mx: 'auto', mt: 2 }}>
-        <CardContent sx={{ textAlign: 'center' }}>
-          <Avatar 
-            sx={{ 
-              width: 80, 
-              height: 80, 
-              mx: 'auto', 
-              mb: 2,
-              bgcolor: 'primary.main',
-              fontSize: 32
-            }}
-          >
-            {user.name.split(' ').map(n => n[0]).join('')}
-          </Avatar>
-          
-          <Typography variant="h5" gutterBottom>
-            {user.name}
+    <DeviceTemplateDisplay deviceId={pensationId}>
+      <Box>
+        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', mb: 2 }}>
+          <Nfc sx={{ fontSize: 24, mr: 1, color: 'primary.main' }} />
+          <Typography variant="h5" color="primary">
+            Professional Profile
           </Typography>
-          
-          {profileData?.title && (
-            <Typography variant="subtitle1" color="text.secondary" gutterBottom>
-              {profileData.title}
+        </Box>
+        
+        <Card sx={{ maxWidth: 500, mx: 'auto', mt: 2 }}>
+          <CardContent sx={{ textAlign: 'center' }}>
+            <Avatar 
+              sx={{ 
+                width: 80, 
+                height: 80, 
+                mx: 'auto', 
+                mb: 2,
+                bgcolor: 'primary.main',
+                fontSize: 32
+              }}
+            >
+              {user.name.split(' ').map(n => n[0]).join('')}
+            </Avatar>
+            
+            <Typography variant="h5" gutterBottom>
+              {user.name}
             </Typography>
-          )}
-          
-          {profileData?.company && (
-            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', mb: 1 }}>
-              <Business sx={{ fontSize: 16, mr: 1 }} />
-              <Typography variant="body2">{profileData.company}</Typography>
-            </Box>
-          )}
-          
-          {profileData?.location && (
-            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', mb: 2 }}>
-              <LocationOn sx={{ fontSize: 16, mr: 1 }} />
-              <Typography variant="body2">{profileData.location}</Typography>
-            </Box>
-          )}
-          
-          {profileData?.bio && (
-            <Typography variant="body2" sx={{ mb: 2, fontStyle: 'italic' }}>
-              "{profileData.bio}"
-            </Typography>
-          )}
-          
-          {profileData?.skills && profileData.skills.length > 0 && (
-            <Box sx={{ mb: 2 }}>
-              <Typography variant="subtitle2" gutterBottom>Skills</Typography>
-              <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5, justifyContent: 'center' }}>
-                {(() => {
-                  try {
-                    const skillsArray = Array.isArray(profileData.skills) 
-                      ? profileData.skills 
-                      : JSON.parse(profileData.skills || '[]');
-                    return Array.isArray(skillsArray) ? skillsArray : [];
-                  } catch (e) {
-                    return [];
-                  }
-                })()
-                  .slice(0, 6).map((skill, index) => (
-                  <Chip 
-                    key={index} 
-                    label={typeof skill === 'string' ? skill : String(skill)} 
-                    size="small" 
-                    variant="outlined"
-                    color="primary"
-                  />
-                ))}
+            
+            {profileData?.title && (
+              <Typography variant="subtitle1" color="text.secondary" gutterBottom>
+                {profileData.title}
+              </Typography>
+            )}
+            
+            {profileData?.company && (
+              <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', mb: 1 }}>
+                <Business sx={{ fontSize: 16, mr: 1 }} />
+                <Typography variant="body2">{profileData.company}</Typography>
+              </Box>
+            )}
+            
+            {profileData?.location && (
+              <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', mb: 2 }}>
+                <LocationOn sx={{ fontSize: 16, mr: 1 }} />
+                <Typography variant="body2">{profileData.location}</Typography>
+              </Box>
+            )}
+            
+            {profileData?.bio && (
+              <Typography variant="body2" sx={{ mb: 2, fontStyle: 'italic' }}>
+                "{profileData.bio}"
+              </Typography>
+            )}
+            
+            {profileData?.skills && profileData.skills.length > 0 && (
+              <Box sx={{ mb: 2 }}>
+                <Typography variant="subtitle2" gutterBottom>Skills</Typography>
+                <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5, justifyContent: 'center' }}>
+                  {(() => {
+                    try {
+                      const skillsArray = Array.isArray(profileData.skills) 
+                        ? profileData.skills 
+                        : JSON.parse(profileData.skills || '[]');
+                      return Array.isArray(skillsArray) ? skillsArray : [];
+                    } catch (e) {
+                      return [];
+                    }
+                  })()
+                    .slice(0, 6).map((skill, index) => (
+                    <Chip 
+                      key={index} 
+                      label={typeof skill === 'string' ? skill : String(skill)} 
+                      size="small" 
+                      variant="outlined"
+                      color="primary"
+                    />
+                  ))}
+                </Box>
+              </Box>
+            )}
+            
+            <Divider sx={{ my: 2 }} />
+            
+            <Box sx={{ 
+              bgcolor: 'primary.main', 
+              color: 'primary.contrastText', 
+              py: 1, 
+              px: 2, 
+              borderRadius: 1,
+              mb: 2
+            }}>
+              <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <Nfc sx={{ fontSize: 16, mr: 1 }} />
+                <Typography variant="caption" fontWeight="bold">
+                  Connected via Pensation: {pensationId}
+                </Typography>
               </Box>
             </Box>
-          )}
-          
-          <Divider sx={{ my: 2 }} />
-          
-          <Box sx={{ 
-            bgcolor: 'primary.main', 
-            color: 'primary.contrastText', 
-            py: 1, 
-            px: 2, 
-            borderRadius: 1,
-            mb: 2
-          }}>
-            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <Nfc sx={{ fontSize: 16, mr: 1 }} />
-              <Typography variant="caption" fontWeight="bold">
-                Connected via Pensation: {pensationId}
-              </Typography>
+            
+            <Box sx={{ display: 'flex', gap: 1, justifyContent: 'center', mt: 2 }}>
+              {isAuthenticated ? (
+                <>
+                  <Button
+                    variant="contained"
+                    size="small"
+                    onClick={handleConnect}
+                    startIcon={<ConnectWithoutContact />}
+                  >
+                    Connect
+                  </Button>
+                  <Button
+                    variant="outlined"
+                    size="small"
+                    onClick={handleViewFullProfile}
+                  >
+                    View Full Profile
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <Button
+                    variant="contained"
+                    size="small"
+                    onClick={() => navigate('/login?from=pensation')}
+                    startIcon={<PersonAdd />}
+                  >
+                    Login to Connect
+                  </Button>
+                  <Button
+                    variant="outlined"
+                    size="small"
+                    onClick={handleViewFullProfile}
+                  >
+                    View Profile
+                  </Button>
+                </>
+              )}
             </Box>
-          </Box>
-          
-          <Box sx={{ display: 'flex', gap: 1, justifyContent: 'center', mt: 2 }}>
-            {isAuthenticated ? (
-              <>
-                <Button
-                  variant="contained"
-                  size="small"
-                  onClick={handleConnect}
-                  startIcon={<ConnectWithoutContact />}
-                >
-                  Connect
-                </Button>
-                <Button
-                  variant="outlined"
-                  size="small"
-                  onClick={handleViewFullProfile}
-                >
-                  View Full Profile
-                </Button>
-              </>
-            ) : (
-              <>
-                <Button
-                  variant="contained"
-                  size="small"
-                  onClick={() => navigate('/login?from=pensation')}
-                  startIcon={<PersonAdd />}
-                >
-                  Login to Connect
-                </Button>
-                <Button
-                  variant="outlined"
-                  size="small"
-                  onClick={handleViewFullProfile}
-                >
-                  View Profile
-                </Button>
-              </>
-            )}
-          </Box>
-        </CardContent>
-      </Card>
-    </Box>
+          </CardContent>
+        </Card>
+      </Box>
+    </DeviceTemplateDisplay>
   );
 };
 

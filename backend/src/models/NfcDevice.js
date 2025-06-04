@@ -56,6 +56,15 @@ const NfcDevice = sequelize.define('NfcDevice', {
     allowNull: true,
     comment: 'Manufacturing batch identifier'
   },
+  templateId: {
+    type: DataTypes.INTEGER,
+    allowNull: true,
+    references: {
+      model: 'batch_templates',
+      key: 'id'
+    },
+    comment: 'Template used for this device batch'
+  },
   notes: {
     type: DataTypes.TEXT,
     allowNull: true,
@@ -104,6 +113,9 @@ const NfcDevice = sequelize.define('NfcDevice', {
     },
     {
       fields: ['batch_id']
+    },
+    {
+      fields: ['template_id']
     }
   ]
 });

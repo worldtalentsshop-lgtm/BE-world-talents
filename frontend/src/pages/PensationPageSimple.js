@@ -52,10 +52,10 @@ const PensationPageSimple = () => {
 
   const loadDashboardStats = async () => {
     try {
-      const apiUrl = process.env.REACT_APP_API_URL || 'http://localhost:3001/api';
+      const apiUrl = process.env.REACT_APP_API_URL || 'http://localhost:3001';
       const token = localStorage.getItem('token');
       
-      const response = await fetch(`${apiUrl}/dashboard/stats`, {
+      const response = await fetch(`${apiUrl}/api/dashboard/stats`, {
         headers: {
           'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json'
@@ -82,11 +82,11 @@ const PensationPageSimple = () => {
     try {
       console.log('📱 PensationPage: Checking for linked devices for user:', user.id);
       
-      const apiUrl = process.env.REACT_APP_API_URL || 'http://localhost:3001/api';
+      const apiUrl = process.env.REACT_APP_API_URL || 'http://localhost:3001';
       const token = localStorage.getItem('token');
       
       // First get user profile data
-      const authResponse = await fetch(`${apiUrl}/auth/me`, {
+      const authResponse = await fetch(`${apiUrl}/api/auth/me`, {
         headers: {
           'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json'
@@ -101,7 +101,7 @@ const PensationPageSimple = () => {
       console.log('👤 User data from /auth/me:', userData);
 
       // Then get profile data
-      const profileResponse = await fetch(`${apiUrl}/profiles/${userData.data.id}`, {
+      const profileResponse = await fetch(`${apiUrl}/api/profiles/${userData.data.id}`, {
         headers: {
           'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json'
@@ -153,10 +153,10 @@ const PensationPageSimple = () => {
     }
 
     try {
-      const apiUrl = process.env.REACT_APP_API_URL || 'http://localhost:3001/api';
+      const apiUrl = process.env.REACT_APP_API_URL || 'http://localhost:3001';
       const token = localStorage.getItem('token');
       
-      const response = await fetch(`${apiUrl}/pensation/unlink`, {
+      const response = await fetch(`${apiUrl}/api/pensation/unlink`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,

@@ -13,7 +13,7 @@ router.get('/search',
   profileController.searchProfiles
 );
 
-// Get profile by user ID (public)
+// Get profile by user ID or external ID (public)
 router.get('/:userId', 
   authMiddleware.optionalAuth,
   profileController.getProfile

@@ -20,6 +20,7 @@ const pensationRoutes = require('./routes/pensationRoutes');
 const nfcRoutes = require('./routes/nfcRoutes');
 const nfcTestRoutes = require('./routes/nfcTestRoutes');
 const nfcAdminRoutes = require('./routes/nfcAdminRoutes');
+const batchTemplateRoutes = require('./routes/batchTemplateRoutes');
 const notificationRoutes = require('./routes/notificationRoutes');
 const uploadRoutes = require('./routes/uploadRoutes');
 const dashboardRoutes = require('./routes/dashboardRoutes');
@@ -82,6 +83,15 @@ app.use('/api/pensation', pensationRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/admin/nfc', nfcAdminRoutes);
+app.use('/api/admin/templates', batchTemplateRoutes);
+
+// Simple preview service for site metadata (no external dependencies)
+const simplePreviewRoutes = require('./routes/simplePreviewRoutes');
+app.use('/api', simplePreviewRoutes);
+
+// Preview service for site metadata - TEMPORARILY DISABLED
+// const previewRoutes = require('./routes/previewRoutes');
+// app.use('/api', previewRoutes);
 
 // Public NFC routes (without /api prefix for clean URLs)
 app.use('/nfc', nfcRoutes);
@@ -123,15 +133,24 @@ const startServer = async () => {
     await database.authenticate();
     logger.info('Database connection established successfully');
     
-    // Sync database models - preservando datos existentes
+    // Sync database models - modo seguro
     if (config.nodeEnv === 'development') {
-      // En desarrollo, usar alter para preservar datos existentes
-      await database.sync({ alter: true });
-      logger.info('Database models synchronized with alter (preserving data)');
+      // En desarrollo, crear tablas sin alterarlas si ya existen
+      await database.sync({ force: false });
+      logger.info('Database models synchronized safely (development mode)');
     } else {
-      // En producción, usar alter más seguro
-      await database.sync({ alter: false });
+      // En producción, no cambiar estructura existente
+      await database.sync({ force: false });
       logger.info('Database models synchronized (production mode)');
+    }
+    
+    // 🆕 EJECUTAR MIGRACIÓN AUTOMÁTICA DE EXTERNAL_ID
+    try {
+      const { ensureExternalIds } = require('./utils/auto-migration');
+      await ensureExternalIds();
+      logger.info('External ID auto-migration completed');
+    } catch (migrationError) {
+      logger.warn('External ID migration skipped:', migrationError.message);
     }
     
     // Start the server

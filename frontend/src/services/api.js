@@ -1,14 +1,11 @@
 import axios from 'axios';
+import { API_URL, DEFAULT_TIMEOUT, DEFAULT_HEADERS } from '../config/globalApiConfig';
 
-const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:3001/api';
-
-// Create axios instance
+// Create axios instance using centralized configuration
 const api = axios.create({
   baseURL: API_URL,
-  timeout: 10000, // 10 second timeout
-  headers: {
-    'Content-Type': 'application/json',
-  },
+  timeout: DEFAULT_TIMEOUT,
+  headers: DEFAULT_HEADERS,
 });
 
 // Request interceptor to add token

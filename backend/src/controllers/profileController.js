@@ -1,16 +1,37 @@
-const { Profile, User, PensationInteraction } = require('../models');
+const { Profile, User, PensationInteraction, BatchTemplate } = require('../models');
 const { Op } = require('sequelize');
 const logger = require('../utils/logger');
 const { deleteOldProfilePicture } = require('../middleware/upload');
 
-// Get profile by user ID
+// Get profile by user ID or external ID
 exports.getProfile = async (req, res, next) => {
   try {
     const { userId } = req.params;
     const viewerId = req.user?.id; // Usuario que está viendo el perfil
 
+    // Determinar si es un ID interno o external ID
+    let whereClause;
+    let targetUserId;
+    
+    if (userId.startsWith('u_')) {
+      // Es un external ID
+      const user = await User.findOne({ where: { externalId: userId } });
+      if (!user) {
+        return res.status(404).json({
+          success: false,
+          error: 'User not found'
+        });
+      }
+      whereClause = { userId: user.id };
+      targetUserId = user.id;
+    } else {
+      // Es un ID interno (para backward compatibility)
+      whereClause = { userId: parseInt(userId) };
+      targetUserId = parseInt(userId);
+    }
+
     const profile = await Profile.findOne({
-      where: { userId },
+      where: whereClause,
       include: [{ model: User, as: 'user' }]
     });
 
@@ -22,7 +43,7 @@ exports.getProfile = async (req, res, next) => {
     }
 
     // Registrar vista del perfil (solo si no es el mismo usuario viendo su propio perfil)
-    if (viewerId && viewerId !== parseInt(userId)) {
+    if (viewerId && viewerId !== targetUserId) {
       try {
         // Verificar si ya existe una vista del mismo usuario hoy
         const today = new Date();
@@ -33,7 +54,7 @@ exports.getProfile = async (req, res, next) => {
         const existingView = await PensationInteraction.findOne({
           where: {
             userId: viewerId,
-            targetUserId: parseInt(userId),
+            targetUserId: targetUserId,
             interactionType: 'profile_view',
             createdAt: {
               [Op.gte]: today,
@@ -46,7 +67,7 @@ exports.getProfile = async (req, res, next) => {
         if (!existingView) {
           await PensationInteraction.create({
             userId: viewerId,
-            targetUserId: parseInt(userId),
+            targetUserId: targetUserId,
             interactionType: 'profile_view',
             pensationId: profile.pensationId || 'web-view',
             metadata: {
@@ -56,9 +77,9 @@ exports.getProfile = async (req, res, next) => {
             },
             success: true
           });
-          logger.info(`Profile view registered: User ${viewerId} viewed profile ${userId}`);
+          logger.info(`Profile view registered: User ${viewerId} viewed profile ${targetUserId}`);
         } else {
-          logger.info(`Profile view skipped (already viewed today): User ${viewerId} -> ${userId}`);
+          logger.info(`Profile view skipped (already viewed today): User ${viewerId} -> ${targetUserId}`);
         }
       } catch (interactionError) {
         // No fallar si no se puede registrar la interacción
@@ -66,9 +87,45 @@ exports.getProfile = async (req, res, next) => {
       }
     }
 
+    // Si el usuario tiene un device Pensation, buscar template asociado
+    let templateInfo = null;
+    if (profile.pensationId) {
+      try {
+        // Buscar template por defecto o específico para este device
+        const template = await BatchTemplate.findOne({
+          where: { isDefault: true, isActive: true },
+          order: [['createdAt', 'DESC']]
+        });
+        
+        if (template) {
+          templateInfo = {
+            id: template.id,
+            name: template.name,
+            description: template.description,
+            embeddedWebUrl: template.embeddedWebUrl,
+            webTitle: template.webTitle,
+            webDescription: template.webDescription,
+            webPosition: template.webPosition,
+            bannerImageUrl: template.bannerImageUrl,
+            bannerText: template.bannerText,
+            bannerPosition: template.bannerPosition,
+            bannerHeight: template.bannerHeight,
+            colorPalette: template.colorPalette,
+            customCSS: template.customCSS
+          };
+          logger.info(`Template found for user ${targetUserId}: ${template.name}`);
+        }
+      } catch (templateError) {
+        logger.warn('Failed to fetch template info:', templateError.message);
+      }
+    }
+
     res.json({
       success: true,
-      data: profile
+      data: {
+        ...profile.toJSON(),
+        templateInfo
+      }
     });
   } catch (error) {
     logger.error('Get profile error:', error);

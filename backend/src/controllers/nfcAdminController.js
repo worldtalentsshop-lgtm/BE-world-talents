@@ -1,4 +1,4 @@
-const { NfcDevice, User, Profile, sequelize } = require('../models');
+const { NfcDevice, User, Profile, BatchTemplate, sequelize } = require('../models');
 const { Sequelize } = require('sequelize');
 const nfcHashService = require('../services/nfcHashService');
 const { requireAdmin, requireSuperAdmin } = require('../middleware/permissions');
@@ -14,6 +14,7 @@ exports.generateDeviceBatch = [requireAdmin, async (req, res, next) => {
       deviceType = 'professional', 
       prefix = 'PEN',
       batchId,
+      templateId,
       notes 
     } = req.body;
 
@@ -25,6 +26,23 @@ exports.generateDeviceBatch = [requireAdmin, async (req, res, next) => {
       });
     }
 
+    // Validate template if provided
+    if (templateId) {
+      const template = await BatchTemplate.findByPk(templateId);
+      if (!template) {
+        return res.status(400).json({
+          success: false,
+          error: 'Template not found'
+        });
+      }
+      if (!template.isActive) {
+        return res.status(400).json({
+          success: false,
+          error: 'Template is not active'
+        });
+      }
+    }
+
     // Generate device data
     const deviceData = nfcHashService.generateBatch(count, prefix, deviceType, batchId);
     
@@ -32,12 +50,20 @@ exports.generateDeviceBatch = [requireAdmin, async (req, res, next) => {
     const devicesToCreate = deviceData.map(device => ({
       ...device,
       createdBy: req.user.id,
+      templateId: templateId || null,
       notes: notes || `Generated batch of ${count} devices`,
       status: 'available'
     }));
 
     // Insert into database
     const createdDevices = await NfcDevice.bulkCreate(devicesToCreate);
+    
+    // Update template usage count if template was used
+    if (templateId) {
+      await BatchTemplate.increment('usageCount', {
+        where: { id: templateId }
+      });
+    }
     
     // Generate batch statistics
     const batchStats = nfcHashService.generateBatchStats(deviceData);
@@ -107,6 +133,12 @@ exports.getAllDevices = [requireAdmin, async (req, res, next) => {
           as: 'creator',
           attributes: ['id', 'firstName', 'lastName'],
           required: true
+        },
+        {
+          model: BatchTemplate,
+          as: 'template',
+          attributes: ['id', 'name', 'isActive'],
+          required: false
         }
       ],
       limit: parseInt(limit),
@@ -688,6 +720,83 @@ exports.getSystemLogs = [requireSuperAdmin, async (req, res, next) => {
     });
   } catch (error) {
     logger.error('Get system logs error:', error);
+    next(error);
+  }
+}];
+
+// Update device template
+exports.updateDeviceTemplate = [requireAdmin, async (req, res, next) => {
+  try {
+    const { deviceId } = req.params;
+    const { templateId } = req.body;
+
+    // Validate template exists
+    if (templateId) {
+      const template = await BatchTemplate.findByPk(templateId);
+      if (!template) {
+        return res.status(404).json({
+          success: false,
+          error: 'Template not found'
+        });
+      }
+
+      if (!template.isActive) {
+        return res.status(400).json({
+          success: false,
+          error: 'Cannot assign inactive template'
+        });
+      }
+    }
+
+    // Find and update device
+    const device = await NfcDevice.findOne({
+      where: { deviceId },
+      include: [{
+        model: BatchTemplate,
+        as: 'template'
+      }]
+    });
+
+    if (!device) {
+      return res.status(404).json({
+        success: false,
+        error: 'Device not found'
+      });
+    }
+
+    const oldTemplateId = device.templateId;
+    await device.update({ templateId: templateId || null });
+
+    // Reload device with new template data
+    await device.reload({
+      include: [{
+        model: BatchTemplate,
+        as: 'template'
+      }]
+    });
+
+    // Update usage counts
+    if (oldTemplateId) {
+      await BatchTemplate.decrement('usageCount', { where: { id: oldTemplateId } });
+    }
+    if (templateId) {
+      await BatchTemplate.increment('usageCount', { where: { id: templateId } });
+    }
+
+    logger.info(`Device ${deviceId} template updated by admin ${req.user.id}`, {
+      deviceId,
+      oldTemplateId,
+      newTemplateId: templateId,
+      adminId: req.user.id
+    });
+
+    res.json({
+      success: true,
+      data: device,
+      message: `Device template ${templateId ? 'updated' : 'removed'} successfully`
+    });
+  } catch (error) {
+    logger.error('Update device template error:', error);
     next(error);
   }
 }];

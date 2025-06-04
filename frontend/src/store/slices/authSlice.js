@@ -1,6 +1,7 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 import authService from '../../services/authService';
 import toast from 'react-hot-toast';
+import { getErrorMessage } from '../../utils/errorUtils';
 
 const initialState = {
   user: null,
@@ -87,7 +88,7 @@ const authSlice = createSlice({
       .addCase(login.rejected, (state, action) => {
         state.isLoading = false;
         state.error = action.payload;
-        toast.error(action.payload);
+        toast.error(getErrorMessage(action.payload));
       })
       // Register
       .addCase(register.pending, (state) => {
@@ -105,7 +106,7 @@ const authSlice = createSlice({
       .addCase(register.rejected, (state, action) => {
         state.isLoading = false;
         state.error = action.payload;
-        toast.error(action.payload);
+        toast.error(getErrorMessage(action.payload));
       })
       // Check Auth
       .addCase(checkAuth.pending, (state) => {

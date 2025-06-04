@@ -19,6 +19,9 @@ router.get('/devices/:id', nfcAdminController.getDeviceById);
 // Update device status
 router.patch('/devices/:id/status', nfcAdminController.updateDeviceStatus);
 
+// Update device template
+router.patch('/devices/:deviceId/template', nfcAdminController.updateDeviceTemplate);
+
 // Bulk operations on devices
 router.patch('/devices/bulk', nfcAdminController.bulkUpdateDevices);
 

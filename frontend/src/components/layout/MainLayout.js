@@ -65,7 +65,7 @@ const MainLayout = () => {
 
   const menuItems = [
     { text: 'Dashboard', icon: <Dashboard />, path: '/dashboard' },
-    { text: 'Profile', icon: <Person />, path: `/profile/${user?.id}` },
+    { text: 'Profile', icon: <Person />, path: `/profile/${user?.externalId || user?.id}` },
     // Temporarily disabled - not fully implemented
     // { text: 'Network', icon: <NetworkCheck />, path: '/network' },
     // { text: 'Events', icon: <Event />, path: '/events' },
@@ -182,7 +182,7 @@ const MainLayout = () => {
             open={Boolean(anchorEl)}
             onClose={handleMenuClose}
           >
-            <MenuItem onClick={() => { navigate(`/profile/${user?.id}`); handleMenuClose(); }}>
+            <MenuItem onClick={() => { navigate(`/profile/${user?.externalId || user?.id}`); handleMenuClose(); }}>
               <ListItemIcon>
                 <Person fontSize="small" />
               </ListItemIcon>
