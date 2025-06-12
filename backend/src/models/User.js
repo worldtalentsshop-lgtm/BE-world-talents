@@ -113,6 +113,11 @@ const User = sequelize.define('User', {
     type: DataTypes.JSON,
     allowNull: true,
     defaultValue: []
+  },
+  theme: {
+    type: DataTypes.ENUM('light', 'dark', 'auto'),
+    defaultValue: 'light',
+    comment: 'User preferred theme: light, dark, or auto (system)'
   }
 }, {
   tableName: 'users',

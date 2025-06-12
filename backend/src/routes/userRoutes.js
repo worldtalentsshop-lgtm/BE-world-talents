@@ -23,6 +23,11 @@ router.get('/:id',
   userController.getUserById
 );
 
+// Update user preferences (theme, settings)
+router.patch('/preferences', 
+  userController.updateUserPreferences
+);
+
 // Update user
 router.put('/:id', 
   userController.updateUser

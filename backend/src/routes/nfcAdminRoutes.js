@@ -28,6 +28,9 @@ router.patch('/devices/bulk', nfcAdminController.bulkUpdateDevices);
 // Get dashboard statistics
 router.get('/dashboard/stats', nfcAdminController.getDashboardStats);
 
+// 📊 Export devices to CSV (admin can download their devices)
+router.get('/devices/export/csv', require('../controllers/batchTemplateController').exportDevicesToCSV);
+
 // ===== SUPER_ADMIN ONLY ROUTES =====
 // Delete device permanently
 router.delete('/devices/:id', nfcAdminController.deleteDevice);

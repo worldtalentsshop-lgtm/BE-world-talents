@@ -3,6 +3,7 @@ import { Outlet, useNavigate, Link } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import NotificationMenu from '../NotificationMenu';
 import DeviceStatusIndicator from '../DeviceStatusIndicator';
+import ThemeToggle from '../common/ThemeToggle';
 import {
   AppBar,
   Box,
@@ -18,7 +19,7 @@ import {
   Menu,
   MenuItem,
   Divider,
-  useTheme,
+  useTheme as useMuiTheme,
   useMediaQuery,
   Chip
 } from '@mui/material';
@@ -37,7 +38,7 @@ import { logout } from '../../store/slices/authSlice';
 const drawerWidth = 240;
 
 const MainLayout = () => {
-  const theme = useTheme();
+  const theme = useMuiTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -83,7 +84,7 @@ const MainLayout = () => {
   const drawer = (
     <Box>
       <Toolbar>
-        <Typography variant="h6" sx={{ fontWeight: 700, color: '#222222' }}>
+        <Typography variant="h6" sx={{ fontWeight: 700, color: 'text.primary' }}>
           World Talents
         </Typography>
       </Toolbar>
@@ -98,16 +99,24 @@ const MainLayout = () => {
             onClick={() => isMobile && handleDrawerToggle()}
             sx={{
               '&:hover': {
-                bgcolor: '#84DCC620'
+                bgcolor: theme.palette.mode === 'dark' 
+                  ? 'rgba(132, 220, 198, 0.08)' 
+                  : 'rgba(132, 220, 198, 0.12)'
               },
               ...(adminMenuItems.includes(item) && {
-                bgcolor: '#f5f5f5',
+                bgcolor: theme.palette.mode === 'dark' 
+                  ? 'rgba(255, 152, 0, 0.08)' 
+                  : 'rgba(255, 152, 0, 0.04)',
                 borderLeft: '3px solid #ff9800'
               })
             }}
           >
             <ListItemIcon sx={{ 
-              color: adminMenuItems.includes(item) ? '#ff9800' : '#4B4E6D'
+              color: adminMenuItems.includes(item) 
+                ? '#ff9800' 
+                : theme.palette.mode === 'dark' 
+                  ? 'text.secondary' 
+                  : '#4B4E6D'
             }}>
               {item.icon}
             </ListItemIcon>
@@ -115,7 +124,8 @@ const MainLayout = () => {
               primary={item.text} 
               sx={{
                 '& .MuiListItemText-primary': {
-                  fontWeight: adminMenuItems.includes(item) ? 600 : 400
+                  fontWeight: adminMenuItems.includes(item) ? 600 : 400,
+                  color: 'text.primary'
                 }
               }}
             />
@@ -140,9 +150,14 @@ const MainLayout = () => {
         sx={{
           width: { sm: `calc(100% - ${drawerWidth}px)` },
           ml: { sm: `${drawerWidth}px` },
-          bgcolor: '#fff',
-          color: '#222222',
-          boxShadow: '0 2px 4px rgba(0,0,0,0.08)'
+          bgcolor: 'background.paper',
+          color: 'text.primary',
+          boxShadow: theme.palette.mode === 'dark' 
+            ? '0 2px 4px rgba(0,0,0,0.3)' 
+            : '0 2px 4px rgba(0,0,0,0.08)',
+          borderBottom: theme.palette.mode === 'dark' 
+            ? '1px solid rgba(255,255,255,0.12)' 
+            : 'none'
         }}
       >
         <Toolbar>
@@ -159,6 +174,7 @@ const MainLayout = () => {
           <Box sx={{ flexGrow: 1 }} />
           
           <DeviceStatusIndicator />
+          <ThemeToggle variant="menu" />
           <NotificationMenu />
           
           <IconButton
@@ -168,7 +184,7 @@ const MainLayout = () => {
             <Avatar 
               sx={{ 
                 bgcolor: '#84DCC6',
-                color: '#222222',
+                color: theme.palette.mode === 'dark' ? '#1a1a1a' : '#222222',
                 width: 36,
                 height: 36
               }}
@@ -220,7 +236,9 @@ const MainLayout = () => {
             display: { xs: 'block', sm: 'none' },
             '& .MuiDrawer-paper': { 
               boxSizing: 'border-box', 
-              width: drawerWidth 
+              width: drawerWidth,
+              bgcolor: 'background.paper',
+              color: 'text.primary'
             },
           }}
         >
@@ -232,7 +250,9 @@ const MainLayout = () => {
             display: { xs: 'none', sm: 'block' },
             '& .MuiDrawer-paper': { 
               boxSizing: 'border-box', 
-              width: drawerWidth 
+              width: drawerWidth,
+              bgcolor: 'background.paper',
+              color: 'text.primary'
             },
           }}
           open

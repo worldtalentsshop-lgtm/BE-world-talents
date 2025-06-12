@@ -302,6 +302,33 @@ const NfcAdminPanel = () => {
     }
   };
 
+  // 📊 NEW: Export devices CSV (available for all admins)
+  const handleExportDevicesCSV = async () => {
+    try {
+      const response = await api.get('/admin/nfc/devices/export/csv', {
+        responseType: 'blob'
+      });
+      
+      const url = window.URL.createObjectURL(new Blob([response.data]));
+      const link = document.createElement('a');
+      link.href = url;
+      
+      // Generate filename with current date
+      const currentDate = new Date().toISOString().split('T')[0];
+      const filename = `devices-export-${currentDate}.csv`;
+      link.setAttribute('download', filename);
+      
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      
+      toast.success(`Devices exportados a ${filename}`);
+    } catch (error) {
+      toast.error('Error al exportar devices');
+      console.error('Error exporting devices:', error);
+    }
+  };
+
   const handleStatusChange = async (deviceId, newStatus) => {
     try {
       await api.patch(`/admin/nfc/devices/${deviceId}/status`, {
@@ -523,6 +550,15 @@ Detalles del Dispositivo:
           >
             Actualizar
           </Button>
+          {/* 📊 NEW: Export Devices CSV - Available for all admins */}
+          <Button
+            variant="outlined"
+            color="primary"
+            startIcon={<DownloadIcon />}
+            onClick={handleExportDevicesCSV}
+          >
+            Exportar Devices CSV
+          </Button>
           {isSuperAdmin && (
             <Button
               variant="outlined"
@@ -530,7 +566,7 @@ Detalles del Dispositivo:
               startIcon={<DownloadIcon />}
               onClick={handleExportAnalytics}
             >
-              Exportar Analytics
+              Exportar Analytics Completos
             </Button>
           )}
         </Box>

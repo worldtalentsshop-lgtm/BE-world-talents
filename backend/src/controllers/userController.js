@@ -105,7 +105,7 @@ exports.updateUser = async (req, res, next) => {
       });
     }
 
-    const allowedFields = ['firstName', 'lastName', 'phoneNumber', 'profilePicture'];
+    const allowedFields = ['firstName', 'lastName', 'phoneNumber', 'profilePicture', 'theme'];
     const updateData = {};
     
     Object.keys(req.body).forEach(key => {
@@ -113,6 +113,14 @@ exports.updateUser = async (req, res, next) => {
         updateData[key] = req.body[key];
       }
     });
+
+    // Validate theme value if provided
+    if (updateData.theme && !['light', 'dark', 'auto'].includes(updateData.theme)) {
+      return res.status(400).json({
+        success: false,
+        error: 'Theme must be one of: light, dark, auto'
+      });
+    }
 
     const user = await User.findByPk(id);
     if (!user) {
@@ -168,6 +176,48 @@ exports.deleteUser = async (req, res, next) => {
     });
   } catch (error) {
     logger.error('Delete user error:', error);
+    next(error);
+  }
+};
+
+// Update user preferences (theme, settings)
+exports.updateUserPreferences = async (req, res, next) => {
+  try {
+    const { theme } = req.body;
+    
+    // Validate theme value
+    if (theme && !['light', 'dark', 'auto'].includes(theme)) {
+      return res.status(400).json({
+        success: false,
+        error: 'Theme must be one of: light, dark, auto'
+      });
+    }
+
+    const user = await User.findByPk(req.user.id);
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        error: 'User not found'
+      });
+    }
+
+    // Update only preferences
+    const updateData = {};
+    if (theme !== undefined) updateData.theme = theme;
+
+    await user.update(updateData);
+
+    logger.info(`User ${req.user.id} updated preferences: ${JSON.stringify(updateData)}`);
+
+    res.json({
+      success: true,
+      data: {
+        theme: user.theme,
+        message: 'Preferences updated successfully'
+      }
+    });
+  } catch (error) {
+    logger.error('Update user preferences error:', error);
     next(error);
   }
 };
