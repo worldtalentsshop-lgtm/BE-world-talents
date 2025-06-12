@@ -11,6 +11,11 @@ router.get('/:id', protect, batchTemplateController.getTemplateByIdSimple);
 router.put('/:id', protect, batchTemplateController.updateTemplateSimple);
 router.delete('/:id', protect, batchTemplateController.deleteTemplateSimple);
 
+// 📊 CSV Export routes
+router.get('/export/csv', protect, batchTemplateController.exportTemplatesToCSV);
+router.get('/export/devices/csv', protect, batchTemplateController.exportDevicesToCSV);
+router.get('/export/users/csv', protect, batchTemplateController.exportUsersToCSV);
+
 // Public route for device template data
 router.get('/device/:deviceId', batchTemplateController.getTemplateForDevice);
 
