@@ -193,6 +193,14 @@ const DeviceStatusCard = ({ variant = 'full' }) => {
         // Ir a página de setup
         navigate('/pensation/setup');
         break;
+      case 'active':
+        // Si es View Analytics, ir al dashboard
+        if (statusData.actionText === 'View Analytics') {
+          navigate('/dashboard');
+        } else {
+          fetchDeviceStatus();
+        }
+        break;
       default:
         // Refresh del estado
         fetchDeviceStatus();

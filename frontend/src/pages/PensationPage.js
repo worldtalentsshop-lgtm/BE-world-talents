@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useSelector } from 'react-redux';
+import { useNavigate } from 'react-router-dom';
 import {
   Container,
   Grid,
@@ -39,6 +40,7 @@ import toast from 'react-hot-toast';
 
 const PensationPage = () => {
   const { user } = useSelector((state) => state.auth);
+  const navigate = useNavigate();
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [interactions, setInteractions] = useState([]);
@@ -151,16 +153,16 @@ const PensationPage = () => {
                     <Typography variant="body2" fontWeight="bold">{stats.interactionsByType?.event_checkin || 0}</Typography>
                   </Box>
                   
-                  {/* View Detailed Analytics Button */}
+                  {/* View Analytics Button */}
                   <Box sx={{ mt: 2 }}>
                     <Button
                       variant="outlined"
                       size="small"
                       fullWidth
-                      onClick={() => window.open('/analytics/detailed', '_blank')}
+                      onClick={() => navigate('/dashboard')}
                       startIcon={<Analytics />}
                     >
-                      View Detailed Analytics
+                      View Analytics
                     </Button>
                   </Box>
                 </Box>
