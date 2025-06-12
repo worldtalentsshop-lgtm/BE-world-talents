@@ -20,6 +20,7 @@ import { login, clearError } from '../store/slices/authSlice';
 import pensationService from '../services/pensationService';
 import toast from 'react-hot-toast';
 import { getErrorMessage } from '../utils/errorUtils';
+import SocialLogin from '../components/auth/SocialLogin';
 
 const validationSchema = Yup.object({
   email: Yup.string()
@@ -182,7 +183,11 @@ const LoginPage = () => {
                     </Typography>
                   </Link>
                 </Box>
-                <Divider sx={{ my: 2 }}>OR</Divider>
+                
+                {/* Social Login Integration */}
+                <SocialLogin mode="login" />
+                
+                <Divider sx={{ my: 2 }} />
                 <Box sx={{ textAlign: 'center' }}>
                   <Typography variant="body2">
                     Don't have an account?{' '}

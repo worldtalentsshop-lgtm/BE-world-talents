@@ -44,6 +44,19 @@ router.post('/validate-phone',
   authController.validatePhone
 );
 
+// ===== 🔐 OAUTH SOCIAL LOGIN ROUTES =====
+
+// Google OAuth
+router.get('/google', authController.googleAuth);
+router.get('/google/callback', authController.googleCallback);
+
+// Facebook OAuth
+router.post('/facebook', authController.facebookAuth);
+
+// Instagram OAuth
+router.get('/instagram', authController.instagramAuth);
+router.get('/instagram/callback', authController.instagramCallback);
+
 // Protected routes
 router.post('/logout', 
   authMiddleware.protect, 

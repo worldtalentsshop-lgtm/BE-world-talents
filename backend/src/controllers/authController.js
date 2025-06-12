@@ -1,5 +1,6 @@
 const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
+const axios = require('axios');
 const { User, Profile } = require('../models');
 const config = require('../config/config');
 const logger = require('../utils/simple-logger'); // Usando logger simple temporal
@@ -405,5 +406,303 @@ exports.validatePhone = async (req, res, next) => {
   } catch (error) {
     logger.error('Phone validation error:', error);
     next(error);
+  }
+};
+
+// ===== 🔐 OAUTH SOCIAL LOGIN FUNCTIONS =====
+
+// Helper function to find or create user from OAuth data
+const findOrCreateOAuthUser = async (provider, oauthData) => {
+  const { email, firstName, lastName, profilePicture, providerId } = oauthData;
+  
+  try {
+    // First, try to find user by email
+    let user = await User.findOne({ 
+      where: { email },
+      include: [{ model: Profile, as: 'profile' }]
+    });
+    
+    if (user) {
+      // User exists, update last login and return
+      await user.update({ 
+        lastLogin: new Date(),
+        // Update profile picture if not set
+        ...(profilePicture && !user.profilePicture && { profilePicture })
+      });
+      
+      logger.info(`Existing user logged in via ${provider}: ${email}`);
+      return user;
+    }
+    
+    // User doesn't exist, create new one
+    user = await User.create({
+      email,
+      firstName,
+      lastName,
+      profilePicture,
+      isVerified: true, // OAuth users are pre-verified
+      password: crypto.randomBytes(32).toString('hex'), // Random password since they use OAuth
+      lastLogin: new Date()
+    });
+    
+    // Create profile
+    await Profile.create({
+      userId: user.id
+    });
+    
+    // Reload user with profile
+    user = await User.findByPk(user.id, {
+      include: [{ model: Profile, as: 'profile' }]
+    });
+    
+    logger.info(`New user created via ${provider}: ${email}`);
+    return user;
+    
+  } catch (error) {
+    logger.error(`Error finding/creating OAuth user for ${provider}:`, error);
+    throw error;
+  }
+};
+
+// 🌟 Google OAuth Login
+exports.googleAuth = async (req, res, next) => {
+  try {
+    const googleAuthUrl = `https://accounts.google.com/o/oauth2/v2/auth?` +
+      `client_id=${process.env.GOOGLE_CLIENT_ID || 'your-google-client-id'}` +
+      `&redirect_uri=${encodeURIComponent(process.env.GOOGLE_REDIRECT_URI || 'http://localhost:3001/api/auth/google/callback')}` +
+      `&scope=${encodeURIComponent('openid email profile')}` +
+      `&response_type=code` +
+      `&access_type=offline` +
+      `&prompt=consent`;
+    
+    res.redirect(googleAuthUrl);
+  } catch (error) {
+    logger.error('Google auth error:', error);
+    next(error);
+  }
+};
+
+// Google OAuth Callback
+exports.googleCallback = async (req, res, next) => {
+  try {
+    const { code } = req.query;
+    
+    if (!code) {
+      return res.send(`
+        <script>
+          window.opener.postMessage({
+            type: 'GOOGLE_AUTH_ERROR',
+            error: 'Authorization code not received'
+          }, '${process.env.FRONTEND_URL || 'http://localhost:3000'}');
+          window.close();
+        </script>
+      `);
+    }
+    
+    // Exchange code for access token
+    const tokenResponse = await axios.post('https://oauth2.googleapis.com/token', {
+      client_id: process.env.GOOGLE_CLIENT_ID || 'your-google-client-id',
+      client_secret: process.env.GOOGLE_CLIENT_SECRET || 'your-google-client-secret',
+      code,
+      grant_type: 'authorization_code',
+      redirect_uri: process.env.GOOGLE_REDIRECT_URI || 'http://localhost:3001/api/auth/google/callback'
+    });
+    
+    // Get user info from Google
+    const userResponse = await axios.get(`https://www.googleapis.com/oauth2/v2/userinfo`, {
+      headers: {
+        Authorization: `Bearer ${tokenResponse.data.access_token}`
+      }
+    });
+    
+    const googleUser = userResponse.data;
+    
+    // Find or create user
+    const user = await findOrCreateOAuthUser('google', {
+      email: googleUser.email,
+      firstName: googleUser.given_name,
+      lastName: googleUser.family_name,
+      profilePicture: googleUser.picture,
+      providerId: googleUser.id
+    });
+    
+    // Generate JWT token
+    const token = generateToken(user.id);
+    
+    // Send success message to frontend
+    res.send(`
+      <script>
+        window.opener.postMessage({
+          type: 'GOOGLE_AUTH_SUCCESS',
+          token: '${token}',
+          user: ${JSON.stringify(user.toJSON())}
+        }, '${process.env.FRONTEND_URL || 'http://localhost:3000'}');
+        window.close();
+      </script>
+    `);
+    
+  } catch (error) {
+    logger.error('Google callback error:', error);
+    res.send(`
+      <script>
+        window.opener.postMessage({
+          type: 'GOOGLE_AUTH_ERROR',
+          error: 'Google authentication failed'
+        }, '${process.env.FRONTEND_URL || 'http://localhost:3000'}');
+        window.close();
+      </script>
+    `);
+  }
+};
+
+// 📘 Facebook OAuth Login
+exports.facebookAuth = async (req, res, next) => {
+  try {
+    const { accessToken, userInfo } = req.body;
+    
+    if (!accessToken || !userInfo) {
+      return res.status(400).json({
+        success: false,
+        error: 'Access token and user info are required'
+      });
+    }
+    
+    // Verify the access token with Facebook
+    const verifyResponse = await axios.get(
+      `https://graph.facebook.com/me?access_token=${accessToken}&fields=id,name,email,first_name,last_name,picture`
+    );
+    
+    const facebookUser = verifyResponse.data;
+    
+    // Verify that the user info matches
+    if (facebookUser.id !== userInfo.id) {
+      return res.status(400).json({
+        success: false,
+        error: 'Invalid access token'
+      });
+    }
+    
+    // Find or create user
+    const user = await findOrCreateOAuthUser('facebook', {
+      email: facebookUser.email,
+      firstName: facebookUser.first_name,
+      lastName: facebookUser.last_name,
+      profilePicture: facebookUser.picture?.data?.url,
+      providerId: facebookUser.id
+    });
+    
+    // Generate JWT token
+    const token = generateToken(user.id);
+    
+    res.json({
+      success: true,
+      data: {
+        user: user.toJSON(),
+        token
+      }
+    });
+    
+  } catch (error) {
+    logger.error('Facebook auth error:', error);
+    if (error.response?.status === 400) {
+      return res.status(400).json({
+        success: false,
+        error: 'Invalid Facebook access token'
+      });
+    }
+    next(error);
+  }
+};
+
+// 📸 Instagram OAuth Login
+exports.instagramAuth = async (req, res, next) => {
+  try {
+    const instagramAuthUrl = `https://api.instagram.com/oauth/authorize?` +
+      `client_id=${process.env.INSTAGRAM_CLIENT_ID || 'your-instagram-client-id'}` +
+      `&redirect_uri=${encodeURIComponent(process.env.INSTAGRAM_REDIRECT_URI || 'http://localhost:3001/api/auth/instagram/callback')}` +
+      `&scope=user_profile,user_media` +
+      `&response_type=code`;
+    
+    res.redirect(instagramAuthUrl);
+  } catch (error) {
+    logger.error('Instagram auth error:', error);
+    next(error);
+  }
+};
+
+// Instagram OAuth Callback
+exports.instagramCallback = async (req, res, next) => {
+  try {
+    const { code } = req.query;
+    
+    if (!code) {
+      return res.send(`
+        <script>
+          window.opener.postMessage({
+            type: 'INSTAGRAM_AUTH_ERROR',
+            error: 'Authorization code not received'
+          }, '${process.env.FRONTEND_URL || 'http://localhost:3000'}');
+          window.close();
+        </script>
+      `);
+    }
+    
+    // Exchange code for access token
+    const tokenResponse = await axios.post('https://api.instagram.com/oauth/access_token', {
+      client_id: process.env.INSTAGRAM_CLIENT_ID || 'your-instagram-client-id',
+      client_secret: process.env.INSTAGRAM_CLIENT_SECRET || 'your-instagram-client-secret',
+      grant_type: 'authorization_code',
+      redirect_uri: process.env.INSTAGRAM_REDIRECT_URI || 'http://localhost:3001/api/auth/instagram/callback',
+      code
+    });
+    
+    const { access_token, user_id } = tokenResponse.data;
+    
+    // Get user info from Instagram
+    const userResponse = await axios.get(
+      `https://graph.instagram.com/me?fields=id,username&access_token=${access_token}`
+    );
+    
+    const instagramUser = userResponse.data;
+    
+    // Instagram Basic Display API doesn't provide email, so we'll use username
+    // In a real app, you might want to ask for email separately
+    const email = `${instagramUser.username}@instagram.worldtalents.com`; // Temporary email
+    
+    // Find or create user
+    const user = await findOrCreateOAuthUser('instagram', {
+      email,
+      firstName: instagramUser.username,
+      lastName: '',
+      profilePicture: null, // Instagram Basic Display API doesn't provide profile picture directly
+      providerId: instagramUser.id
+    });
+    
+    // Generate JWT token
+    const token = generateToken(user.id);
+    
+    // Send success message to frontend
+    res.send(`
+      <script>
+        window.opener.postMessage({
+          type: 'INSTAGRAM_AUTH_SUCCESS',
+          token: '${token}',
+          user: ${JSON.stringify(user.toJSON())}
+        }, '${process.env.FRONTEND_URL || 'http://localhost:3000'}');
+        window.close();
+      </script>
+    `);
+    
+  } catch (error) {
+    logger.error('Instagram callback error:', error);
+    res.send(`
+      <script>
+        window.opener.postMessage({
+          type: 'INSTAGRAM_AUTH_ERROR',
+          error: 'Instagram authentication failed'
+        }, '${process.env.FRONTEND_URL || 'http://localhost:3000'}');
+        window.close();
+      </script>
+    `);
   }
 };

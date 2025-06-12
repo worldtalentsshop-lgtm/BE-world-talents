@@ -27,6 +27,7 @@ import {
 import { register, clearError } from '../store/slices/authSlice';
 import pensationService from '../services/pensationService';
 import CountryPhoneInput from '../components/common/CountryPhoneInput';
+import SocialLogin from '../components/auth/SocialLogin';
 import toast from 'react-hot-toast';
 import { getErrorMessage } from '../utils/errorUtils';
 
@@ -313,7 +314,11 @@ const RegisterPage = () => {
                 >
                   {isLoading ? 'Creating Account...' : 'Create Account'}
                 </Button>
-                <Divider sx={{ my: 2 }}>OR</Divider>
+                
+                {/* Social Login Integration */}
+                <SocialLogin mode="register" />
+                
+                <Divider sx={{ my: 2 }} />
                 <Box sx={{ textAlign: 'center' }}>
                   <Typography variant="body2">
                     Already have an account?{' '}

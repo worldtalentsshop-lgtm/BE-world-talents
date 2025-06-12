@@ -27,6 +27,7 @@ import AuthLayout from './components/layout/AuthLayout';
 // Components
 import PrivateRoute from './components/common/PrivateRoute';
 import LoadingScreen from './components/common/LoadingScreen';
+import RootRedirect from './components/common/RootRedirect';
 import { NotificationProvider } from './contexts/NotificationContext';
 
 // Actions
@@ -54,8 +55,10 @@ function App() {
   return (
     <NotificationProvider>
       <Routes>
+        {/* Smart root route - redirects to dashboard if authenticated, or shows landing if not */}
+        <Route path="/" element={<RootRedirect />} />
+        
         {/* Public routes */}
-        <Route path="/" element={<HomePage />} />
         <Route path="/pensation/setup" element={<PensationSetupPage />} />
         <Route path="/pensation/disabled" element={<DisabledDevicePage />} />
         <Route path="/nfc/:id" element={<PensationSetupPage />} />
