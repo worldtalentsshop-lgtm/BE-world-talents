@@ -16,8 +16,7 @@ import {
   CheckCircle as CheckCircleIcon,
   Error as ErrorIcon,
   Warning as WarningIcon,
-  Refresh as RefreshIcon,
-  Settings as SettingsIcon
+  Refresh as RefreshIcon
 } from '@mui/icons-material';
 import { styled } from '@mui/material/styles';
 import api from '../services/api';
@@ -297,13 +296,6 @@ const DeviceStatusCard = ({ variant = 'full' }) => {
                 <RefreshIcon />
               </IconButton>
             </Tooltip>
-            {deviceStatus && deviceStatus.hasDevice && (
-              <Tooltip title="Device settings">
-                <IconButton>
-                  <SettingsIcon />
-                </IconButton>
-              </Tooltip>
-            )}
           </Box>
         </Box>
         
