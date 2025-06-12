@@ -250,7 +250,7 @@ const SocialLogin = ({ mode = 'login' }) => { // mode: 'login' or 'register'
         </Button>
 
         {/* Facebook Login */}
-        <Button
+        {/*<Button
           variant="outlined"
           fullWidth
           startIcon={
@@ -272,10 +272,10 @@ const SocialLogin = ({ mode = 'login' }) => { // mode: 'login' or 'register'
           }}
         >
           {loading.facebook ? 'Connecting...' : `Continue with Facebook`}
-        </Button>
+        </Button>/*}
 
         {/* Instagram Login */}
-        <Button
+        {/*<Button
           variant="outlined"
           fullWidth
           startIcon={
@@ -297,7 +297,7 @@ const SocialLogin = ({ mode = 'login' }) => { // mode: 'login' or 'register'
           }}
         >
           {loading.instagram ? 'Connecting...' : `Continue with Instagram`}
-        </Button>
+        </Button>*/}
       </Box>
 
       {/* Privacy Notice */}
