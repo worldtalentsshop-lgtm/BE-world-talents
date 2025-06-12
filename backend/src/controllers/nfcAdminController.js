@@ -1,7 +1,7 @@
 const { NfcDevice, User, Profile, BatchTemplate, sequelize } = require('../models');
 const { Sequelize } = require('sequelize');
 const nfcHashService = require('../services/nfcHashService');
-const { requireAdmin, requireSuperAdmin } = require('../middleware/permissions');
+const { requireAdmin, requireSuperAdmin, getDeviceAccessFilter, requireDeviceAccess } = require('../middleware/permissions');
 const { Op } = require('sequelize');
 const logger = require('../utils/logger');
 const DeviceNotificationService = require('../services/deviceNotificationService');
@@ -98,9 +98,12 @@ exports.getAllDevices = [requireAdmin, async (req, res, next) => {
     } = req.query;
 
     const offset = (page - 1) * limit;
-    const where = {};
+    
+    // 🔒 APLICAR FILTRO SEGÚN ROL DEL USUARIO
+    const accessFilter = getDeviceAccessFilter(req.user);
+    const where = { ...accessFilter };
 
-    // Apply filters
+    // Apply additional filters
     if (status) where.status = status;
     if (deviceType) where.deviceType = deviceType;
     if (batchId) where.batchId = batchId;
@@ -156,7 +159,10 @@ exports.getAllDevices = [requireAdmin, async (req, res, next) => {
           limit: parseInt(limit),
           total: count,
           pages: Math.ceil(count / limit)
-        }
+        },
+        // 🆕 Indicar el nivel de acceso del usuario
+        accessLevel: req.user.role,
+        isFilteredView: req.user.role === 'admin' // Admin regular ve vista filtrada
       }
     });
   } catch (error) {
@@ -165,11 +171,10 @@ exports.getAllDevices = [requireAdmin, async (req, res, next) => {
   }
 }];
 // Get device by ID
-exports.getDeviceById = [requireAdmin, async (req, res, next) => {
+exports.getDeviceById = [requireAdmin, requireDeviceAccess, async (req, res, next) => {
   try {
-    const { id } = req.params;
-
-    const device = await NfcDevice.findByPk(id, {
+    // El dispositivo ya está disponible en req.device gracias al middleware requireDeviceAccess
+    const device = await NfcDevice.findByPk(req.device.id, {
       include: [
         {
           model: User,
@@ -189,13 +194,6 @@ exports.getDeviceById = [requireAdmin, async (req, res, next) => {
       ]
     });
 
-    if (!device) {
-      return res.status(404).json({
-        success: false,
-        error: 'Device not found'
-      });
-    }
-
     res.json({
       success: true,
       data: device
@@ -207,18 +205,10 @@ exports.getDeviceById = [requireAdmin, async (req, res, next) => {
 }];
 
 // Update device status
-exports.updateDeviceStatus = [requireAdmin, async (req, res, next) => {
+exports.updateDeviceStatus = [requireAdmin, requireDeviceAccess, async (req, res, next) => {
   try {
-    const { id } = req.params;
     const { status, notes } = req.body;
-
-    const device = await NfcDevice.findByPk(id);
-    if (!device) {
-      return res.status(404).json({
-        success: false,
-        error: 'Device not found'
-      });
-    }
+    const device = req.device; // Disponible gracias al middleware
 
     const oldStatus = device.status;
     let finalStatus = status;
@@ -255,7 +245,7 @@ exports.updateDeviceStatus = [requireAdmin, async (req, res, next) => {
       // No fallar la operación principal por error en notificación
     }
 
-    logger.info(`Admin ${req.user.id} updated device ${id} status from ${oldStatus} to ${finalStatus}`);
+    logger.info(`Admin ${req.user.id} updated device ${device.id} status from ${oldStatus} to ${finalStatus}`);
 
     res.json({
       success: true,
@@ -271,49 +261,56 @@ exports.updateDeviceStatus = [requireAdmin, async (req, res, next) => {
 // Get dashboard statistics
 exports.getDashboardStats = [requireAdmin, async (req, res, next) => {
   try {
-    // Get total devices
-    const totalDevices = await NfcDevice.count();
+    // 🔒 APLICAR FILTRO SEGÚN ROL DEL USUARIO
+    const accessFilter = getDeviceAccessFilter(req.user);
+    
+    // Get total devices (filtrados según acceso)
+    const totalDevices = await NfcDevice.count({ where: accessFilter });
     
     // Get active devices (assigned to users and being used)
     const activeDevices = await NfcDevice.count({
-      where: { status: 'active' }
+      where: { ...accessFilter, status: 'active' }
     });
     
     // Get available devices (not assigned)
     const availableDevices = await NfcDevice.count({
-      where: { status: 'available' }
+      where: { ...accessFilter, status: 'available' }
     });
     
-    // Get total usage count from all devices
-    const totalUsage = await NfcDevice.sum('usageCount') || 0;
+    // Get total usage count from all devices (filtrados)
+    const totalUsage = await NfcDevice.sum('usageCount', { where: accessFilter }) || 0;
 
-    // Get counts by status for detailed breakdown
+    // Get counts by status for detailed breakdown (filtrados)
     const statusCounts = await NfcDevice.findAll({
       attributes: ['status', [Sequelize.fn('COUNT', 'id'), 'count']],
+      where: accessFilter,
       group: ['status']
     });
 
-    // Get counts by device type
+    // Get counts by device type (filtrados)
     const typeCounts = await NfcDevice.findAll({
       attributes: ['deviceType', [Sequelize.fn('COUNT', 'id'), 'count']],
+      where: accessFilter,
       group: ['deviceType']
     });
 
-    // Get recent activity (last 30 days)
+    // Get recent activity (last 30 days) (filtrados)
     const thirtyDaysAgo = new Date();
     thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
 
     const recentActivity = await NfcDevice.count({
       where: {
+        ...accessFilter,
         lastUsedAt: {
           [Op.gte]: thirtyDaysAgo
         }
       }
     });
 
-    // Get batch statistics
+    // Get batch statistics (filtrados)
     const batchCounts = await NfcDevice.findAll({
       attributes: ['batchId', [Sequelize.fn('COUNT', 'id'), 'count']],
+      where: accessFilter,
       group: ['batchId'],
       order: [[Sequelize.fn('MAX', Sequelize.col('created_at')), 'DESC']],
       limit: 10
@@ -337,7 +334,11 @@ exports.getDashboardStats = [requireAdmin, async (req, res, next) => {
           return acc;
         }, {}),
         recentActivity,
-        recentBatches: batchCounts
+        recentBatches: batchCounts,
+        // 🆕 Información sobre el nivel de acceso
+        accessLevel: req.user.role,
+        isFilteredView: req.user.role === 'admin',
+        viewScope: req.user.role === 'super_admin' ? 'All devices' : 'Your devices only'
       }
     });
   } catch (error) {
@@ -358,24 +359,31 @@ exports.bulkUpdateDevices = [requireAdmin, async (req, res, next) => {
       });
     }
 
+    // 🔒 APLICAR FILTRO SEGÚN ROL DEL USUARIO
+    const accessFilter = getDeviceAccessFilter(req.user);
+    const whereClause = { 
+      id: { [Op.in]: deviceIds },
+      ...accessFilter
+    };
+
     let updatedCount = 0;
     
     switch (action) {
       case 'updateStatus':
         [updatedCount] = await NfcDevice.update({ status: value }, {
-          where: { id: { [Op.in]: deviceIds } }
+          where: whereClause
         });
         break;
         
       case 'disable':
-        // Obtener dispositivos antes de deshabilitar para notificar
+        // Obtener dispositivos antes de deshabilitar para notificar (solo accesibles)
         const devicesToDisable = await NfcDevice.findAll({
-          where: { id: { [Op.in]: deviceIds } },
+          where: whereClause,
           attributes: ['id', 'deviceId', 'userId', 'status']
         });
 
         [updatedCount] = await NfcDevice.update({ status: 'disabled' }, {
-          where: { id: { [Op.in]: deviceIds } }
+          where: whereClause
         });
 
         // 🔔 Enviar notificaciones de deshabilitación
@@ -395,9 +403,9 @@ exports.bulkUpdateDevices = [requireAdmin, async (req, res, next) => {
         break;
         
       case 'enable':
-        // LÓGICA INTELIGENTE: al habilitar, determinar el estado correcto
+        // LÓGICA INTELIGENTE: al habilitar, determinar el estado correcto (solo accesibles)
         const devicesToEnable = await NfcDevice.findAll({
-          where: { id: { [Op.in]: deviceIds } },
+          where: whereClause,
           attributes: ['id', 'deviceId', 'userId', 'status']
         });
         
@@ -439,7 +447,12 @@ exports.bulkUpdateDevices = [requireAdmin, async (req, res, next) => {
       success: true,
       data: {
         updatedCount,
-        message: `Successfully updated ${updatedCount} devices`
+        requestedCount: deviceIds.length,
+        message: `Successfully updated ${updatedCount} of ${deviceIds.length} devices`,
+        // 🆕 Informar si algunos dispositivos no fueron accesibles
+        accessInfo: updatedCount < deviceIds.length ? 
+          'Some devices were not accessible with your current permissions' : 
+          'All requested devices were updated'
       }
     });
   } catch (error) {
@@ -748,9 +761,13 @@ exports.updateDeviceTemplate = [requireAdmin, async (req, res, next) => {
       }
     }
 
-    // Find and update device
+    // 🔒 VERIFICAR ACCESO AL DISPOSITIVO
+    const accessFilter = getDeviceAccessFilter(req.user);
     const device = await NfcDevice.findOne({
-      where: { deviceId },
+      where: { 
+        deviceId,
+        ...accessFilter  // Solo dispositivos accesibles
+      },
       include: [{
         model: BatchTemplate,
         as: 'template'
@@ -760,7 +777,7 @@ exports.updateDeviceTemplate = [requireAdmin, async (req, res, next) => {
     if (!device) {
       return res.status(404).json({
         success: false,
-        error: 'Device not found'
+        error: 'Device not found or access denied'
       });
     }
 
