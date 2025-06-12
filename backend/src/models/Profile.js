@@ -76,7 +76,7 @@ const Profile = sequelize.define('Profile', {
     unique: true
   },
   pensationType: {
-    type: DataTypes.ENUM('professional', 'kids', 'kids-plus'),
+    type: DataTypes.ENUM('professional', 'Estudiante', 'Otro'),
     allowNull: true
   },
   networkingGoals: {

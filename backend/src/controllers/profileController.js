@@ -1,4 +1,4 @@
-const { Profile, User, PensationInteraction, BatchTemplate } = require('../models');
+const { Profile, User, PensationInteraction, BatchTemplate, NfcDevice } = require('../models');
 const { Op } = require('sequelize');
 const logger = require('../utils/logger');
 const { deleteOldProfilePicture } = require('../middleware/upload');
@@ -89,32 +89,53 @@ exports.getProfile = async (req, res, next) => {
 
     // Si el usuario tiene un device Pensation, buscar template asociado
     let templateInfo = null;
+
+    logger.warn(`Checking for device-specific template for user ${targetUserId} with pensationId ${profile.pensationId}`);
     if (profile.pensationId) {
       try {
+        let template = null;
         // Buscar template por defecto o específico para este device
-        const template = await BatchTemplate.findOne({
-          where: { isDefault: true, isActive: true },
-          order: [['createdAt', 'DESC']]
+        
+        logger.warn(`Searching for NFC device with pensationId ${profile.pensationId}`);
+        const nfcDevice = await NfcDevice.findOne({
+          where: { deviceId: profile.pensationId },
+          include: [{
+            model: BatchTemplate,
+            as: 'template',
+            required: false // No requiere template para encontrar el device
+          }]
         });
         
-        if (template) {
-          templateInfo = {
-            id: template.id,
-            name: template.name,
-            description: template.description,
-            embeddedWebUrl: template.embeddedWebUrl,
-            webTitle: template.webTitle,
-            webDescription: template.webDescription,
-            webPosition: template.webPosition,
-            bannerImageUrl: template.bannerImageUrl,
-            bannerText: template.bannerText,
-            bannerPosition: template.bannerPosition,
-            bannerHeight: template.bannerHeight,
-            colorPalette: template.colorPalette,
-            customCSS: template.customCSS
-          };
-          logger.info(`Template found for user ${targetUserId}: ${template.name}`);
+        logger.warn(`Found NFC device for ${profile.pensationId}:`, nfcDevice.template);
+
+        if (nfcDevice && nfcDevice.template) {
+          template = nfcDevice.template;
+          logger.info(`✅ Using device-specific template for ${profile.pensationId}: ${template.name} (ID: ${template.id})`);
         }
+        
+        if (!template) {
+          template = await BatchTemplate.findOne({
+            where: { isDefault: true, isActive: true },
+            order: [['createdAt', 'DESC']]
+          });
+        }
+
+        templateInfo = {
+          id: template.id,
+          name: template.name,
+          description: template.description,
+          embeddedWebUrl: template.embeddedWebUrl,
+          webTitle: template.webTitle,
+          webDescription: template.webDescription,
+          webPosition: template.webPosition,
+          bannerImageUrl: template.bannerImageUrl,
+          bannerText: template.bannerText,
+          bannerPosition: template.bannerPosition,
+          bannerHeight: template.bannerHeight,
+          colorPalette: template.colorPalette,
+          customCSS: template.customCSS
+        };
+        logger.info(`Template found for user ${targetUserId}: ${template.name}`);
       } catch (templateError) {
         logger.warn('Failed to fetch template info:', templateError.message);
       }
