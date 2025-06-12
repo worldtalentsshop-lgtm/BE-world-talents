@@ -52,7 +52,7 @@ const PensationPageSimple = () => {
 
   const loadDashboardStats = async () => {
     try {
-      const apiUrl = process.env.REACT_APP_API_URL || 'http://localhost:3001';
+      const apiUrl = process.env.REACT_APP_API_BASE_URL || 'http://localhost:3001';
       const token = localStorage.getItem('token');
       
       const response = await fetch(`${apiUrl}/api/dashboard/stats`, {
@@ -82,7 +82,7 @@ const PensationPageSimple = () => {
     try {
       console.log('📱 PensationPage: Checking for linked devices for user:', user.id);
       
-      const apiUrl = process.env.REACT_APP_API_URL || 'http://localhost:3001';
+      const apiUrl = process.env.REACT_APP_API_BASE_URL || 'http://localhost:3001';
       const token = localStorage.getItem('token');
       
       // First get user profile data
@@ -153,7 +153,7 @@ const PensationPageSimple = () => {
     }
 
     try {
-      const apiUrl = process.env.REACT_APP_API_URL || 'http://localhost:3001';
+      const apiUrl = process.env.REACT_APP_API_BASE_URL || 'http://localhost:3001';
       const token = localStorage.getItem('token');
       
       const response = await fetch(`${apiUrl}/api/pensation/unlink`, {
