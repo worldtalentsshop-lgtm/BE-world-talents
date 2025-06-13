@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useCallback, useMemo } from 'react';
 import {
   Container,
   Paper,
@@ -60,16 +60,33 @@ const SettingsPage = () => {
     pensationInteractions: true
   });
 
-  const handleUpdateProfile = async () => {
+  // Optimizar handlers del formulario principal con useCallback
+  const handleFormDataChange = useCallback((field) => (e) => {
+    setFormData(prev => ({ ...prev, [field]: e.target.value }));
+  }, []);
+
+  // Optimizar handlers de password con useCallback
+  const handlePasswordChange = useCallback((field) => (e) => {
+    setPasswordData(prev => ({ ...prev, [field]: e.target.value }));
+  }, []);
+
+  // Optimizar handlers de notificaciones con useCallback
+  const handleNotificationChange = useCallback((field) => (e) => {
+    setNotificationSettings(prev => ({ ...prev, [field]: e.target.checked }));
+  }, []);
+
+  // Optimizar función de actualización de perfil
+  const handleUpdateProfile = useCallback(async () => {
     try {
       await userService.updateUser(user.id, formData);
       toast.success('Profile updated successfully');
     } catch (error) {
       toast.error('Failed to update profile');
     }
-  };
+  }, [user.id, formData]);
 
-  const handleChangePassword = async () => {
+  // Optimizar función de cambio de contraseña
+  const handleChangePassword = useCallback(async () => {
     if (passwordData.newPassword !== passwordData.confirmPassword) {
       toast.error('Passwords do not match');
       return;
@@ -89,9 +106,10 @@ const SettingsPage = () => {
     } catch (error) {
       toast.error('Failed to change password');
     }
-  };
+  }, [passwordData]);
 
-  const handleDeleteAccount = async () => {
+  // Optimizar función de eliminación de cuenta
+  const handleDeleteAccount = useCallback(async () => {
     try {
       await userService.deleteUser(user.id);
       dispatch(logout());
@@ -100,15 +118,36 @@ const SettingsPage = () => {
     } catch (error) {
       toast.error('Failed to delete account');
     }
-  };
+  }, [user.id, dispatch, navigate]);
 
-  const TabPanel = ({ children, value, index }) => {
-    return (
-      <Box hidden={value !== index} sx={{ pt: 3 }}>
-        {value === index && children}
-      </Box>
-    );
-  };
+  // Optimizar handlers de dialog y tabs
+  const handleTabChange = useCallback((e, v) => {
+    setActiveTab(v);
+  }, []);
+
+  const handleShowDeleteDialog = useCallback(() => {
+    setShowDeleteDialog(true);
+  }, []);
+
+  const handleCloseDeleteDialog = useCallback(() => {
+    setShowDeleteDialog(false);
+  }, []);
+
+  // Memoizar el componente TabPanel para evitar re-renders
+  const TabPanel = useMemo(() => {
+    return ({ children, value, index }) => {
+      return (
+        <Box hidden={value !== index} sx={{ pt: 3 }}>
+          {value === index && children}
+        </Box>
+      );
+    };
+  }, []);
+
+  // Verificar si el botón de cambio de contraseña debe estar habilitado
+  const isPasswordChangeDisabled = useMemo(() => {
+    return !passwordData.currentPassword || !passwordData.newPassword;
+  }, [passwordData.currentPassword, passwordData.newPassword]);
 
   return (
     <Container maxWidth="md" sx={{ py: 4 }}>
@@ -117,7 +156,7 @@ const SettingsPage = () => {
       </Typography>
 
       <Paper sx={{ mt: 3 }}>
-        <Tabs value={activeTab} onChange={(e, v) => setActiveTab(v)}>
+        <Tabs value={activeTab} onChange={handleTabChange}>
           <Tab label="Profile" icon={<AccountCircle />} iconPosition="start" />
           <Tab label="Security" icon={<Security />} iconPosition="start" />
           <Tab label="Notifications" icon={<Notifications />} iconPosition="start" />
@@ -138,7 +177,7 @@ const SettingsPage = () => {
                   fullWidth
                   label="First Name"
                   value={formData.firstName}
-                  onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
+                  onChange={handleFormDataChange('firstName')}
                 />
               </Grid>
               <Grid item xs={12} sm={6}>
@@ -146,7 +185,7 @@ const SettingsPage = () => {
                   fullWidth
                   label="Last Name"
                   value={formData.lastName}
-                  onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
+                  onChange={handleFormDataChange('lastName')}
                 />
               </Grid>
               <Grid item xs={12}>
@@ -155,7 +194,7 @@ const SettingsPage = () => {
                   label="Email"
                   type="email"
                   value={formData.email}
-                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                  onChange={handleFormDataChange('email')}
                 />
               </Grid>
               <Grid item xs={12}>
@@ -163,7 +202,7 @@ const SettingsPage = () => {
                   fullWidth
                   label="Phone Number"
                   value={formData.phoneNumber}
-                  onChange={(e) => setFormData({ ...formData, phoneNumber: e.target.value })}
+                  onChange={handleFormDataChange('phoneNumber')}
                   inputProps={{
                     autoComplete: 'tel'
                   }}
@@ -195,7 +234,7 @@ const SettingsPage = () => {
                   type="password"
                   label="Current Password"
                   value={passwordData.currentPassword}
-                  onChange={(e) => setPasswordData({ ...passwordData, currentPassword: e.target.value })}
+                  onChange={handlePasswordChange('currentPassword')}
                 />
               </Grid>
               <Grid item xs={12}>
@@ -204,7 +243,7 @@ const SettingsPage = () => {
                   type="password"
                   label="New Password"
                   value={passwordData.newPassword}
-                  onChange={(e) => setPasswordData({ ...passwordData, newPassword: e.target.value })}
+                  onChange={handlePasswordChange('newPassword')}
                 />
               </Grid>
               <Grid item xs={12}>
@@ -213,14 +252,14 @@ const SettingsPage = () => {
                   type="password"
                   label="Confirm New Password"
                   value={passwordData.confirmPassword}
-                  onChange={(e) => setPasswordData({ ...passwordData, confirmPassword: e.target.value })}
+                  onChange={handlePasswordChange('confirmPassword')}
                 />
               </Grid>
               <Grid item xs={12}>
                 <Button
                   variant="contained"
                   onClick={handleChangePassword}
-                  disabled={!passwordData.currentPassword || !passwordData.newPassword}
+                  disabled={isPasswordChangeDisabled}
                 >
                   Change Password
                 </Button>
@@ -254,10 +293,7 @@ const SettingsPage = () => {
                   control={
                     <Switch
                       checked={notificationSettings.emailNotifications}
-                      onChange={(e) => setNotificationSettings({
-                        ...notificationSettings,
-                        emailNotifications: e.target.checked
-                      })}
+                      onChange={handleNotificationChange('emailNotifications')}
                     />
                   }
                   label="Email Notifications"
@@ -268,10 +304,7 @@ const SettingsPage = () => {
                   control={
                     <Switch
                       checked={notificationSettings.pushNotifications}
-                      onChange={(e) => setNotificationSettings({
-                        ...notificationSettings,
-                        pushNotifications: e.target.checked
-                      })}
+                      onChange={handleNotificationChange('pushNotifications')}
                     />
                   }
                   label="Push Notifications"
@@ -287,10 +320,7 @@ const SettingsPage = () => {
                   control={
                     <Switch
                       checked={notificationSettings.newConnections}
-                      onChange={(e) => setNotificationSettings({
-                        ...notificationSettings,
-                        newConnections: e.target.checked
-                      })}
+                      onChange={handleNotificationChange('newConnections')}
                     />
                   }
                   label="New connection requests"
@@ -301,10 +331,7 @@ const SettingsPage = () => {
                   control={
                     <Switch
                       checked={notificationSettings.events}
-                      onChange={(e) => setNotificationSettings({
-                        ...notificationSettings,
-                        events: e.target.checked
-                      })}
+                      onChange={handleNotificationChange('events')}
                     />
                   }
                   label="Event updates and reminders"
@@ -315,10 +342,7 @@ const SettingsPage = () => {
                   control={
                     <Switch
                       checked={notificationSettings.messages}
-                      onChange={(e) => setNotificationSettings({
-                        ...notificationSettings,
-                        messages: e.target.checked
-                      })}
+                      onChange={handleNotificationChange('messages')}
                     />
                   }
                   label="New messages"
@@ -329,10 +353,7 @@ const SettingsPage = () => {
                   control={
                     <Switch
                       checked={notificationSettings.pensationInteractions}
-                      onChange={(e) => setNotificationSettings({
-                        ...notificationSettings,
-                        pensationInteractions: e.target.checked
-                      })}
+                      onChange={handleNotificationChange('pensationInteractions')}
                     />
                   }
                   label="Pensation interactions"
@@ -388,7 +409,7 @@ const SettingsPage = () => {
                   variant="outlined"
                   color="error"
                   startIcon={<Delete />}
-                  onClick={() => setShowDeleteDialog(true)}
+                  onClick={handleShowDeleteDialog}
                 >
                   Delete Account
                 </Button>
@@ -401,7 +422,7 @@ const SettingsPage = () => {
       {/* Delete Account Dialog */}
       <Dialog
         open={showDeleteDialog}
-        onClose={() => setShowDeleteDialog(false)}
+        onClose={handleCloseDeleteDialog}
       >
         <DialogTitle>Delete Account</DialogTitle>
         <DialogContent>
@@ -411,7 +432,7 @@ const SettingsPage = () => {
           </DialogContentText>
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setShowDeleteDialog(false)}>Cancel</Button>
+          <Button onClick={handleCloseDeleteDialog}>Cancel</Button>
           <Button onClick={handleDeleteAccount} color="error" variant="contained">
             Delete My Account
           </Button>

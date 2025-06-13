@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import {
@@ -40,6 +40,138 @@ import ProfilePictureUpload from '../components/profile/ProfilePictureUpload';
 import DeviceTemplateDisplay from '../components/common/DeviceTemplateDisplay';
 import toast from 'react-hot-toast';
 
+// Componente EditProfileDialog movido fuera del render para evitar recreación
+const EditProfileDialog = ({ open, onClose, profile, onUpdate }) => {
+  const [formData, setFormData] = useState({
+    bio: profile?.bio || '',
+    title: profile?.title || '',
+    company: profile?.company || '',
+    location: profile?.location || '',
+    website: profile?.website || '',
+    linkedin: profile?.linkedin || '',
+    twitter: profile?.twitter || '',
+    instagram: profile?.instagram || ''
+  });
+
+  // Actualizar formData cuando cambie el profile
+  useEffect(() => {
+    if (profile) {
+      setFormData({
+        bio: profile.bio || '',
+        title: profile.title || '',
+        company: profile.company || '',
+        location: profile.location || '',
+        website: profile.website || '',
+        linkedin: profile.linkedin || '',
+        twitter: profile.twitter || '',
+        instagram: profile.instagram || ''
+      });
+    }
+  }, [profile]);
+
+  // Optimizar handlers con useCallback
+  const handleInputChange = useCallback((field) => (e) => {
+    setFormData(prev => ({ ...prev, [field]: e.target.value }));
+  }, []);
+
+  const handleSave = useCallback(() => {
+    onUpdate(formData);
+  }, [formData, onUpdate]);
+
+  return (
+    <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
+      <DialogTitle>Edit Profile</DialogTitle>
+      <DialogContent>
+        <Grid container spacing={2} sx={{ mt: 1 }}>
+          <Grid item xs={12}>
+            <TextField
+              fullWidth
+              multiline
+              rows={3}
+              label="Bio"
+              name="bio"
+              value={formData.bio}
+              onChange={handleInputChange('bio')}
+            />
+          </Grid>
+          <Grid item xs={12}>
+            <TextField
+              fullWidth
+              label="Title"
+              name="title"
+              value={formData.title}
+              onChange={handleInputChange('title')}
+            />
+          </Grid>
+          <Grid item xs={12}>
+            <TextField
+              fullWidth
+              label="Company"
+              name="company"
+              value={formData.company}
+              onChange={handleInputChange('company')}
+            />
+          </Grid>
+          <Grid item xs={12}>
+            <TextField
+              fullWidth
+              label="Location"
+              name="location"
+              value={formData.location}
+              onChange={handleInputChange('location')}
+            />
+          </Grid>
+          <Grid item xs={12}>
+            <TextField
+              fullWidth
+              label="Website"
+              name="website"
+              value={formData.website}
+              onChange={handleInputChange('website')}
+            />
+          </Grid>
+          <Grid item xs={12}>
+            <TextField
+              fullWidth
+              label="LinkedIn"
+              name="linkedin"
+              value={formData.linkedin}
+              onChange={handleInputChange('linkedin')}
+            />
+          </Grid>
+          <Grid item xs={12}>
+            <TextField
+              fullWidth
+              label="Twitter"
+              name="twitter"
+              value={formData.twitter}
+              onChange={handleInputChange('twitter')}
+            />
+          </Grid>
+          <Grid item xs={12}>
+            <TextField
+              fullWidth
+              label="Instagram"
+              name="instagram"
+              value={formData.instagram}
+              onChange={handleInputChange('instagram')}
+            />
+          </Grid>
+        </Grid>
+      </DialogContent>
+      <DialogActions>
+        <Button onClick={onClose}>Cancel</Button>
+        <Button 
+          variant="contained" 
+          onClick={handleSave}
+        >
+          Save Changes
+        </Button>
+      </DialogActions>
+    </Dialog>
+  );
+};
+
 const ProfilePage = () => {
   const { userId } = useParams();
   const { user: currentUser } = useSelector((state) => state.auth);
@@ -56,7 +188,7 @@ const ProfilePage = () => {
     fetchProfile();
   }, [userId]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const fetchProfile = async () => {
+  const fetchProfile = useCallback(async () => {
     setLoading(true);
     try {
       const id = userId || currentUser.id;
@@ -67,9 +199,9 @@ const ProfilePage = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [userId, currentUser.id]);
 
-  const handleUpdateProfile = async (updatedData) => {
+  const handleUpdateProfile = useCallback(async (updatedData) => {
     try {
       console.log('📝 ProfilePage: Updating profile with data:', updatedData);
       await profileService.updateProfile(currentUser.id, updatedData);
@@ -81,9 +213,9 @@ const ProfilePage = () => {
       const errorMessage = error.response?.data?.error || error.response?.data?.message || 'Failed to update profile';
       toast.error(errorMessage);
     }
-  };
+  }, [currentUser.id, fetchProfile]);
 
-  const handleAddSkill = async () => {
+  const handleAddSkill = useCallback(async () => {
     if (!skillInput.trim()) return;
     
     try {
@@ -93,18 +225,18 @@ const ProfilePage = () => {
     } catch (error) {
       toast.error('Failed to add skill');
     }
-  };
+  }, [skillInput, profile.skills, handleUpdateProfile]);
 
-  const handleRemoveSkill = async (skill) => {
+  const handleRemoveSkill = useCallback(async (skill) => {
     try {
       const updatedSkills = profile.skills.filter(s => s !== skill);
       await handleUpdateProfile({ skills: updatedSkills });
     } catch (error) {
       toast.error('Failed to remove skill');
     }
-  };
+  }, [profile.skills, handleUpdateProfile]);
 
-  const handleAddInterest = async () => {
+  const handleAddInterest = useCallback(async () => {
     if (!interestInput.trim()) return;
     
     try {
@@ -114,126 +246,76 @@ const ProfilePage = () => {
     } catch (error) {
       toast.error('Failed to add interest');
     }
-  };
+  }, [interestInput, profile.interests, handleUpdateProfile]);
 
-  const handleRemoveInterest = async (interest) => {
+  const handleRemoveInterest = useCallback(async (interest) => {
     try {
       const updatedInterests = profile.interests.filter(i => i !== interest);
       await handleUpdateProfile({ interests: updatedInterests });
     } catch (error) {
       toast.error('Failed to remove interest');
     }
-  };
+  }, [profile.interests, handleUpdateProfile]);
 
-  const handlePictureUpdate = (updatedProfile) => {
+  const handlePictureUpdate = useCallback((updatedProfile) => {
     setProfile(updatedProfile);
-  };
+  }, []);
 
-  const EditProfileDialog = () => {
-    const [formData, setFormData] = useState({
-      bio: profile.bio || '',
-      title: profile.title || '',
-      company: profile.company || '',
-      location: profile.location || '',
-      website: profile.website || '',
-      linkedin: profile.linkedin || '',
-      twitter: profile.twitter || '',
-      instagram: profile.instagram || ''
-    });
+  // Optimizar input handlers con useCallback
+  const handleSkillInputChange = useCallback((e) => {
+    setSkillInput(e.target.value);
+  }, []);
 
-    return (
-      <Dialog open={editMode} onClose={() => setEditMode(false)} maxWidth="sm" fullWidth>
-        <DialogTitle>Edit Profile</DialogTitle>
-        <DialogContent>
-          <Grid container spacing={2} sx={{ mt: 1 }}>
-            <Grid item xs={12}>
-              <TextField
-                fullWidth
-                multiline
-                rows={3}
-                label="Bio"
-                name="bio"
-                value={formData.bio}
-                onChange={(e) => setFormData({ ...formData, bio: e.target.value })}
-              />
-            </Grid>
-            <Grid item xs={12}>
-              <TextField
-                fullWidth
-                label="Title"
-                name="title"
-                value={formData.title}
-                onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-              />
-            </Grid>
-            <Grid item xs={12}>
-              <TextField
-                fullWidth
-                label="Company"
-                name="company"
-                value={formData.company}
-                onChange={(e) => setFormData({ ...formData, company: e.target.value })}
-              />
-            </Grid>
-            <Grid item xs={12}>
-              <TextField
-                fullWidth
-                label="Location"
-                name="location"
-                value={formData.location}
-                onChange={(e) => setFormData({ ...formData, location: e.target.value })}
-              />
-            </Grid>
-            <Grid item xs={12}>
-              <TextField
-                fullWidth
-                label="Website"
-                name="website"
-                value={formData.website}
-                onChange={(e) => setFormData({ ...formData, website: e.target.value })}
-              />
-            </Grid>
-            <Grid item xs={12}>
-              <TextField
-                fullWidth
-                label="LinkedIn"
-                name="linkedin"
-                value={formData.linkedin}
-                onChange={(e) => setFormData({ ...formData, linkedin: e.target.value })}
-              />
-            </Grid>
-            <Grid item xs={12}>
-              <TextField
-                fullWidth
-                label="Twitter"
-                name="twitter"
-                value={formData.twitter}
-                onChange={(e) => setFormData({ ...formData, twitter: e.target.value })}
-              />
-            </Grid>
-            <Grid item xs={12}>
-              <TextField
-                fullWidth
-                label="Instagram"
-                name="instagram"
-                value={formData.instagram}
-                onChange={(e) => setFormData({ ...formData, instagram: e.target.value })}
-              />
-            </Grid>
-          </Grid>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setEditMode(false)}>Cancel</Button>
-          <Button 
-            variant="contained" 
-            onClick={() => handleUpdateProfile(formData)}
-          >
-            Save Changes
-          </Button>
-        </DialogActions>
-      </Dialog>
-    );
-  };
+  const handleInterestInputChange = useCallback((e) => {
+    setInterestInput(e.target.value);
+  }, []);
+
+  const handleSkillKeyPress = useCallback((e) => {
+    if (e.key === 'Enter') {
+      handleAddSkill();
+    }
+  }, [handleAddSkill]);
+
+  const handleInterestKeyPress = useCallback((e) => {
+    if (e.key === 'Enter') {
+      handleAddInterest();
+    }
+  }, [handleAddInterest]);
+
+  const handleTabChange = useCallback((e, v) => {
+    setActiveTab(v);
+  }, []);
+
+  const handleEditClick = useCallback(() => {
+    setEditMode(true);
+  }, []);
+
+  const handleEditClose = useCallback(() => {
+    setEditMode(false);
+  }, []);
+
+  // Memoizar chips para evitar re-renders innecesarios
+  const skillChips = useMemo(() => {
+    return profile?.skills?.map((skill, index) => (
+      <Chip
+        key={`skill-${index}-${skill}`}
+        label={skill}
+        onDelete={isOwnProfile ? () => handleRemoveSkill(skill) : null}
+        sx={{ bgcolor: '#84DCC6' }}
+      />
+    ));
+  }, [profile?.skills, isOwnProfile, handleRemoveSkill]);
+
+  const interestChips = useMemo(() => {
+    return profile?.interests?.map((interest, index) => (
+      <Chip
+        key={`interest-${index}-${interest}`}
+        label={interest}
+        onDelete={isOwnProfile ? () => handleRemoveInterest(interest) : null}
+        sx={{ bgcolor: '#95A3B3' }}
+      />
+    ));
+  }, [profile?.interests, isOwnProfile, handleRemoveInterest]);
 
   if (loading) {
     return <Container>Loading...</Container>;
@@ -273,7 +355,7 @@ const ProfilePage = () => {
                   <Button
                     variant="contained"
                     startIcon={<Edit />}
-                    onClick={() => setEditMode(true)}
+                    onClick={handleEditClick}
                   >
                     Edit Profile
                   </Button>
@@ -320,7 +402,7 @@ const ProfilePage = () => {
         {/* Profile Content */}
         <Grid item xs={12}>
           <Paper sx={{ p: 3 }}>
-            <Tabs value={activeTab} onChange={(e, v) => setActiveTab(v)}>
+            <Tabs value={activeTab} onChange={handleTabChange}>
               <Tab label="About" />
               <Tab label="Skills & Interests" />
               {isOwnProfile && <Tab label="Pensation" />}
@@ -370,14 +452,7 @@ const ProfilePage = () => {
               <Box sx={{ mt: 3 }}>
                 <Typography variant="h6" gutterBottom>Skills</Typography>
                 <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mb: 3 }}>
-                  {profile?.skills?.map((skill, index) => (
-                    <Chip
-                      key={index}
-                      label={skill}
-                      onDelete={isOwnProfile ? () => handleRemoveSkill(skill) : null}
-                      sx={{ bgcolor: '#84DCC6' }}
-                    />
-                  ))}
+                  {skillChips}
                 </Box>
                 {isOwnProfile && (
                   <Box sx={{ display: 'flex', gap: 1, mb: 4 }}>
@@ -385,8 +460,8 @@ const ProfilePage = () => {
                       size="small"
                       placeholder="Add a skill"
                       value={skillInput}
-                      onChange={(e) => setSkillInput(e.target.value)}
-                      onKeyPress={(e) => e.key === 'Enter' && handleAddSkill()}
+                      onChange={handleSkillInputChange}
+                      onKeyPress={handleSkillKeyPress}
                     />
                     <Button variant="contained" size="small" onClick={handleAddSkill}>
                       Add
@@ -396,14 +471,7 @@ const ProfilePage = () => {
 
                 <Typography variant="h6" gutterBottom>Interests</Typography>
                 <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mb: 3 }}>
-                  {profile?.interests?.map((interest, index) => (
-                    <Chip
-                      key={index}
-                      label={interest}
-                      onDelete={isOwnProfile ? () => handleRemoveInterest(interest) : null}
-                      sx={{ bgcolor: '#95A3B3' }}
-                    />
-                  ))}
+                  {interestChips}
                 </Box>
                 {isOwnProfile && (
                   <Box sx={{ display: 'flex', gap: 1 }}>
@@ -411,8 +479,8 @@ const ProfilePage = () => {
                       size="small"
                       placeholder="Add an interest"
                       value={interestInput}
-                      onChange={(e) => setInterestInput(e.target.value)}
-                      onKeyPress={(e) => e.key === 'Enter' && handleAddInterest()}
+                      onChange={handleInterestInputChange}
+                      onKeyPress={handleInterestKeyPress}
                     />
                     <Button variant="contained" size="small" onClick={handleAddInterest}>
                       Add
@@ -492,7 +560,13 @@ const ProfilePage = () => {
           </Paper>
         </Grid>
 
-        {editMode && <EditProfileDialog />}
+        {/* Edit Profile Dialog */}
+        <EditProfileDialog
+          open={editMode}
+          onClose={handleEditClose}
+          profile={profile}
+          onUpdate={handleUpdateProfile}
+        />
       </Grid>
     </Container>
     </DeviceTemplateDisplay>

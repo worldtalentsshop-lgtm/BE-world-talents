@@ -10,7 +10,6 @@ yarn-error.log*
 .git
 .gitignore
 README.md
-Dockerfile
 .dockerignore
 build
 coverage
