@@ -258,5 +258,13 @@ docker-compose logs -f
 - **99.9%**: Uptime for NFC redirection service
 
 ---
+deploy backend on render
+=== BUILD Y DEPLOY A DOCKER HUB ===
+ ./deploy-dockerhub.sh
+
+ deploy frontend on netlify
+yarn run build
+drop build folder
+
 
 **World Talents** - Where networking meets innovation. Connect instantly, network intelligently, grow exponentially with Pensation NFC technology.

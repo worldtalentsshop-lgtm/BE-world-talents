@@ -65,7 +65,8 @@ module.exports = {
     origin: [
       process.env.FRONTEND_URL || 'http://localhost:3000',
       'http://localhost:3000',
-      'http://127.0.0.1:3000'
+      'http://127.0.0.1:3000',
+      "https://effervescent-marigold-67a92a.netlify.app/"      
     ],
     credentials: true,
     optionsSuccessStatus: 200,
