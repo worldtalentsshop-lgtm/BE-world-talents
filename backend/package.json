@@ -8,7 +8,12 @@
     "dev": "nodemon src/index.js",
     "test": "jest",
     "test:watch": "jest --watch",
-    "test:coverage": "jest --coverage"
+    "test:coverage": "jest --coverage",
+    "build:docker": "docker build -f Dockerfile.prod -t world-talents-backend .",
+    "deploy:config": "node generate-config.js",
+    "validate:env": "node validate-env.js",
+    "migrate:local": "node local-migration.js",
+    "migrate:templates": "node migrate-batch-templates.js"
   },
   "keywords": ["world-talents", "networking", "api", "node", "express", "mysql"],
   "author": "DevAssistant",

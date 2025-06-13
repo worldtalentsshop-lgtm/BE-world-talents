@@ -1,0 +1,17 @@
+# ===================================
+# 🐳 DOCKERFILE TEMPORAL PARA GENERAR PACKAGE-LOCK
+# Solo para crear package-lock.json
+# ===================================
+
+FROM node:18-alpine
+
+WORKDIR /app
+
+# Copy package.json
+COPY package.json ./
+
+# Generate package-lock.json
+RUN npm install --package-lock-only
+
+# Show the generated file
+RUN ls -la package-lock.json

@@ -1,0 +1,55 @@
+# ===================================
+# 🐳 DOCKERFILE PARA PRODUCCIÓN
+# Optimizado para deploy en Render
+# ===================================
+
+FROM node:18-alpine
+
+# Install system dependencies
+RUN apk add --no-cache \
+    dumb-init \
+    netcat-openbsd \
+    wget \
+    mysql-client \
+    curl \
+    && rm -rf /var/cache/apk/*
+
+# Create non-root user
+RUN addgroup -g 1001 -S nodejs && \
+    adduser -S nodejs -u 1001
+
+WORKDIR /app
+
+# Copy package files
+COPY --chown=nodejs:nodejs package*.json ./
+
+# Install production dependencies
+RUN npm install --production --silent && \
+    npm cache clean --force
+
+# Copy application code
+COPY --chown=nodejs:nodejs . .
+
+# Create directories and set permissions
+RUN mkdir -p uploads logs && \
+    chown -R nodejs:nodejs /app && \
+    chmod +x start.sh validate-env.js
+
+# Set production environment variables (non-sensitive only)
+ENV NODE_ENV=production
+ENV PORT=3001
+ENV TZ=UTC
+
+# Use non-root user
+USER nodejs
+
+# Expose port
+EXPOSE 3001
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
+    CMD wget --no-verbose --tries=1 --spider http://localhost:3001/health || exit 1
+
+# Start application
+ENTRYPOINT ["dumb-init", "--"]
+CMD ["./start.sh"]

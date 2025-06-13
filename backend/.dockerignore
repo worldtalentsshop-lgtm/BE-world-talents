@@ -1,16 +1,70 @@
-node_modules
+# ===================================
+# 🚫 DOCKERIGNORE PARA PRODUCCIÓN
+# Optimiza tamaño de imagen
+# ===================================
+
+# Archivos sensibles - NUNCA incluir
+.env.local
+*.key
+*.pem
+secrets/
+
+# Node.js
+node_modules/
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
-.env
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
-.git
+.npm
+
+# Desarrollo
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Testing
+coverage/
+.jest/
+test/
+tests/
+*.test.js
+*.spec.js
+
+# Build
+dist/
+build/
+
+# Logs
+logs/
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Git
+.git/
 .gitignore
-README.md
-Dockerfile
+
+# Docker
+Dockerfile.dev
+docker-compose*.yml
 .dockerignore
-coverage
-.nyc_output
+
+# Documentation
+README.md
+docs/
+*.md
+
+# Scripts de desarrollo
+scripts/dev-*
+local-*
+
+# Uploads temporales (se crean en runtime)
+uploads/*
+!uploads/.gitkeep
+
+# Archivos temporales
+tmp/
+temp/
