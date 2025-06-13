@@ -466,15 +466,25 @@ const findOrCreateOAuthUser = async (provider, oauthData) => {
 
 // 🌟 Google OAuth Login
 exports.googleAuth = async (req, res, next) => {
+  // Verificar que las variables críticas estén presentes
+  if (!process.env.GOOGLE_CLIENT_ID || !process.env.GOOGLE_CLIENT_SECRET) {
+    logger.error('❌ Google OAuth credentials not found in environment variables');
+    return res.status(500).json({
+      success: false,
+      error: 'OAuth configuration error'
+    });
+  }
+  
   try {
     const googleAuthUrl = `https://accounts.google.com/o/oauth2/v2/auth?` +
-      `client_id=${process.env.GOOGLE_CLIENT_ID || 'your-google-client-id'}` +
-      `&redirect_uri=${encodeURIComponent(process.env.GOOGLE_REDIRECT_URI || 'http://localhost:3001/api/auth/google/callback')}` +
+      `client_id=${process.env.GOOGLE_CLIENT_ID}` +
+      `&redirect_uri=${encodeURIComponent(process.env.GOOGLE_REDIRECT_URI)}` +
       `&scope=${encodeURIComponent('openid email profile')}` +
       `&response_type=code` +
       `&access_type=offline` +
       `&prompt=consent`;
     
+    logger.info('✅ Redirecting to Google OAuth');
     res.redirect(googleAuthUrl);
   } catch (error) {
     logger.error('Google auth error:', error);
@@ -493,7 +503,21 @@ exports.googleCallback = async (req, res, next) => {
           window.opener.postMessage({
             type: 'GOOGLE_AUTH_ERROR',
             error: 'Authorization code not received'
-          }, '${process.env.FRONTEND_URL || 'http://localhost:3000'}');
+          }, '${process.env.FRONTEND_URL}');
+          window.close();
+        </script>
+      `);
+    }
+    
+    // Verificar variables de entorno antes de usar
+    if (!process.env.GOOGLE_CLIENT_ID || !process.env.GOOGLE_CLIENT_SECRET || !process.env.GOOGLE_REDIRECT_URI) {
+      logger.error('❌ Missing Google OAuth configuration');
+      return res.send(`
+        <script>
+          window.opener.postMessage({
+            type: 'GOOGLE_AUTH_ERROR',
+            error: 'OAuth configuration error'
+          }, '${process.env.FRONTEND_URL}');
           window.close();
         </script>
       `);
@@ -501,11 +525,11 @@ exports.googleCallback = async (req, res, next) => {
     
     // Exchange code for access token
     const tokenResponse = await axios.post('https://oauth2.googleapis.com/token', {
-      client_id: process.env.GOOGLE_CLIENT_ID || 'your-google-client-id',
-      client_secret: process.env.GOOGLE_CLIENT_SECRET || 'your-google-client-secret',
+      client_id: process.env.GOOGLE_CLIENT_ID,
+      client_secret: process.env.GOOGLE_CLIENT_SECRET,
       code,
       grant_type: 'authorization_code',
-      redirect_uri: process.env.GOOGLE_REDIRECT_URI || 'http://localhost:3001/api/auth/google/callback'
+      redirect_uri: process.env.GOOGLE_REDIRECT_URI
     });
     
     // Get user info from Google
@@ -536,7 +560,7 @@ exports.googleCallback = async (req, res, next) => {
           type: 'GOOGLE_AUTH_SUCCESS',
           token: '${token}',
           user: ${JSON.stringify(user.toJSON())}
-        }, '${process.env.FRONTEND_URL || 'http://localhost:3000'}');
+        }, '${process.env.FRONTEND_URL}');
         window.close();
       </script>
     `);
@@ -548,7 +572,7 @@ exports.googleCallback = async (req, res, next) => {
         window.opener.postMessage({
           type: 'GOOGLE_AUTH_ERROR',
           error: 'Google authentication failed'
-        }, '${process.env.FRONTEND_URL || 'http://localhost:3000'}');
+        }, '${process.env.FRONTEND_URL}');
         window.close();
       </script>
     `);

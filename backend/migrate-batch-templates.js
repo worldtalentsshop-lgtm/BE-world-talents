@@ -1,3 +1,18 @@
+// ⚡ CARGA DE VARIABLES DE ENTORNO PRIMERO
+const path = require('path');
+const fs = require('fs');
+
+// Cargar .env primero (configuración base)
+require('dotenv').config({ path: path.join(__dirname, '.env') });
+
+// Solo cargar .env.local si existe y no estamos en Docker
+const envLocalPath = path.join(__dirname, '.env.local');
+const isInDocker = fs.existsSync('/.dockerenv') || process.env.DOCKER_ENV === 'true';
+
+if (!isInDocker && fs.existsSync(envLocalPath)) {
+  require('dotenv').config({ path: envLocalPath });
+}
+
 const { sequelize } = require('./src/models');
 
 async function runMigration() {

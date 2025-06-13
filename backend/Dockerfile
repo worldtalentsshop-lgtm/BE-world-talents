@@ -15,7 +15,7 @@ RUN npm install
 COPY . .
 
 # Make scripts executable
-RUN chmod +x start.sh check-external-id.sh
+RUN chmod +x start.sh check-external-id.sh validate-env.js
 
 # Create non-root user and change ownership
 RUN addgroup -g 1001 -S nodejs && \

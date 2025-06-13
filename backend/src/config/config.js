@@ -1,5 +1,4 @@
-require('dotenv').config();
-
+// Las variables de entorno ya se cargan en index.js
 module.exports = {
   // Server configuration
   port: process.env.PORT || 3001,

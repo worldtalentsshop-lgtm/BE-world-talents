@@ -47,15 +47,9 @@ services:
     container_name: world_talents_backend
     restart: unless-stopped
     environment:
-      NODE_ENV: development
-      PORT: 3001
-      DB_HOST: db
-      DB_PORT: 3306
-      DB_USER: worldtalents
-      DB_PASSWORD: password
-      DB_NAME: world_talents
-      JWT_SECRET: your-super-secret-jwt-key-for-development
-      FRONTEND_URL: http://localhost:3000
+      DOCKER_ENV: "true"
+    env_file:
+      - ./backend/.env
     ports:
       - "3001:3001"
     volumes:

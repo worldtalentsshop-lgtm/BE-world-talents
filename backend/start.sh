@@ -26,6 +26,14 @@ wait_for_db() {
 # Wait for database
 wait_for_db
 
+# 🔍 VALIDAR VARIABLES DE ENTORNO ANTES DE CONTINUAR
+echo "🔍 Validando configuración de variables de entorno..."
+if node validate-env.js; then
+  echo "✅ Variables de entorno validadas correctamente!"
+else
+  echo "⚠️  Advertencia: Problemas con variables de entorno - continuando..."
+fi
+
 # Run migrations with error handling
 echo "🔄 Ejecutando migraciones de base de datos..."
 if node migrate-batch-templates.js; then
