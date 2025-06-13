@@ -13,7 +13,9 @@
     "deploy:config": "node generate-config.js",
     "validate:env": "node validate-env.js",
     "migrate:local": "node local-migration.js",
-    "migrate:templates": "node migrate-batch-templates.js"
+    "migrate:templates": "node migrate-batch-templates.js",
+    "test:db": "node test-external-db.js",
+    "debug:env": "node debug-env-runtime.js"
   },
   "keywords": ["world-talents", "networking", "api", "node", "express", "mysql"],
   "author": "DevAssistant",

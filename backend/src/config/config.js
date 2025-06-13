@@ -13,11 +13,44 @@ module.exports = {
     database: process.env.DB_NAME || 'world_talents',
     dialect: 'mysql',
     logging: process.env.NODE_ENV === 'development' ? console.log : false,
+    
+    // Configuración para conexiones externas
+    dialectOptions: {
+      // SSL para conexiones externas (requerido por muchos proveedores cloud)
+      ssl: process.env.DB_SSL !== 'false' ? {
+        require: true,
+        rejectUnauthorized: false
+      } : false,
+      
+      // Configuración de conexión
+      connectTimeout: 60000, // 60 segundos
+      acquireTimeout: 60000,
+      timeout: 60000,
+      
+      // Configuración de charset
+      charset: 'utf8mb4'
+    },
+    
     pool: {
-      max: 5,
-      min: 0,
+      max: parseInt(process.env.DB_POOL_MAX) || 5,
+      min: parseInt(process.env.DB_POOL_MIN) || 0,
       acquire: 30000,
-      idle: 10000
+      idle: 10000,
+      evict: 10000,
+      handleDisconnects: true
+    },
+    
+    // Configuración adicional para estabilidad
+    retry: {
+      match: [
+        /ECONNRESET/,
+        /ENOTFOUND/,
+        /ECONNREFUSED/,
+        /ETIMEDOUT/,
+        /EHOSTUNREACH/,
+        /EAI_AGAIN/
+      ],
+      max: 3
     }
   },
   

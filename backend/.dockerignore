@@ -57,6 +57,11 @@ README.md
 docs/
 *.md
 
+# IMPORTANTE: Incluir archivos de debug para producción
+!debug-env-runtime.js
+!test-external-db.js
+!MIGRACION-RENDER-EXTERNAL-DB.md
+
 # Scripts de desarrollo
 scripts/dev-*
 local-*
