@@ -423,11 +423,22 @@ const findOrCreateOAuthUser = async (provider, oauthData) => {
     });
     
     if (user) {
-      // User exists, update last login and return
+      // User exists, update last login and profile picture if not set
       await user.update({ 
-        lastLogin: new Date(),
-        // Update profile picture if not set
-        ...(profilePicture && !user.profilePicture && { profilePicture })
+        lastLogin: new Date()
+      });
+      
+      // Update profile picture if not set and we have one from OAuth
+      if (profilePicture && user.profile && !user.profile.profilePicture) {
+        await user.profile.update({
+          profilePicture: profilePicture
+        });
+        logger.info(`✅ Updated profile picture from ${provider} for user: ${email}`);
+      }
+      
+      // Reload user with updated profile
+      user = await User.findByPk(user.id, {
+        include: [{ model: Profile, as: 'profile' }]
       });
       
       logger.info(`Existing user logged in via ${provider}: ${email}`);
@@ -439,15 +450,15 @@ const findOrCreateOAuthUser = async (provider, oauthData) => {
       email,
       firstName,
       lastName,
-      profilePicture,
       isVerified: true, // OAuth users are pre-verified
       password: crypto.randomBytes(32).toString('hex'), // Random password since they use OAuth
       lastLogin: new Date()
     });
     
-    // Create profile
+    // Create profile with OAuth profile picture
     await Profile.create({
-      userId: user.id
+      userId: user.id,
+      profilePicture: profilePicture || null
     });
     
     // Reload user with profile
@@ -455,7 +466,7 @@ const findOrCreateOAuthUser = async (provider, oauthData) => {
       include: [{ model: Profile, as: 'profile' }]
     });
     
-    logger.info(`New user created via ${provider}: ${email}`);
+    logger.info(`✅ New user created via ${provider} with profile picture: ${email}`);
     return user;
     
   } catch (error) {

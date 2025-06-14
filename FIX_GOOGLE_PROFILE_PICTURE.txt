@@ -1,0 +1,61 @@
+🖼️ SOLUCIÓN: IMAGEN DE PERFIL NO SE VE CON GOOGLE OAUTH
+======================================================
+
+✅ PROBLEMA IDENTIFICADO:
+========================
+• Usuario registrado con Google OAuth no ve su foto de perfil
+• Imagen podría estar en users.profile_picture (tabla incorrecta)
+• Frontend busca en profiles.profile_picture (tabla correcta)
+• Necesita migración de datos
+
+🚀 SOLUCIÓN INMEDIATA:
+=====================
+
+1. EJECUTAR MIGRACIÓN AUTOMÁTICA:
+   cd backend
+   node migrate-profile-pictures.js
+
+2. VERIFICAR IMPLEMENTACIÓN:
+   node verify-profile-picture-implementation.js
+
+3. REINICIAR SERVIDOR:
+   npm run dev
+
+4. PROBAR USUARIO:
+   • Login con Google del usuario afectado
+   • Ir a /profile
+   • ✅ Imagen debe aparecer ahora
+
+📊 QUE HACE LA MIGRACIÓN:
+========================
+✅ Detecta usuarios con imagen en User pero no en Profile
+✅ Migra automáticamente las imágenes  
+✅ Mantiene backup en User por seguridad
+✅ Solo migra si Profile está vacío
+✅ Reporta resultados completos
+
+🔧 IMPLEMENTACIÓN VERIFICADA:
+============================
+✅ OAuth guarda correctamente en Profile.profilePicture
+✅ Frontend lee correctamente desde Profile.profilePicture
+✅ La implementación actual es CORRECTA
+✅ Solo necesita migrar datos antiguos
+
+📁 ARCHIVOS CREADOS:
+===================
+• migrate-profile-pictures.js - Migración automática
+• verify-profile-picture-implementation.js - Verificador
+• migrate-profile-pictures-user-to-profile.sql - SQL manual
+• PROFILE_PICTURE_MIGRATION_COMPLETE.md - Documentación
+
+⚡ COMANDO RÁPIDO:
+=================
+cd C:\Users\c-est\Desktop\world-talents\backend && node migrate-profile-pictures.js
+
+🎯 RESULTADO ESPERADO:
+=====================
+Usuarios con Google OAuth que no veían su imagen
+→ ✅ Ahora verán su imagen de perfil correctamente
+
+Para más detalles técnicos:
+PROFILE_PICTURE_MIGRATION_COMPLETE.md

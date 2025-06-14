@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Outlet, useNavigate, Link } from 'react-router-dom';
+import { Outlet, useNavigate, useLocation, Link } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 import NotificationMenu from '../NotificationMenu';
@@ -45,10 +45,29 @@ const MainLayout = () => {
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const location = useLocation();
   const { user } = useSelector((state) => state.auth);
   
   const [mobileOpen, setMobileOpen] = useState(false);
   const [anchorEl, setAnchorEl] = useState(null);
+
+  // Helper function to check if a menu item is active
+  const isActiveMenuItem = (menuPath) => {
+    const currentPath = location.pathname;
+    
+    // Special handling for profile paths (both /profile/123 and /profile)
+    if (menuPath.includes('/profile/') && currentPath.startsWith('/profile')) {
+      return true;
+    }
+    
+    // Special handling for admin paths
+    if (menuPath.startsWith('/admin') && currentPath.startsWith('/admin')) {
+      return true;
+    }
+    
+    // Exact match for other paths
+    return currentPath === menuPath;
+  };
 
   const handleDrawerToggle = () => {
     setMobileOpen(!mobileOpen);
@@ -93,55 +112,77 @@ const MainLayout = () => {
       </Toolbar>
       <Divider />
       <List>
-        {[...menuItems, ...adminMenuItems].map((item) => (
-          <ListItem
-            button
-            key={item.text}
-            component={Link}
-            to={item.path}
-            onClick={() => isMobile && handleDrawerToggle()}
-            sx={{
-              '&:hover': {
-                bgcolor: theme.palette.mode === 'dark' 
-                  ? 'rgba(132, 220, 198, 0.08)' 
-                  : 'rgba(132, 220, 198, 0.12)'
-              },
-              ...(adminMenuItems.includes(item) && {
-                bgcolor: theme.palette.mode === 'dark' 
-                  ? 'rgba(255, 152, 0, 0.08)' 
-                  : 'rgba(255, 152, 0, 0.04)',
-                borderLeft: '3px solid #ff9800'
-              })
-            }}
-          >
-            <ListItemIcon sx={{ 
-              color: adminMenuItems.includes(item) 
-                ? '#ff9800' 
-                : theme.palette.mode === 'dark' 
-                  ? 'text.secondary' 
-                  : '#4B4E6D'
-            }}>
-              {item.icon}
-            </ListItemIcon>
-            <ListItemText 
-              primary={item.text} 
+        {[...menuItems, ...adminMenuItems].map((item) => {
+          const isActive = isActiveMenuItem(item.path);
+          const isAdminItem = adminMenuItems.includes(item);
+          
+          return (
+            <ListItem
+              button
+              key={item.text}
+              component={Link}
+              to={item.path}
+              onClick={() => isMobile && handleDrawerToggle()}
               sx={{
-                '& .MuiListItemText-primary': {
-                  fontWeight: adminMenuItems.includes(item) ? 600 : 400,
-                  color: 'text.primary'
-                }
+                '&:hover': {
+                  bgcolor: theme.palette.mode === 'dark' 
+                    ? 'rgba(132, 220, 198, 0.08)' 
+                    : 'rgba(132, 220, 198, 0.12)'
+                },
+                // Active state styling
+                ...(isActive && {
+                  bgcolor: theme.palette.mode === 'dark' 
+                    ? 'rgba(132, 220, 198, 0.15)' 
+                    : 'rgba(132, 220, 198, 0.2)',
+                  borderRight: '3px solid #84DCC6',
+                  '&:hover': {
+                    bgcolor: theme.palette.mode === 'dark' 
+                      ? 'rgba(132, 220, 198, 0.2)' 
+                      : 'rgba(132, 220, 198, 0.25)'
+                  }
+                }),
+                // Admin item styling (only if not active)
+                ...(!isActive && isAdminItem && {
+                  bgcolor: theme.palette.mode === 'dark' 
+                    ? 'rgba(255, 152, 0, 0.08)' 
+                    : 'rgba(255, 152, 0, 0.04)',
+                  borderLeft: '3px solid #ff9800'
+                })
               }}
-            />
-            {adminMenuItems.includes(item) && user?.role === 'super_admin' && (
-              <Chip 
-                label="SA" 
-                size="small" 
-                color="error" 
-                sx={{ fontSize: '0.6rem', height: '16px' }}
+            >
+              <ListItemIcon sx={{ 
+                color: isActive 
+                  ? '#84DCC6'
+                  : isAdminItem 
+                    ? '#ff9800' 
+                    : theme.palette.mode === 'dark' 
+                      ? 'text.secondary' 
+                      : '#4B4E6D'
+              }}>
+                {item.icon}
+              </ListItemIcon>
+              <ListItemText 
+                primary={item.text} 
+                sx={{
+                  '& .MuiListItemText-primary': {
+                    fontWeight: isActive ? 700 : isAdminItem ? 600 : 400,
+                    color: isActive 
+                      ? '#84DCC6'
+                      : 'text.primary'
+                  }
+                }}
               />
-            )}
-          </ListItem>
-        ))}
+              {isAdminItem && user?.role === 'super_admin' && (
+                <Chip 
+                  label="SA" 
+                  size="small" 
+                  color="error" 
+                  sx={{ fontSize: '0.6rem', height: '16px' }}
+                />
+              )}
+            </ListItem>
+          );
+        })}
       </List>
     </Box>
   );
