@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useSelector } from 'react-redux';
+import { useTranslation } from 'react-i18next';
 import {
   Box,
   Container,
@@ -42,6 +43,7 @@ import DeviceStatusAlert from '../components/DeviceStatusAlert';
 import toast from 'react-hot-toast';
 
 const RealisticDashboard = () => {
+  const { t } = useTranslation();
   const { user } = useSelector((state) => state.auth);
   const navigate = useNavigate();
   const { notifications, unreadCount } = useNotifications();
@@ -85,7 +87,7 @@ const RealisticDashboard = () => {
 
     } catch (error) {
       console.error('Error fetching dashboard data:', error);
-      toast.error('Failed to load dashboard data');
+      toast.error(t('dashboard.loadError'));
       setDashboardData(prev => ({ ...prev, loading: false }));
     }
   };
@@ -96,7 +98,7 @@ const RealisticDashboard = () => {
     return (
       <Container maxWidth="lg" sx={{ py: 4 }}>
         <LinearProgress />
-        <Typography variant="h4" sx={{ mt: 2 }}>Loading your dashboard...</Typography>
+        <Typography variant="h4" sx={{ mt: 2 }}>{t('dashboard.loading')}</Typography>
       </Container>
     );
   }
@@ -106,10 +108,10 @@ const RealisticDashboard = () => {
       {/* Header */}
       <Box sx={{ mb: 4 }}>
         <Typography variant="h4" gutterBottom>
-          Welcome back, {user.firstName}! 👋
+          {t('dashboard.welcomeBack', { name: user.firstName })} 👋
         </Typography>
         <Typography variant="body1" color="text.secondary">
-          Here's what's happening with your networking activity
+          {t('dashboard.subtitle')}
         </Typography>
       </Box>
 
@@ -133,7 +135,7 @@ const RealisticDashboard = () => {
                     {user.firstName} {user.lastName}
                   </Typography>
                   <Typography variant="body2" color="text.secondary">
-                    {profile?.title || 'Professional'}
+                    {profile?.title || t('dashboard.defaultTitle')}
                   </Typography>
                 </Box>
               </Box>
@@ -164,7 +166,10 @@ const RealisticDashboard = () => {
                 <Nfc sx={{ mr: 1, color: stats.deviceActive ? 'success.dark' : 'error.dark' }} />
                 <Box>
                   <Typography variant="body2" fontWeight="bold">
-                    {stats.deviceActive ? '✅ Device Connected' : '❌ No Device Linked'}
+                    {stats.deviceActive ? 
+                      `✅ ${t('dashboard.deviceConnected')}` : 
+                      `❌ ${t('dashboard.noDeviceLinked')}`
+                    }
                   </Typography>
                   {stats.deviceActive && profile?.pensationId && (
                     <Typography variant="caption" color="text.secondary">
@@ -180,7 +185,7 @@ const RealisticDashboard = () => {
                 onClick={() => navigate('/pensation')}
                 startIcon={<Nfc />}
               >
-                {stats.deviceActive ? 'Manage Device' : 'View Device Info'}
+                {stats.deviceActive ? t('dashboard.manageDevice') : t('dashboard.viewDeviceInfo')}
               </Button>
             </CardContent>
           </Card>
@@ -195,7 +200,7 @@ const RealisticDashboard = () => {
                   <People sx={{ fontSize: 40, color: 'primary.main', mb: 1 }} />
                   <Typography variant="h4">{stats.totalConnections}</Typography>
                   <Typography variant="body2" color="text.secondary">
-                    Connections
+                    {t('dashboard.stats.connections')}
                   </Typography>
                 </CardContent>
               </Card>
@@ -207,7 +212,7 @@ const RealisticDashboard = () => {
                   <ContactMail sx={{ fontSize: 40, color: 'success.main', mb: 1 }} />
                   <Typography variant="h4">{stats.totalInteractions}</Typography>
                   <Typography variant="body2" color="text.secondary">
-                    Interactions
+                    {t('dashboard.stats.interactions')}
                   </Typography>
                 </CardContent>
               </Card>
@@ -219,7 +224,7 @@ const RealisticDashboard = () => {
                   <TrendingUp sx={{ fontSize: 40, color: 'info.main', mb: 1 }} />
                   <Typography variant="h4">{stats.profileViews}</Typography>
                   <Typography variant="body2" color="text.secondary">
-                    Profile Views
+                    {t('dashboard.stats.profileViews')}
                   </Typography>
                 </CardContent>
               </Card>
@@ -233,7 +238,7 @@ const RealisticDashboard = () => {
                   </Badge>
                   <Typography variant="h4">{notifications.length}</Typography>
                   <Typography variant="body2" color="text.secondary">
-                    Notifications
+                    {t('dashboard.stats.notifications')}
                   </Typography>
                 </CardContent>
               </Card>
@@ -246,15 +251,15 @@ const RealisticDashboard = () => {
           <Card sx={{ height: 400 }}>
             <CardContent>
               <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-                <Typography variant="h6">Recent Notifications</Typography>
+                <Typography variant="h6">{t('dashboard.recentNotifications')}</Typography>
                 <Button size="small" onClick={() => navigate('/notifications')}>
-                  View All
+                  {t('dashboard.viewAll')}
                 </Button>
               </Box>
               
               {notifications.length === 0 ? (
                 <Alert severity="info">
-                  No notifications yet. Start networking to see updates here!
+                  {t('dashboard.noNotifications')}
                 </Alert>
               ) : (
                 <List>
@@ -273,7 +278,7 @@ const RealisticDashboard = () => {
                                 {notification.title}
                               </Typography>
                               {!notification.isRead && (
-                                <Chip size="small" label="New" color="primary" />
+                                <Chip size="small" label={t('common.new')} color="primary" />
                               )}
                             </Box>
                           }
@@ -302,11 +307,11 @@ const RealisticDashboard = () => {
         <Grid item xs={12} md={6}>
           <Card sx={{ height: 400 }}>
             <CardContent>
-              <Typography variant="h6" gutterBottom>Recent Interactions</Typography>
+              <Typography variant="h6" gutterBottom>{t('dashboard.recentInteractions')}</Typography>
               
               {recentInteractions.length === 0 ? (
                 <Alert severity="info">
-                  No recent interactions. Use your Pensation device to start networking!
+                  {t('dashboard.noInteractions')}
                 </Alert>
               ) : (
                 <List>
@@ -332,9 +337,9 @@ const RealisticDashboard = () => {
                           secondary={
                             <Box>
                               <Typography variant="body2" color="text.secondary">
-                                {interaction.type === 'contact_exchange' ? '🤝 Contact exchanged' : 
-                                 interaction.type === 'profile_view' ? '👁️ Viewed profile' : 
-                                 '🔗 Connected via Pensation'}
+                                {interaction.type === 'contact_exchange' ? `🤝 ${t('dashboard.interactions.contactExchanged')}` : 
+                                 interaction.type === 'profile_view' ? `👁️ ${t('dashboard.interactions.viewedProfile')}` : 
+                                 `🔗 ${t('dashboard.interactions.connectedViaPensation')}`}
                               </Typography>
                               {interaction.location && (
                                 <Typography variant="caption" color="text.secondary">
@@ -361,7 +366,7 @@ const RealisticDashboard = () => {
         <Grid item xs={12}>
           <Card>
             <CardContent>
-              <Typography variant="h6" gutterBottom>Quick Actions</Typography>
+              <Typography variant="h6" gutterBottom>{t('dashboard.quickActions')}</Typography>
               <Grid container spacing={2}>
                 <Grid item xs={12} sm={6} md={3}>
                   <Button
@@ -370,7 +375,7 @@ const RealisticDashboard = () => {
                     startIcon={<Person />}
                     onClick={() => navigate('/profile')}
                   >
-                    Edit Profile
+                    {t('dashboard.actions.editProfile')}
                   </Button>
                 </Grid>
                 <Grid item xs={12} sm={6} md={3}>
@@ -380,7 +385,7 @@ const RealisticDashboard = () => {
                     startIcon={<Nfc />}
                     onClick={() => navigate('/pensation')}
                   >
-                    Manage Device
+                    {t('dashboard.actions.manageDevice')}
                   </Button>
                 </Grid>
                 <Grid item xs={12} sm={6} md={3}>
@@ -390,7 +395,7 @@ const RealisticDashboard = () => {
                     startIcon={<Notifications />}
                     onClick={() => navigate('/notifications')}
                   >
-                    Notifications
+                    {t('dashboard.actions.notifications')}
                     {unreadCount > 0 && (
                       <Chip 
                         label={unreadCount} 
@@ -408,7 +413,7 @@ const RealisticDashboard = () => {
                     startIcon={<People />}
                     onClick={() => navigate('/notifications')}
                   >
-                    Connection Requests
+                    {t('dashboard.actions.connectionRequests')}
                     {stats.pendingRequests > 0 && (
                       <Chip 
                         label={stats.pendingRequests} 

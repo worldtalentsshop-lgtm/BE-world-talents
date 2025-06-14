@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
+import { useTranslation } from 'react-i18next';
 import { Formik, Form } from 'formik';
 import * as Yup from 'yup';
 import {
@@ -22,16 +23,8 @@ import toast from 'react-hot-toast';
 import { getErrorMessage } from '../utils/errorUtils';
 import SocialLogin from '../components/auth/SocialLogin';
 
-const validationSchema = Yup.object({
-  email: Yup.string()
-    .email('Invalid email address')
-    .required('Email is required'),
-  password: Yup.string()
-    .min(6, 'Password must be at least 6 characters')
-    .required('Password is required'),
-});
-
 const LoginPage = () => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -39,6 +32,16 @@ const LoginPage = () => {
   const [showPassword, setShowPassword] = React.useState(false);
 
   const fromPensation = searchParams.get('from') === 'pensation';
+
+  // Schema de validación dinámico con traducciones
+  const validationSchema = Yup.object({
+    email: Yup.string()
+      .email(t('auth.validation.emailInvalid'))
+      .required(t('auth.validation.required')),
+    password: Yup.string()
+      .min(6, t('auth.validation.passwordMin'))
+      .required(t('auth.validation.required')),
+  });
 
   React.useEffect(() => {
     dispatch(clearError());
@@ -56,11 +59,11 @@ const LoginPage = () => {
           await pensationService.linkPensation(pendingPensationId, pendingPensationType);
           localStorage.removeItem('pendingPensationId');
           localStorage.removeItem('pendingPensationType');
-          toast.success('Pensation device linked successfully!');
+          toast.success(t('pensation.setup_success'));
           navigate('/pensation');
         } catch (error) {
           console.error('Error linking Pensation after login:', error);
-          toast.error('Login successful, but failed to link Pensation device');
+          toast.error(t('pensation.setup_error'));
           navigate('/dashboard');
         }
       } else {
@@ -90,7 +93,7 @@ const LoginPage = () => {
           }}
         >
           <Typography component="h1" variant="h4" sx={{ mb: 3, fontWeight: 700 }}>
-            Welcome Back
+            {t('auth.login.title')}
           </Typography>
           
           {fromPensation && (
@@ -100,8 +103,8 @@ const LoginPage = () => {
               sx={{ width: '100%', mb: 2 }}
             >
               <Typography variant="body2">
-                <strong>Pensation Device Setup</strong><br />
-                Login to link your device: {localStorage.getItem('pendingPensationId')}
+                <strong>{t('pensation.device_setup')}</strong><br />
+                {t('auth.login.subtitle')}: {localStorage.getItem('pendingPensationId')}
               </Typography>
             </Alert>
           )}
@@ -122,7 +125,7 @@ const LoginPage = () => {
                 <TextField
                   fullWidth
                   name="email"
-                  label="Email Address"
+                  label={t('auth.login.email')}
                   type="email"
                   value={values.email}
                   onChange={handleChange}
@@ -141,7 +144,7 @@ const LoginPage = () => {
                 <TextField
                   fullWidth
                   name="password"
-                  label="Password"
+                  label={t('auth.login.password')}
                   type={showPassword ? 'text' : 'password'}
                   value={values.password}
                   onChange={handleChange}
@@ -174,12 +177,12 @@ const LoginPage = () => {
                   disabled={isLoading}
                   sx={{ mt: 3, mb: 2, py: 1.5 }}
                 >
-                  {isLoading ? 'Signing In...' : 'Sign In'}
+                  {isLoading ? t('common.loading') : t('auth.login.signIn')}
                 </Button>
                 <Box sx={{ textAlign: 'center', mb: 2 }}>
                   <Link to="/forgot-password" style={{ textDecoration: 'none' }}>
                     <Typography variant="body2" color="primary">
-                      Forgot password?
+                      {t('auth.login.forgotPassword')}
                     </Typography>
                   </Link>
                 </Box>
@@ -190,10 +193,10 @@ const LoginPage = () => {
                 <Divider sx={{ my: 2 }} />
                 <Box sx={{ textAlign: 'center' }}>
                   <Typography variant="body2">
-                    Don't have an account?{' '}
+                    {t('auth.login.noAccount')}{' '}
                     <Link to="/register" style={{ textDecoration: 'none' }}>
                       <Typography component="span" variant="body2" color="primary">
-                        Sign up
+                        {t('auth.login.createAccount')}
                       </Typography>
                     </Link>
                   </Typography>

@@ -20,7 +20,7 @@ export const useTheme = () => {
 // 🌗 Theme Provider Component
 export const ThemeProvider = ({ children }) => {
   const { user } = useSelector((state) => state.auth);
-  const [themeMode, setThemeMode] = useState('light');
+  const [themeMode, setThemeMode] = useState('dark');
   const [loading, setLoading] = useState(false);
 
   // 🔄 Initialize theme from user preferences or system
@@ -36,8 +36,8 @@ export const ThemeProvider = ({ children }) => {
         setThemeMode(userTheme);
       }
     } else {
-      // Default to light theme for guests or users without preference
-      setThemeMode('light');
+      // Default to dark theme for guests or users without preference
+      setThemeMode('dark');
     }
   }, [user]);
 
@@ -100,7 +100,7 @@ export const ThemeProvider = ({ children }) => {
   // 📱 Get current theme info
   const getThemeInfo = () => ({
     current: themeMode,
-    preference: user?.theme || 'light',
+    preference: user?.theme || 'dark',
     isSystemAuto: user?.theme === 'auto',
     isDark: themeMode === 'dark',
     isLight: themeMode === 'light'

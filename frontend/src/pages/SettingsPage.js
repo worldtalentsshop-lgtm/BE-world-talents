@@ -17,7 +17,11 @@ import {
   DialogTitle,
   DialogContent,
   DialogActions,
-  DialogContentText
+  DialogContentText,
+  FormControl,
+  FormLabel,
+  RadioGroup,
+  Radio
 } from '@mui/material';
 import {
   AccountCircle,
@@ -25,19 +29,25 @@ import {
   Notifications,
   Palette,
   Delete,
-  Save
+  Save,
+  Language
 } from '@mui/icons-material';
 import { useDispatch, useSelector } from 'react-redux';
+import { useTranslation } from 'react-i18next';
 import authService from '../services/authService';
 import userService from '../services/userService';
 import { logout } from '../store/slices/authSlice';
 import toast from 'react-hot-toast';
 import { useNavigate } from 'react-router-dom';
+import LanguageSelector from '../components/common/LanguageSelector';
+import useLanguage from '../hooks/useLanguage';
 
 const SettingsPage = () => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { user } = useSelector((state) => state.auth);
+  const { currentLanguage, changeLanguage } = useLanguage();
   const [activeTab, setActiveTab] = useState(0);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [formData, setFormData] = useState({
@@ -83,20 +93,26 @@ const SettingsPage = () => {
     setNotificationSettings(prev => ({ ...prev, [field]: e.target.checked }));
   }, []);
 
+  // Handler para cambio de idioma
+  const handleLanguageChange = useCallback((event) => {
+    changeLanguage(event.target.value);
+    toast.success(t('settings.settings_saved'));
+  }, [changeLanguage, t]);
+
   // Optimizar función de actualización de perfil
   const handleUpdateProfile = useCallback(async () => {
     try {
       await userService.updateUser(user.id, formData);
-      toast.success('Profile updated successfully');
+      toast.success(t('profile.profile_updated'));
     } catch (error) {
-      toast.error('Failed to update profile');
+      toast.error(t('common.error'));
     }
-  }, [user.id, formData]);
+  }, [user.id, formData, t]);
 
   // Optimizar función de cambio de contraseña
   const handleChangePassword = useCallback(async () => {
     if (passwordData.newPassword !== passwordData.confirmPassword) {
-      toast.error('Passwords do not match');
+      toast.error(t('auth.register.passwordMismatch'));
       return;
     }
 
@@ -105,16 +121,16 @@ const SettingsPage = () => {
         passwordData.currentPassword,
         passwordData.newPassword
       );
-      toast.success('Password changed successfully');
+      toast.success(t('settings.password_updated'));
       setPasswordData({
         currentPassword: '',
         newPassword: '',
         confirmPassword: ''
       });
     } catch (error) {
-      toast.error('Failed to change password');
+      toast.error(t('common.error'));
     }
-  }, [passwordData]);
+  }, [passwordData, t]);
 
   // Optimizar función de eliminación de cuenta
   const handleDeleteAccount = useCallback(async () => {
@@ -122,11 +138,11 @@ const SettingsPage = () => {
       await userService.deleteUser(user.id);
       dispatch(logout());
       navigate('/');
-      toast.success('Account deleted successfully');
+      toast.success(t('settings.delete_account'));
     } catch (error) {
-      toast.error('Failed to delete account');
+      toast.error(t('common.error'));
     }
-  }, [user.id, dispatch, navigate]);
+  }, [user.id, dispatch, navigate, t]);
 
   // Optimizar handlers de dialog y tabs
   const handleTabChange = useCallback((e, v) => {
@@ -160,15 +176,15 @@ const SettingsPage = () => {
   return (
     <Container maxWidth="md" sx={{ py: 4 }}>
       <Typography variant="h4" gutterBottom>
-        Settings
+        {t('settings.title')}
       </Typography>
 
       <Paper sx={{ mt: 3 }}>
         <Tabs value={activeTab} onChange={handleTabChange}>
-          <Tab label="Profile" icon={<AccountCircle />} iconPosition="start" />
-          <Tab label="Security" icon={<Security />} iconPosition="start" />
-          <Tab label="Notifications" icon={<Notifications />} iconPosition="start" />
-          <Tab label="Privacy" icon={<Palette />} iconPosition="start" />
+          <Tab label={t('settings.general')} icon={<AccountCircle />} iconPosition="start" />
+          <Tab label={t('settings.account')} icon={<Security />} iconPosition="start" />
+          <Tab label={t('settings.notifications')} icon={<Notifications />} iconPosition="start" />
+          <Tab label={t('settings.privacy')} icon={<Palette />} iconPosition="start" />
         </Tabs>
 
         <Box sx={{ p: 3 }}>
@@ -176,14 +192,14 @@ const SettingsPage = () => {
             <Grid container spacing={3}>
               <Grid item xs={12}>
                 <Typography variant="h6" gutterBottom>
-                  Profile Information
+                  {t('profile.basic_info')}
                 </Typography>
                 <Divider sx={{ mb: 3 }} />
               </Grid>
               <Grid item xs={12} sm={6}>
                 <TextField
                   fullWidth
-                  label="First Name"
+                  label={t('profile.first_name')}
                   value={formData.firstName}
                   onChange={handleFormDataChange('firstName')}
                 />
@@ -191,7 +207,7 @@ const SettingsPage = () => {
               <Grid item xs={12} sm={6}>
                 <TextField
                   fullWidth
-                  label="Last Name"
+                  label={t('profile.last_name')}
                   value={formData.lastName}
                   onChange={handleFormDataChange('lastName')}
                 />
@@ -199,7 +215,7 @@ const SettingsPage = () => {
               <Grid item xs={12}>
                 <TextField
                   fullWidth
-                  label="Email"
+                  label={t('profile.email')}
                   type="email"
                   value={formData.email}
                   onChange={handleFormDataChange('email')}
@@ -208,7 +224,7 @@ const SettingsPage = () => {
               <Grid item xs={12}>
                 <TextField
                   fullWidth
-                  label="Phone Number"
+                  label={t('profile.phone')}
                   value={formData.phoneNumber}
                   onChange={handleFormDataChange('phoneNumber')}
                   inputProps={{
@@ -222,8 +238,42 @@ const SettingsPage = () => {
                   startIcon={<Save />}
                   onClick={handleUpdateProfile}
                 >
-                  Save Changes
+                  {t('common.save')}
                 </Button>
+              </Grid>
+
+              {/* Sección de idioma */}
+              <Grid item xs={12} sx={{ mt: 4 }}>
+                <Typography variant="h6" gutterBottom>
+                  {t('settings.language')}
+                </Typography>
+                <Divider sx={{ mb: 3 }} />
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2 }}>
+                  <Language color="primary" />
+                  <Typography variant="body1">
+                    {t('settings.language')}
+                  </Typography>
+                  <LanguageSelector variant="button" size="medium" />
+                </Box>
+                <FormControl component="fieldset">
+                  <FormLabel component="legend">{t('settings.language')}</FormLabel>
+                  <RadioGroup
+                    value={currentLanguage}
+                    onChange={handleLanguageChange}
+                    row
+                  >
+                    <FormControlLabel 
+                      value="es" 
+                      control={<Radio />} 
+                      label={`🇪🇸 ${t('settings.spanish')}`} 
+                    />
+                    <FormControlLabel 
+                      value="en" 
+                      control={<Radio />} 
+                      label={`🇺🇸 ${t('settings.english')}`} 
+                    />
+                  </RadioGroup>
+                </FormControl>
               </Grid>
             </Grid>
           </TabPanel>
@@ -232,7 +282,7 @@ const SettingsPage = () => {
             <Grid container spacing={3}>
               <Grid item xs={12}>
                 <Typography variant="h6" gutterBottom>
-                  Change Password
+                  {t('settings.change_password')}
                 </Typography>
                 <Divider sx={{ mb: 3 }} />
               </Grid>
@@ -240,7 +290,7 @@ const SettingsPage = () => {
                 <TextField
                   fullWidth
                   type="password"
-                  label="Current Password"
+                  label={t('settings.current_password')}
                   value={passwordData.currentPassword}
                   onChange={handleCurrentPasswordChange}
                   autoComplete="current-password"
@@ -250,7 +300,7 @@ const SettingsPage = () => {
                 <TextField
                   fullWidth
                   type="password"
-                  label="New Password"
+                  label={t('settings.new_password')}
                   value={passwordData.newPassword}
                   onChange={handleNewPasswordChange}
                   autoComplete="new-password"
@@ -260,7 +310,7 @@ const SettingsPage = () => {
                 <TextField
                   fullWidth
                   type="password"
-                  label="Confirm New Password"
+                  label={t('settings.confirm_new_password')}
                   value={passwordData.confirmPassword}
                   onChange={handleConfirmPasswordChange}
                   autoComplete="new-password"
@@ -272,20 +322,7 @@ const SettingsPage = () => {
                   onClick={handleChangePassword}
                   disabled={isPasswordChangeDisabled}
                 >
-                  Change Password
-                </Button>
-              </Grid>
-              
-              <Grid item xs={12}>
-                <Typography variant="h6" gutterBottom sx={{ mt: 4 }}>
-                  Account Security
-                </Typography>
-                <Divider sx={{ mb: 3 }} />
-                <Alert severity="info" sx={{ mb: 2 }}>
-                  Two-factor authentication adds an extra layer of security to your account.
-                </Alert>
-                <Button variant="outlined">
-                  Enable Two-Factor Authentication
+                  {t('settings.update_password')}
                 </Button>
               </Grid>
             </Grid>
@@ -295,7 +332,7 @@ const SettingsPage = () => {
             <Grid container spacing={3}>
               <Grid item xs={12}>
                 <Typography variant="h6" gutterBottom>
-                  Notification Preferences
+                  {t('settings.notifications')}
                 </Typography>
                 <Divider sx={{ mb: 3 }} />
               </Grid>
@@ -307,7 +344,7 @@ const SettingsPage = () => {
                       onChange={handleNotificationChange('emailNotifications')}
                     />
                   }
-                  label="Email Notifications"
+                  label={t('settings.email_notifications')}
                 />
               </Grid>
               <Grid item xs={12}>
@@ -318,13 +355,8 @@ const SettingsPage = () => {
                       onChange={handleNotificationChange('pushNotifications')}
                     />
                   }
-                  label="Push Notifications"
+                  label={t('settings.push_notifications')}
                 />
-              </Grid>
-              <Grid item xs={12}>
-                <Typography variant="subtitle1" gutterBottom sx={{ mt: 2 }}>
-                  Notify me about:
-                </Typography>
               </Grid>
               <Grid item xs={12}>
                 <FormControlLabel
@@ -334,7 +366,7 @@ const SettingsPage = () => {
                       onChange={handleNotificationChange('newConnections')}
                     />
                   }
-                  label="New connection requests"
+                  label={t('notifications.new_connection')}
                 />
               </Grid>
               <Grid item xs={12}>
@@ -345,18 +377,7 @@ const SettingsPage = () => {
                       onChange={handleNotificationChange('events')}
                     />
                   }
-                  label="Event updates and reminders"
-                />
-              </Grid>
-              <Grid item xs={12}>
-                <FormControlLabel
-                  control={
-                    <Switch
-                      checked={notificationSettings.messages}
-                      onChange={handleNotificationChange('messages')}
-                    />
-                  }
-                  label="New messages"
+                  label={t('notifications.event_invitation')}
                 />
               </Grid>
               <Grid item xs={12}>
@@ -367,12 +388,12 @@ const SettingsPage = () => {
                       onChange={handleNotificationChange('pensationInteractions')}
                     />
                   }
-                  label="Pensation interactions"
+                  label={t('notifications.device_activity')}
                 />
               </Grid>
               <Grid item xs={12}>
                 <Button variant="contained" startIcon={<Save />}>
-                  Save Preferences
+                  {t('common.save')}
                 </Button>
               </Grid>
             </Grid>
@@ -382,39 +403,30 @@ const SettingsPage = () => {
             <Grid container spacing={3}>
               <Grid item xs={12}>
                 <Typography variant="h6" gutterBottom>
-                  Privacy Settings
+                  {t('settings.privacy')}
                 </Typography>
                 <Divider sx={{ mb: 3 }} />
               </Grid>
               <Grid item xs={12}>
-                <Typography variant="subtitle1" gutterBottom>
-                  Profile Visibility
-                </Typography>
                 <FormControlLabel
                   control={<Switch defaultChecked />}
-                  label="Make my profile visible to other users"
+                  label={t('profile.basic_info')}
                 />
               </Grid>
               <Grid item xs={12}>
                 <FormControlLabel
                   control={<Switch defaultChecked />}
-                  label="Show in search results"
-                />
-              </Grid>
-              <Grid item xs={12}>
-                <FormControlLabel
-                  control={<Switch />}
-                  label="Only allow connections to message me"
+                  label={t('dashboard.view_all')}
                 />
               </Grid>
               
               <Grid item xs={12}>
                 <Typography variant="h6" gutterBottom sx={{ mt: 4 }}>
-                  Danger Zone
+                  {t('settings.delete_account')}
                 </Typography>
                 <Divider sx={{ mb: 3 }} />
                 <Alert severity="warning" sx={{ mb: 2 }}>
-                  Deleting your account is permanent and cannot be undone.
+                  {t('settings.delete_account_warning')}
                 </Alert>
                 <Button
                   variant="outlined"
@@ -422,7 +434,7 @@ const SettingsPage = () => {
                   startIcon={<Delete />}
                   onClick={handleShowDeleteDialog}
                 >
-                  Delete Account
+                  {t('settings.delete_account')}
                 </Button>
               </Grid>
             </Grid>
@@ -435,17 +447,16 @@ const SettingsPage = () => {
         open={showDeleteDialog}
         onClose={handleCloseDeleteDialog}
       >
-        <DialogTitle>Delete Account</DialogTitle>
+        <DialogTitle>{t('settings.delete_account')}</DialogTitle>
         <DialogContent>
           <DialogContentText>
-            Are you sure you want to delete your account? This action is permanent
-            and cannot be undone. All your data will be lost.
+            {t('settings.delete_account_warning')}
           </DialogContentText>
         </DialogContent>
         <DialogActions>
-          <Button onClick={handleCloseDeleteDialog}>Cancel</Button>
+          <Button onClick={handleCloseDeleteDialog}>{t('common.cancel')}</Button>
           <Button onClick={handleDeleteAccount} color="error" variant="contained">
-            Delete My Account
+            {t('settings.delete_account')}
           </Button>
         </DialogActions>
       </Dialog>

@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
 import { Outlet, useNavigate, Link } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
+import { useTranslation } from 'react-i18next';
 import NotificationMenu from '../NotificationMenu';
 import DeviceStatusIndicator from '../DeviceStatusIndicator';
 import ThemeToggle from '../common/ThemeToggle';
+import LanguageSelector from '../common/LanguageSelector';
 import {
   AppBar,
   Box,
@@ -38,6 +40,7 @@ import { logout } from '../../store/slices/authSlice';
 const drawerWidth = 240;
 
 const MainLayout = () => {
+  const { t } = useTranslation();
   const theme = useMuiTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
   const dispatch = useDispatch();
@@ -65,20 +68,20 @@ const MainLayout = () => {
   };
 
   const menuItems = [
-    { text: 'Dashboard', icon: <Dashboard />, path: '/dashboard' },
-    { text: 'Profile', icon: <Person />, path: `/profile/${user?.externalId || user?.id}` },
+    { text: t('navigation.dashboard'), icon: <Dashboard />, path: '/dashboard' },
+    { text: t('navigation.profile'), icon: <Person />, path: `/profile/${user?.externalId || user?.id}` },
     // Temporarily disabled - not fully implemented
-    // { text: 'Network', icon: <NetworkCheck />, path: '/network' },
-    // { text: 'Events', icon: <Event />, path: '/events' },
-    // { text: 'Contacts', icon: <ContactMail />, path: '/contacts' },
-    { text: 'Pensation', icon: <Nfc />, path: '/pensation' },
-    { text: 'Notifications', icon: <Notifications />, path: '/notifications' },
-    { text: 'Settings', icon: <Settings />, path: '/settings' },
+    // { text: t('navigation.network'), icon: <NetworkCheck />, path: '/network' },
+    // { text: t('navigation.events'), icon: <Event />, path: '/events' },
+    // { text: t('navigation.contacts'), icon: <ContactMail />, path: '/contacts' },
+    { text: t('navigation.pensation'), icon: <Nfc />, path: '/pensation' },
+    { text: t('navigation.notifications'), icon: <Notifications />, path: '/notifications' },
+    { text: t('navigation.settings'), icon: <Settings />, path: '/settings' },
   ];
 
   // Add admin menu items for admin users
   const adminMenuItems = ['admin', 'super_admin'].includes(user?.role) ? [
-    { text: 'Admin Panel', icon: <AdminPanelSettings />, path: '/admin/nfc' },
+    { text: t('navigation.admin'), icon: <AdminPanelSettings />, path: '/admin/nfc' },
   ] : [];
 
   const drawer = (
@@ -175,6 +178,7 @@ const MainLayout = () => {
           
           <DeviceStatusIndicator />
           <ThemeToggle variant="menu" />
+          <LanguageSelector variant="icon" size="medium" />
           <NotificationMenu />
           
           <IconButton
@@ -202,20 +206,20 @@ const MainLayout = () => {
               <ListItemIcon>
                 <Person fontSize="small" />
               </ListItemIcon>
-              My Profile
+              {t('profile.title')}
             </MenuItem>
             <MenuItem onClick={() => { navigate('/settings'); handleMenuClose(); }}>
               <ListItemIcon>
                 <Settings fontSize="small" />
               </ListItemIcon>
-              Settings
+              {t('navigation.settings')}
             </MenuItem>
             <Divider />
             <MenuItem onClick={handleLogout}>
               <ListItemIcon>
                 <Logout fontSize="small" />
               </ListItemIcon>
-              Logout
+              {t('common.logout')}
             </MenuItem>
           </Menu>
         </Toolbar>

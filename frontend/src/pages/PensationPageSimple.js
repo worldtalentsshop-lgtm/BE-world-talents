@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useSelector } from 'react-redux';
+import { useTranslation } from 'react-i18next';
 import { API_BASE_URL, API_URL } from '../config/api';
 import {
   Container,
@@ -33,6 +34,7 @@ import DeviceStatusCard from '../components/DeviceStatusCard';
 import toast from 'react-hot-toast';
 
 const PensationPageSimple = () => {
+  const { t } = useTranslation();
   const { user } = useSelector((state) => state.auth);
   const navigate = useNavigate();
   const [deviceLinked, setDeviceLinked] = useState(false);
@@ -120,7 +122,7 @@ const PensationPageSimple = () => {
             linkedDate: new Date(profileData.data.updatedAt || profileData.data.createdAt).toLocaleDateString(),
             status: 'active'
           });
-          toast.success(`📱 Welcome back! Your device ${profileData.data.pensationId} is ready.`);
+          toast.success(t('pensation.deviceWelcome', { deviceId: profileData.data.pensationId }));
         } else {
           console.log('❌ No linked device found in profile');
           setDeviceLinked(false);
@@ -143,11 +145,11 @@ const PensationPageSimple = () => {
   };
 
   const handleTestDevice = () => {
-    toast.success('✅ Device test successful! Your Pensation is working correctly.');
+    toast.success(t('pensation.testSuccess'));
   };
 
   const handleUnlinkDevice = async () => {
-    if (!window.confirm('Are you sure you want to unlink this device?')) {
+    if (!window.confirm(t('pensation.unlinkConfirm'))) {
       return;
     }
 
@@ -165,21 +167,21 @@ const PensationPageSimple = () => {
       if (response.ok) {
         setDeviceLinked(false);
         setDeviceInfo(null);
-        toast.success('📱 Device unlinked successfully');
+        toast.success(t('pensation.unlinkSuccess'));
       } else {
         const errorData = await response.json();
-        toast.error(errorData.error || 'Failed to unlink device');
+        toast.error(errorData.error || t('pensation.unlinkError'));
       }
     } catch (error) {
       console.error('Error unlinking device:', error);
-      toast.error('Failed to unlink device');
+      toast.error(t('pensation.unlinkError'));
     }
   };
 
   return (
     <Container maxWidth="lg" sx={{ py: 4 }}>
       <Typography variant="h4" gutterBottom>
-        Pensation Device Management
+        {t('pensation.deviceManagement')}
       </Typography>
 
       <Grid container spacing={3}>
@@ -193,30 +195,30 @@ const PensationPageSimple = () => {
           <Card>
             <CardContent>
               <Typography variant="h6" gutterBottom>
-                📊 Networking Statistics
+                📊 {t('pensation.networkingStats')}
               </Typography>
               {deviceLinked ? (
                 <Box>
                   <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
-                    <Typography variant="body2">Total Interactions:</Typography>
+                    <Typography variant="body2">{t('pensation.stats.totalInteractions')}:</Typography>
                     <Typography variant="body2" fontWeight="bold">
                       {dashboardStats.totalInteractions}
                     </Typography>
                   </Box>
                   <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
-                    <Typography variant="body2">Contacts Exchanged:</Typography>
+                    <Typography variant="body2">{t('pensation.stats.contactsExchanged')}:</Typography>
                     <Typography variant="body2" fontWeight="bold">
                       {dashboardStats.contactsExchanged}
                     </Typography>
                   </Box>
                   <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
-                    <Typography variant="body2">Events Attended:</Typography>
+                    <Typography variant="body2">{t('pensation.stats.eventsAttended')}:</Typography>
                     <Typography variant="body2" fontWeight="bold">
                       {dashboardStats.eventsAttended}
                     </Typography>
                   </Box>
                   <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                    <Typography variant="body2">Profile Shares:</Typography>
+                    <Typography variant="body2">{t('pensation.stats.profileShares')}:</Typography>
                     <Typography variant="body2" fontWeight="bold">
                       {dashboardStats.profileShares}
                     </Typography>
@@ -230,12 +232,12 @@ const PensationPageSimple = () => {
                     sx={{ mt: 2 }}
                     fullWidth
                   >
-                    View Detailed Analytics
+                    {t('pensation.viewDetailedAnalytics')}
                   </Button>
                 </Box>
               ) : (
                 <Typography variant="body2" color="text.secondary">
-                  Link a device to see your networking statistics
+                  {t('pensation.linkDeviceToSeeStats')}
                 </Typography>
               )}
             </CardContent>
@@ -246,17 +248,17 @@ const PensationPageSimple = () => {
         <Grid item xs={12}>
           <Paper sx={{ p: 3 }}>
             <Typography variant="h6" gutterBottom>
-              🚀 Pensation Features
+              🚀 {t('pensation.features.title')}
             </Typography>
             <Grid container spacing={2}>
               <Grid item xs={12} sm={6} md={3}>
                 <Box sx={{ textAlign: 'center', p: 2 }}>
                   <People sx={{ fontSize: 40, color: 'primary.main', mb: 1 }} />
                   <Typography variant="subtitle2" gutterBottom>
-                    Contact Exchange
+                    {t('pensation.features.contactExchange.title')}
                   </Typography>
                   <Typography variant="body2" color="text.secondary">
-                    Instantly share contact info with a simple tap
+                    {t('pensation.features.contactExchange.description')}
                   </Typography>
                 </Box>
               </Grid>
@@ -264,10 +266,10 @@ const PensationPageSimple = () => {
                 <Box sx={{ textAlign: 'center', p: 2 }}>
                   <Share sx={{ fontSize: 40, color: 'primary.main', mb: 1 }} />
                   <Typography variant="subtitle2" gutterBottom>
-                    Profile Sharing
+                    {t('pensation.features.profileSharing.title')}
                   </Typography>
                   <Typography variant="body2" color="text.secondary">
-                    Share your professional profile quickly
+                    {t('pensation.features.profileSharing.description')}
                   </Typography>
                 </Box>
               </Grid>
@@ -275,10 +277,10 @@ const PensationPageSimple = () => {
                 <Box sx={{ textAlign: 'center', p: 2 }}>
                   <Event sx={{ fontSize: 40, color: 'primary.main', mb: 1 }} />
                   <Typography variant="subtitle2" gutterBottom>
-                    Event Check-in
+                    {t('pensation.features.eventCheckin.title')}
                   </Typography>
                   <Typography variant="body2" color="text.secondary">
-                    Automatic registration at networking events
+                    {t('pensation.features.eventCheckin.description')}
                   </Typography>
                 </Box>
               </Grid>
@@ -286,10 +288,10 @@ const PensationPageSimple = () => {
                 <Box sx={{ textAlign: 'center', p: 2 }}>
                   <Analytics sx={{ fontSize: 40, color: 'primary.main', mb: 1 }} />
                   <Typography variant="subtitle2" gutterBottom>
-                    Analytics
+                    {t('pensation.features.analytics.title')}
                   </Typography>
                   <Typography variant="body2" color="text.secondary">
-                    Track your networking growth
+                    {t('pensation.features.analytics.description')}
                   </Typography>
                 </Box>
               </Grid>
@@ -301,7 +303,7 @@ const PensationPageSimple = () => {
         <Grid item xs={12}>
           <Alert severity="info" sx={{ mb: 2 }}>
             <Typography variant="h6" gutterBottom>
-              🎯 How to use your Pensation device:
+              🎯 {t('pensation.instructions.title')}
             </Typography>
             <List dense>
               <ListItem>
@@ -321,7 +323,7 @@ const PensationPageSimple = () => {
                     1
                   </Box>
                 </ListItemIcon>
-                <ListItemText primary="Link your Pensation device using the setup page" />
+                <ListItemText primary={t('pensation.instructions.step1')} />
               </ListItem>
               <ListItem>
                 <ListItemIcon>
@@ -340,7 +342,7 @@ const PensationPageSimple = () => {
                     2
                   </Box>
                 </ListItemIcon>
-                <ListItemText primary="Enable NFC on your smartphone" />
+                <ListItemText primary={t('pensation.instructions.step2')} />
               </ListItem>
               <ListItem>
                 <ListItemIcon>
@@ -359,7 +361,7 @@ const PensationPageSimple = () => {
                     3
                   </Box>
                 </ListItemIcon>
-                <ListItemText primary="Tap your device on another user's phone to exchange contacts" />
+                <ListItemText primary={t('pensation.instructions.step3')} />
               </ListItem>
               <ListItem>
                 <ListItemIcon>
@@ -378,7 +380,7 @@ const PensationPageSimple = () => {
                     4
                   </Box>
                 </ListItemIcon>
-                <ListItemText primary="Use at events for quick check-ins and networking" />
+                <ListItemText primary={t('pensation.instructions.step4')} />
               </ListItem>
             </List>
           </Alert>

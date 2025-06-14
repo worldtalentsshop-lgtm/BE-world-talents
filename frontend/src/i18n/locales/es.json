@@ -1,0 +1,391 @@
+{
+  "common": {
+    "loading": "Cargando...",
+    "error": "Error",
+    "success": "Éxito",
+    "cancel": "Cancelar",
+    "save": "Guardar",
+    "edit": "Editar",
+    "delete": "Eliminar",
+    "create": "Crear",
+    "update": "Actualizar",
+    "close": "Cerrar",
+    "back": "Volver",
+    "next": "Siguiente",
+    "previous": "Anterior",
+    "search": "Buscar",
+    "filter": "Filtrar",
+    "clear": "Limpiar",
+    "confirm": "Confirmar",
+    "yes": "Sí",
+    "no": "No",
+    "or": "o",
+    "and": "y",
+    "welcome": "Bienvenido",
+    "logout": "Cerrar sesión",
+    "login": "Iniciar sesión",
+    "register": "Registrarse",
+    "new": "Nuevo",
+    "add": "Agregar"
+  },
+  "navigation": {
+    "home": "Inicio",
+    "dashboard": "Panel",
+    "profile": "Perfil",
+    "settings": "Configuración",
+    "pensation": "Pensation",
+    "notifications": "Notificaciones",
+    "admin": "Administración",
+    "nfc": "NFC",
+    "contacts": "Contactos",
+    "events": "Eventos",
+    "network": "Red"
+  },
+  "auth": {
+    "login": {
+      "title": "Iniciar Sesión",
+      "subtitle": "Ingresa a tu cuenta",
+      "email": "Correo electrónico",
+      "password": "Contraseña",
+      "rememberMe": "Recordarme",
+      "forgotPassword": "¿Olvidaste tu contraseña?",
+      "signIn": "Iniciar sesión",
+      "noAccount": "¿No tienes cuenta?",
+      "createAccount": "Crear cuenta",
+      "invalidCredentials": "Credenciales inválidas",
+      "loginSuccess": "Inicio de sesión exitoso"
+    },
+    "register": {
+      "title": "Únete a World Talents",
+      "subtitle": "Únete a World Talents",
+      "firstName": "Nombre",
+      "lastName": "Apellido",
+      "email": "Correo electrónico",
+      "password": "Contraseña",
+      "confirmPassword": "Confirmar contraseña",
+      "country": "País",
+      "phoneNumber": "Número de teléfono",
+      "phoneOptional": "Número de teléfono (Opcional)",
+      "acceptTerms": "Acepto los términos y condiciones",
+      "createAccount": "Crear cuenta",
+      "creating": "Creando cuenta...",
+      "alreadyHaveAccount": "¿Ya tienes cuenta?",
+      "signIn": "Iniciar sesión",
+      "registrationSuccess": "Registro exitoso",
+      "passwordMismatch": "Las contraseñas no coinciden",
+      "pensationSetup": "Configuración de Dispositivo Pensation",
+      "createAccountToLink": "Crea tu cuenta para vincular el dispositivo",
+      "success": "¡Cuenta creada exitosamente!",
+      "successWithPensation": "¡Cuenta creada y dispositivo Pensation vinculado!",
+      "errorLinkingPensation": "Cuenta creada exitosamente, pero falló la vinculación del dispositivo Pensation"
+    },
+    "validation": {
+      "required": "Este campo es requerido",
+      "emailInvalid": "Correo electrónico inválido",
+      "passwordMin": "La contraseña debe tener al menos 6 caracteres",
+      "phoneInvalid": "Número de teléfono inválido",
+      "firstNameMin": "El nombre debe tener al menos 2 caracteres",
+      "lastNameMin": "El apellido debe tener al menos 2 caracteres",
+      "passwordPattern": "La contraseña debe contener al menos una letra y un número",
+      "passwordMatch": "Las contraseñas deben coincidir",
+      "confirmPasswordRequired": "Por favor confirma tu contraseña",
+      "countryRequired": "El país es requerido cuando se proporciona número de teléfono"
+    }
+  },
+  "dashboard": {
+    "title": "Panel de Control",
+    "welcome": "Bienvenido de vuelta",
+    "welcomeBack": "¡Bienvenido de vuelta, {{name}}!",
+    "subtitle": "Aquí está lo que está pasando con tu actividad de networking",
+    "loading": "Cargando tu panel...",
+    "loadError": "Error al cargar los datos del panel",
+    "defaultTitle": "Profesional",
+    "deviceConnected": "Dispositivo Conectado",
+    "noDeviceLinked": "Sin Dispositivo Vinculado",
+    "manageDevice": "Gestionar Dispositivo",
+    "viewDeviceInfo": "Ver Información del Dispositivo",
+    "overview": "Resumen",
+    "stats": {
+      "connections": "Conexiones",
+      "interactions": "Interacciones",
+      "profileViews": "Vistas del perfil",
+      "notifications": "Notificaciones",
+      "events": "Eventos",
+      "nfc_scans": "Escaneos NFC"
+    },
+    "recentNotifications": "Notificaciones Recientes",
+    "recentInteractions": "Interacciones Recientes",
+    "quickActions": "Acciones Rápidas",
+    "viewAll": "Ver todo",
+    "noNotifications": "Aún no tienes notificaciones. ¡Comienza a hacer networking para ver actualizaciones aquí!",
+    "noInteractions": "No hay interacciones recientes. ¡Usa tu dispositivo Pensation para comenzar a hacer networking!",
+    "interactions": {
+      "contactExchanged": "Contacto intercambiado",
+      "viewedProfile": "Perfil visto",
+      "connectedViaPensation": "Conectado vía Pensation"
+    },
+    "actions": {
+      "editProfile": "Editar Perfil",
+      "manageDevice": "Gestionar Dispositivo",
+      "notifications": "Notificaciones",
+      "connectionRequests": "Solicitudes de Conexión"
+    },
+    "recent_activity": "Actividad Reciente",
+    "no_activity": "No hay actividad reciente"
+  },
+  "profile": {
+    "title": "Perfil",
+    "editProfile": "Editar Perfil",
+    "saveChanges": "Guardar Cambios",
+    "loadError": "Error al cargar el perfil",
+    "updateSuccess": "Perfil actualizado exitosamente",
+    "updateError": "Error al actualizar el perfil",
+    "addSkillError": "Error al agregar habilidad",
+    "removeSkillError": "Error al eliminar habilidad",
+    "addInterestError": "Error al agregar interés",
+    "removeInterestError": "Error al eliminar interés",
+    "notFound": "Perfil no encontrado",
+    "noTitleSet": "Sin título establecido",
+    "noCompanySet": "Sin empresa establecida",
+    "noLocationSet": "Sin ubicación establecida",
+    "noPhoneSet": "Sin teléfono establecido",
+    "noWebsiteSet": "Sin sitio web establecido",
+    "noBioAdded": "Aún no se ha agregado biografía.",
+    "addSkillPlaceholder": "Agregar una habilidad",
+    "addInterestPlaceholder": "Agregar un interés",
+    "pensationDevice": "Dispositivo Pensation",
+    "deviceId": "ID de Dispositivo",
+    "basic_info": "Información Básica",
+    "contact_info": "Información de Contacto",
+    "professional_info": "Información Profesional",
+    "social_links": "Redes Sociales",
+    "socialLinks": "Enlaces Sociales",
+    "pensation_info": "Información de Pensation",
+    "profile_picture": "Foto de Perfil",
+    "upload_picture": "Subir Foto",
+    "change_picture": "Cambiar Foto",
+    "remove_picture": "Eliminar Foto",
+    "first_name": "Nombre",
+    "lastName": "Apellido",
+    "email": "Correo Electrónico",
+    "phone": "Teléfono",
+    "country": "País",
+    "title": "Cargo",
+    "company": "Empresa",
+    "industry": "Industria",
+    "bio": "Biografía",
+    "website": "Sitio Web",
+    "linkedin": "LinkedIn",
+    "twitter": "Twitter",
+    "instagram": "Instagram",
+    "skills": "Habilidades",
+    "interests": "Intereses",
+    "location": "Ubicación",
+    "tabs": {
+      "about": "Acerca de",
+      "skillsInterests": "Habilidades e Intereses",
+      "pensation": "Pensation",
+      "activity": "Actividad"
+    },
+    "pensation_id": "ID de Pensation",
+    "profile_updated": "Perfil actualizado exitosamente",
+    "upload_success": "Foto subida exitosamente",
+    "upload_error": "Error al subir la foto"
+  },
+  "pensation": {
+    "title": "Pensation NFC",
+    "deviceManagement": "Gestión de Dispositivo Pensation",
+    "networkingStats": "Estadísticas de Networking",
+    "deviceWelcome": "📱 ¡Bienvenido de vuelta! Tu dispositivo {{deviceId}} está listo.",
+    "testSuccess": "✅ ¡Prueba de dispositivo exitosa! Tu Pensation está funcionando correctamente.",
+    "unlinkConfirm": "¿Estás seguro de que quieres desvincular este dispositivo?",
+    "unlinkSuccess": "📱 Dispositivo desvinculado exitosamente",
+    "unlinkError": "Error al desvincular el dispositivo",
+    "linkDeviceToSeeStats": "Vincula un dispositivo para ver tus estadísticas de networking",
+    "viewDetailedAnalytics": "Ver Analíticas Detalladas",
+    "stats": {
+      "totalInteractions": "Interacciones Totales",
+      "contactsExchanged": "Contactos Intercambiados",
+      "eventsAttended": "Eventos Asistidos",
+      "profileShares": "Perfiles Compartidos"
+    },
+    "features": {
+      "title": "Características de Pensation",
+      "contactExchange": {
+        "title": "Intercambio de Contactos",
+        "description": "Comparte información de contacto instantáneamente con un simple toque"
+      },
+      "profileSharing": {
+        "title": "Compartir Perfil",
+        "description": "Comparte tu perfil profesional rápidamente"
+      },
+      "eventCheckin": {
+        "title": "Check-in en Eventos",
+        "description": "Registro automático en eventos de networking"
+      },
+      "analytics": {
+        "title": "Analíticas",
+        "description": "Rastrea tu crecimiento en networking"
+      }
+    },
+    "instructions": {
+      "title": "Cómo usar tu dispositivo Pensation:",
+      "step1": "Vincula tu dispositivo Pensation usando la página de configuración",
+      "step2": "Habilita NFC en tu smartphone",
+      "step3": "Toca tu dispositivo en el teléfono de otro usuario para intercambiar contactos",
+      "step4": "Úsalo en eventos para check-ins rápidos y networking"
+    },
+    "setup": "Configuración",
+    "device_setup": "Configuración del Dispositivo",
+    "scan_device": "Escanear Dispositivo",
+    "device_id": "ID del Dispositivo",
+    "device_status": "Estado del Dispositivo",
+    "active": "Activo",
+    "inactive": "Inactivo",
+    "disabled": "Deshabilitado",
+    "available": "Disponible",
+    "assigned": "Asignado",
+    "setup_complete": "Configuración Completa",
+    "setup_instructions": "Instrucciones de Configuración",
+    "scan_instructions": "Acerca tu dispositivo NFC al teléfono para configurarlo",
+    "device_not_found": "Dispositivo no encontrado",
+    "device_already_assigned": "Este dispositivo ya está asignado",
+    "setup_success": "Dispositivo configurado exitosamente",
+    "setup_error": "Error en la configuración del dispositivo"
+  },
+  "settings": {
+    "title": "Configuración",
+    "general": "General",
+    "privacy": "Privacidad",
+    "notifications": "Notificaciones",
+    "account": "Cuenta",
+    "language": "Idioma",
+    "theme": "Tema",
+    "dark_mode": "Modo Oscuro",
+    "light_mode": "Modo Claro",
+    "spanish": "Español",
+    "english": "Inglés",
+    "email_notifications": "Notificaciones por Email",
+    "push_notifications": "Notificaciones Push",
+    "marketing_emails": "Emails de Marketing",
+    "change_password": "Cambiar Contraseña",
+    "current_password": "Contraseña Actual",
+    "new_password": "Nueva Contraseña",
+    "confirm_new_password": "Confirmar Nueva Contraseña",
+    "update_password": "Actualizar Contraseña",
+    "password_updated": "Contraseña actualizada exitosamente",
+    "delete_account": "Eliminar Cuenta",
+    "delete_account_warning": "Esta acción no se puede deshacer",
+    "settings_saved": "Configuración guardada exitosamente"
+  },
+  "notifications": {
+    "title": "Notificaciones",
+    "all": "Todas",
+    "unread": "No leídas",
+    "read": "Leídas",
+    "mark_as_read": "Marcar como leída",
+    "mark_as_unread": "Marcar como no leída",
+    "mark_all_read": "Marcar todas como leídas",
+    "clear_all": "Limpiar todas",
+    "no_notifications": "No hay notificaciones",
+    "new_connection": "Nueva conexión",
+    "profile_view": "Vista de perfil",
+    "event_invitation": "Invitación a evento",
+    "system_update": "Actualización del sistema",
+    "device_activity": "Actividad del dispositivo"
+  },
+  "admin": {
+    "title": "Administración",
+    "dashboard": "Panel de Admin",
+    "users": "Usuarios",
+    "devices": "Dispositivos",
+    "templates": "Plantillas",
+    "analytics": "Analíticas",
+    "system": "Sistema",
+    "nfc_management": "Gestión NFC",
+    "user_management": "Gestión de Usuarios",
+    "device_management": "Gestión de Dispositivos",
+    "export_data": "Exportar Datos",
+    "import_data": "Importar Datos",
+    "generate_devices": "Generar Dispositivos",
+    "bulk_actions": "Acciones Masivas",
+    "device_count": "Cantidad de Dispositivos",
+    "device_type": "Tipo de Dispositivo",
+    "batch_id": "ID de Lote",
+    "professional": "Profesional",
+    "personal": "Personal",
+    "enterprise": "Empresarial",
+    "generate": "Generar",
+    "devices_generated": "Dispositivos generados exitosamente",
+    "export_csv": "Exportar CSV",
+    "export_success": "Exportación exitosa",
+    "bulk_update": "Actualización Masiva",
+    "enable_devices": "Habilitar Dispositivos",
+    "disable_devices": "Deshabilitar Dispositivos",
+    "delete_devices": "Eliminar Dispositivos",
+    "bulk_success": "Operación masiva exitosa"
+  },
+  "home": {
+    "hero": {
+      "title": "Conecta. Colabora. Crece.",
+      "subtitle": "La plataforma de networking para profesionales talentosos",
+      "cta": "Comenzar Ahora",
+      "learn_more": "Saber Más"
+    },
+    "features": {
+      "nfc": {
+        "title": "Tecnología NFC",
+        "description": "Comparte tu información de contacto al instante"
+      },
+      "networking": {
+        "title": "Networking Inteligente",
+        "description": "Conecta con profesionales afines"
+      },
+      "analytics": {
+        "title": "Analíticas Avanzadas",
+        "description": "Rastrea el impacto de tus conexiones"
+      }
+    },
+    "testimonials": {
+      "title": "Lo que dicen nuestros usuarios",
+      "subtitle": "Historias de éxito de nuestra comunidad"
+    },
+    "cta": {
+      "title": "¿Listo para ampliar tu red?",
+      "subtitle": "Únete a miles de profesionales que ya están conectando",
+      "button": "Crear Cuenta Gratuita"
+    }
+  },
+  "errors": {
+    "404": {
+      "title": "Página no encontrada",
+      "message": "La página que buscas no existe",
+      "back_home": "Volver al inicio"
+    },
+    "500": {
+      "title": "Error del servidor",
+      "message": "Algo salió mal en nuestros servidores",
+      "try_again": "Intentar de nuevo"
+    },
+    "network": {
+      "title": "Error de conexión",
+      "message": "No se pudo conectar al servidor",
+      "check_connection": "Verifica tu conexión a internet"
+    },
+    "unauthorized": {
+      "title": "No autorizado",
+      "message": "No tienes permisos para acceder a esta página",
+      "login_required": "Iniciar sesión requerido"
+    }
+  },
+  "dates": {
+    "today": "Hoy",
+    "yesterday": "Ayer",
+    "this_week": "Esta semana",
+    "last_week": "Semana pasada",
+    "this_month": "Este mes",
+    "last_month": "Mes pasado",
+    "this_year": "Este año",
+    "last_year": "Año pasado"
+  }
+}

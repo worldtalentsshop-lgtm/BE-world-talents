@@ -35,7 +35,6 @@ import {
   Edit as EditIcon,
   Delete as DeleteIcon,
   ExpandMore as ExpandMoreIcon,
-  Palette as PaletteIcon,
   Web as WebIcon,
   Image as ImageIcon
 } from '@mui/icons-material';
@@ -161,6 +160,8 @@ const BatchTemplateManager = () => {
     }
   };
 
+  // Función handleColorChange comentada - ya no se usa después de ocultar edición de estilos
+  /*
   const handleColorChange = (colorKey, value) => {
     setFormData(prev => ({
       ...prev,
@@ -170,6 +171,7 @@ const BatchTemplateManager = () => {
       }
     }));
   };
+  */
 
   if (loading) return <Box display="flex" justifyContent="center" p={3}><CircularProgress /></Box>;
 
@@ -395,7 +397,8 @@ const BatchTemplateManager = () => {
                 </AccordionDetails>
               </Accordion>
             </Grid>
-            {/* Color Palette Section */}
+            {/* Color Palette Section - OCULTO POR REQUERIMIENTO */}
+            {/* 
             <Grid item xs={12}>
               <Accordion>
                 <AccordionSummary expandIcon={<ExpandMoreIcon />}>
@@ -429,6 +432,7 @@ const BatchTemplateManager = () => {
                 </AccordionDetails>
               </Accordion>
             </Grid>
+            */}
 
             {/* Advanced Settings */}
             <Grid item xs={12}>
@@ -436,6 +440,9 @@ const BatchTemplateManager = () => {
                 Configuración Avanzada
               </Typography>
             </Grid>
+            
+            {/* CSS Personalizado - OCULTO POR REQUERIMIENTO */}
+            {/* 
             <Grid item xs={12}>
               <TextField
                 label="CSS Personalizado"
@@ -447,6 +454,8 @@ const BatchTemplateManager = () => {
                 placeholder=".mi-clase { color: red; }"
               />
             </Grid>
+            */}
+            
             <Grid item xs={12} sm={6}>
               <FormControlLabel
                 control={

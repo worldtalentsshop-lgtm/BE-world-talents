@@ -19,7 +19,10 @@
     "react-hot-toast": "^2.4.1",
     "react-query": "^3.39.3",
     "js-cookie": "^3.0.5",
-    "web-vitals": "^3.5.0"
+    "web-vitals": "^3.5.0",
+    "react-i18next": "^13.5.0",
+    "i18next": "^23.7.8",
+    "i18next-browser-languagedetector": "^7.2.0"
   },
   "devDependencies": {
     "@testing-library/react": "^14.1.2",

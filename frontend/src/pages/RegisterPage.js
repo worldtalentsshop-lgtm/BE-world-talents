@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
+import { useTranslation } from 'react-i18next';
 import { Formik, Form } from 'formik';
 import * as Yup from 'yup';
 import {
@@ -31,34 +32,8 @@ import SocialLogin from '../components/auth/SocialLogin';
 import toast from 'react-hot-toast';
 import { getErrorMessage } from '../utils/errorUtils';
 
-const validationSchema = Yup.object({
-  firstName: Yup.string()
-    .min(2, 'First name must be at least 2 characters')
-    .required('First name is required'),
-  lastName: Yup.string()
-    .min(2, 'Last name must be at least 2 characters')
-    .required('Last name is required'),
-  email: Yup.string()
-    .email('Invalid email address')
-    .required('Email is required'),
-  phoneNumber: Yup.string()
-    .optional(),
-  country: Yup.string()
-    .when('phoneNumber', {
-      is: (phoneNumber) => phoneNumber && phoneNumber.trim() !== '',
-      then: (schema) => schema.required('Country is required when phone number is provided'),
-      otherwise: (schema) => schema.optional()
-    }),
-  password: Yup.string()
-    .min(6, 'Password must be at least 6 characters')
-    .matches(/^(?=.*[A-Za-z])(?=.*\d)/, 'Password must contain at least one letter and one number')
-    .required('Password is required'),
-  confirmPassword: Yup.string()
-    .oneOf([Yup.ref('password'), null], 'Passwords must match')
-    .required('Please confirm your password'),
-});
-
 const RegisterPage = () => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -68,6 +43,34 @@ const RegisterPage = () => {
   const [phoneValidation, setPhoneValidation] = React.useState(null);
 
   const fromPensation = searchParams.get('from') === 'pensation';
+
+  // Schema de validación dinámico con traducciones
+  const validationSchema = Yup.object({
+    firstName: Yup.string()
+      .min(2, t('auth.validation.firstNameMin'))
+      .required(t('auth.validation.required')),
+    lastName: Yup.string()
+      .min(2, t('auth.validation.lastNameMin'))
+      .required(t('auth.validation.required')),
+    email: Yup.string()
+      .email(t('auth.validation.emailInvalid'))
+      .required(t('auth.validation.required')),
+    phoneNumber: Yup.string()
+      .optional(),
+    country: Yup.string()
+      .when('phoneNumber', {
+        is: (phoneNumber) => phoneNumber && phoneNumber.trim() !== '',
+        then: (schema) => schema.required(t('auth.validation.countryRequired')),
+        otherwise: (schema) => schema.optional()
+      }),
+    password: Yup.string()
+      .min(6, t('auth.validation.passwordMin'))
+      .matches(/^(?=.*[A-Za-z])(?=.*\d)/, t('auth.validation.passwordPattern'))
+      .required(t('auth.validation.required')),
+    confirmPassword: Yup.string()
+      .oneOf([Yup.ref('password'), null], t('auth.validation.passwordMatch'))
+      .required(t('auth.validation.confirmPasswordRequired')),
+  });
 
   React.useEffect(() => {
     dispatch(clearError());
@@ -94,15 +97,15 @@ const RegisterPage = () => {
           await pensationService.linkPensation(pendingPensationId, pendingPensationType);
           localStorage.removeItem('pendingPensationId');
           localStorage.removeItem('pendingPensationType');
-          toast.success('Account created and Pensation device linked!');
+          toast.success(t('auth.register.successWithPensation'));
           navigate('/pensation');
         } catch (error) {
           console.error('Error linking Pensation after registration:', error);
-          toast.error('Account created successfully, but failed to link Pensation device');
+          toast.error(t('auth.register.errorLinkingPensation'));
           navigate('/dashboard');
         }
       } else {
-        toast.success('Account created successfully!');
+        toast.success(t('auth.register.success'));
         navigate('/dashboard');
       }
     }
@@ -129,7 +132,7 @@ const RegisterPage = () => {
           }}
         >
           <Typography component="h1" variant="h4" sx={{ mb: 3, fontWeight: 700 }}>
-            Join World Talents
+            {t('auth.register.title')}
           </Typography>
           
           {fromPensation && (
@@ -139,8 +142,8 @@ const RegisterPage = () => {
               sx={{ width: '100%', mb: 2 }}
             >
               <Typography variant="body2">
-                <strong>Pensation Device Setup</strong><br />
-                Create your account to link device: {localStorage.getItem('pendingPensationId')}
+                <strong>{t('auth.register.pensationSetup')}</strong><br />
+                {t('auth.register.createAccountToLink')}: {localStorage.getItem('pendingPensationId')}
               </Typography>
             </Alert>
           )}
@@ -172,7 +175,7 @@ const RegisterPage = () => {
                     <TextField
                       fullWidth
                       name="firstName"
-                      label="First Name"
+                      label={t('auth.register.firstName')}
                       value={values.firstName}
                       onChange={handleChange}
                       onBlur={handleBlur}
@@ -191,7 +194,7 @@ const RegisterPage = () => {
                     <TextField
                       fullWidth
                       name="lastName"
-                      label="Last Name"
+                      label={t('auth.register.lastName')}
                       value={values.lastName}
                       onChange={handleChange}
                       onBlur={handleBlur}
@@ -210,7 +213,7 @@ const RegisterPage = () => {
                     <TextField
                       fullWidth
                       name="email"
-                      label="Email Address"
+                      label={t('auth.register.email')}
                       type="email"
                       value={values.email}
                       onChange={handleChange}
@@ -241,14 +244,14 @@ const RegisterPage = () => {
                       }}
                       error={touched.phoneNumber && !!errors.phoneNumber}
                       helperText={touched.phoneNumber && errors.phoneNumber}
-                      label="Phone Number (Optional)"
+                      label={t('auth.register.phoneOptional')}
                     />
                   </Grid>
                   <Grid item xs={12}>
                     <TextField
                       fullWidth
                       name="password"
-                      label="Password"
+                      label={t('auth.register.password')}
                       type={showPassword ? 'text' : 'password'}
                       value={values.password}
                       onChange={handleChange}
@@ -278,7 +281,7 @@ const RegisterPage = () => {
                     <TextField
                       fullWidth
                       name="confirmPassword"
-                      label="Confirm Password"
+                      label={t('auth.register.confirmPassword')}
                       type={showConfirmPassword ? 'text' : 'password'}
                       value={values.confirmPassword}
                       onChange={handleChange}
@@ -312,7 +315,7 @@ const RegisterPage = () => {
                   disabled={isLoading}
                   sx={{ mt: 3, mb: 2, py: 1.5 }}
                 >
-                  {isLoading ? 'Creating Account...' : 'Create Account'}
+                  {isLoading ? t('auth.register.creating') : t('auth.register.createAccount')}
                 </Button>
                 
                 {/* Social Login Integration */}
@@ -321,10 +324,10 @@ const RegisterPage = () => {
                 <Divider sx={{ my: 2 }} />
                 <Box sx={{ textAlign: 'center' }}>
                   <Typography variant="body2">
-                    Already have an account?{' '}
+                    {t('auth.register.alreadyHaveAccount')}{' '}
                     <Link to="/login" style={{ textDecoration: 'none' }}>
                       <Typography component="span" variant="body2" color="primary">
-                        Sign in
+                        {t('auth.register.signIn')}
                       </Typography>
                     </Link>
                   </Typography>
