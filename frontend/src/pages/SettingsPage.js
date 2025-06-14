@@ -65,9 +65,17 @@ const SettingsPage = () => {
     setFormData(prev => ({ ...prev, [field]: e.target.value }));
   }, []);
 
-  // Optimizar handlers de password con useCallback
-  const handlePasswordChange = useCallback((field) => (e) => {
-    setPasswordData(prev => ({ ...prev, [field]: e.target.value }));
+  // Optimizar handlers de password con useCallback - versión específica para cada campo
+  const handleCurrentPasswordChange = useCallback((e) => {
+    setPasswordData(prev => ({ ...prev, currentPassword: e.target.value }));
+  }, []);
+
+  const handleNewPasswordChange = useCallback((e) => {
+    setPasswordData(prev => ({ ...prev, newPassword: e.target.value }));
+  }, []);
+
+  const handleConfirmPasswordChange = useCallback((e) => {
+    setPasswordData(prev => ({ ...prev, confirmPassword: e.target.value }));
   }, []);
 
   // Optimizar handlers de notificaciones con useCallback
@@ -234,7 +242,8 @@ const SettingsPage = () => {
                   type="password"
                   label="Current Password"
                   value={passwordData.currentPassword}
-                  onChange={handlePasswordChange('currentPassword')}
+                  onChange={handleCurrentPasswordChange}
+                  autoComplete="current-password"
                 />
               </Grid>
               <Grid item xs={12}>
@@ -243,7 +252,8 @@ const SettingsPage = () => {
                   type="password"
                   label="New Password"
                   value={passwordData.newPassword}
-                  onChange={handlePasswordChange('newPassword')}
+                  onChange={handleNewPasswordChange}
+                  autoComplete="new-password"
                 />
               </Grid>
               <Grid item xs={12}>
@@ -252,7 +262,8 @@ const SettingsPage = () => {
                   type="password"
                   label="Confirm New Password"
                   value={passwordData.confirmPassword}
-                  onChange={handlePasswordChange('confirmPassword')}
+                  onChange={handleConfirmPasswordChange}
+                  autoComplete="new-password"
                 />
               </Grid>
               <Grid item xs={12}>
