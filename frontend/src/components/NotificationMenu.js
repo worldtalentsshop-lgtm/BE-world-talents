@@ -25,6 +25,7 @@ import {
 } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
 import { useNotifications } from '../contexts/NotificationContext';
+import { API_URL } from '../config/api';
 import toast from 'react-hot-toast';
 
 const NotificationMenu = () => {
@@ -55,7 +56,7 @@ const NotificationMenu = () => {
 
   const handleConnectionAction = async (notificationId, action) => {
     try {
-      const response = await fetch(`http://localhost:3001/api/notifications/${notificationId}/connection-action`, {
+      const response = await fetch(`${API_URL}/notifications/${notificationId}/connection-action`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

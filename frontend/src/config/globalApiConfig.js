@@ -93,7 +93,7 @@ export const DEFAULT_HEADERS = {
 
 // Log de configuración en desarrollo
 if (IS_DEVELOPMENT) {
-  console.log('🔧 API Configuration:', {
+  console.log('🔧 Global API Configuration:', {
     API_BASE_URL,
     API_URL,
     WEBSOCKET_URL,

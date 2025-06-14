@@ -216,7 +216,7 @@ const ProfilePage = () => {
   }, [currentUser.id, fetchProfile]);
 
   const handleAddSkill = useCallback(async () => {
-    if (!skillInput.trim()) return;
+    if (!skillInput.trim() || !profile) return;
     
     try {
       const updatedSkills = [...(profile.skills || []), skillInput];
@@ -225,19 +225,21 @@ const ProfilePage = () => {
     } catch (error) {
       toast.error('Failed to add skill');
     }
-  }, [skillInput, profile.skills, handleUpdateProfile]);
+  }, [skillInput, profile?.skills, handleUpdateProfile]);
 
   const handleRemoveSkill = useCallback(async (skill) => {
+    if (!profile?.skills) return;
+    
     try {
       const updatedSkills = profile.skills.filter(s => s !== skill);
       await handleUpdateProfile({ skills: updatedSkills });
     } catch (error) {
       toast.error('Failed to remove skill');
     }
-  }, [profile.skills, handleUpdateProfile]);
+  }, [profile?.skills, handleUpdateProfile]);
 
   const handleAddInterest = useCallback(async () => {
-    if (!interestInput.trim()) return;
+    if (!interestInput.trim() || !profile) return;
     
     try {
       const updatedInterests = [...(profile.interests || []), interestInput];
@@ -246,16 +248,18 @@ const ProfilePage = () => {
     } catch (error) {
       toast.error('Failed to add interest');
     }
-  }, [interestInput, profile.interests, handleUpdateProfile]);
+  }, [interestInput, profile?.interests, handleUpdateProfile]);
 
   const handleRemoveInterest = useCallback(async (interest) => {
+    if (!profile?.interests) return;
+    
     try {
       const updatedInterests = profile.interests.filter(i => i !== interest);
       await handleUpdateProfile({ interests: updatedInterests });
     } catch (error) {
       toast.error('Failed to remove interest');
     }
-  }, [profile.interests, handleUpdateProfile]);
+  }, [profile?.interests, handleUpdateProfile]);
 
   const handlePictureUpdate = useCallback((updatedProfile) => {
     setProfile(updatedProfile);
@@ -296,7 +300,9 @@ const ProfilePage = () => {
 
   // Memoizar chips para evitar re-renders innecesarios
   const skillChips = useMemo(() => {
-    return profile?.skills?.map((skill, index) => (
+    if (!profile?.skills) return [];
+    
+    return profile.skills.map((skill, index) => (
       <Chip
         key={`skill-${index}-${skill}`}
         label={skill}
@@ -307,7 +313,9 @@ const ProfilePage = () => {
   }, [profile?.skills, isOwnProfile, handleRemoveSkill]);
 
   const interestChips = useMemo(() => {
-    return profile?.interests?.map((interest, index) => (
+    if (!profile?.interests) return [];
+    
+    return profile.interests.map((interest, index) => (
       <Chip
         key={`interest-${index}-${interest}`}
         label={interest}
@@ -319,6 +327,10 @@ const ProfilePage = () => {
 
   if (loading) {
     return <Container>Loading...</Container>;
+  }
+
+  if (!profile) {
+    return <Container>Profile not found</Container>;
   }
 
   return (

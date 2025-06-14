@@ -24,6 +24,7 @@ import {
   Notifications
 } from '@mui/icons-material';
 import { useNotifications } from '../contexts/NotificationContext';
+import { API_URL } from '../config/api';
 import toast from 'react-hot-toast';
 
 const NotificationsPage = () => {
@@ -43,7 +44,7 @@ const NotificationsPage = () => {
 
   const fetchAllNotifications = async () => {
     try {
-      const response = await fetch('http://localhost:3001/api/notifications?limit=50', {
+      const response = await fetch(`${API_URL}/notifications?limit=50`, {
         headers: {
           'Authorization': `Bearer ${localStorage.getItem('token')}`
         }
@@ -80,7 +81,7 @@ const NotificationsPage = () => {
 
   const handleMarkAllAsRead = async () => {
     try {
-      const response = await fetch('http://localhost:3001/api/notifications/read-all', {
+      const response = await fetch(`${API_URL}/notifications/read-all`, {
         method: 'PUT',
         headers: {
           'Authorization': `Bearer ${localStorage.getItem('token')}`
@@ -100,7 +101,7 @@ const NotificationsPage = () => {
 
   const handleConnectionAction = async (notificationId, action) => {
     try {
-      const response = await fetch(`http://localhost:3001/api/notifications/${notificationId}/connection-action`, {
+      const response = await fetch(`${API_URL}/notifications/${notificationId}/connection-action`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

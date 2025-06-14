@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { API_URL } from '../config/api';
 import {
   Box,
   Typography,
@@ -35,7 +36,7 @@ const PublicProfileCard = ({ user, pensationId, isAuthenticated, currentUser }) 
     try {
       const userId = user.externalId || user.id; // Preferir external_id
       console.log('🔍 Fetching public profile for user:', userId);
-      const response = await fetch(`http://localhost:3001/api/profiles/${userId}`);
+      const response = await fetch(`${API_URL}/profiles/${userId}`);
       if (response.ok) {
         const data = await response.json();
         console.log('👤 Public profile data:', data.data);
@@ -59,7 +60,7 @@ const PublicProfileCard = ({ user, pensationId, isAuthenticated, currentUser }) 
     
     try {
       // Send connection request via API
-      const response = await fetch('http://localhost:3001/api/contacts/request', {
+      const response = await fetch(`${API_URL}/contacts/request`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

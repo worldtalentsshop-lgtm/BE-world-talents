@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams, useNavigate, useParams } from 'react-router-dom';
 import { API_ENDPOINTS } from '../config/globalApiConfig';
+import { API_BASE_URL, API_URL } from '../config/api';
 import {
   Container,
   Paper,
@@ -116,8 +117,8 @@ const CleanPensationSetupPage = () => {
   const checkPensationStatus = async () => {
     try {
       setLoading(true);
-      // Use hardcoded URL for NFC endpoints
-      const response = await fetch(`http://localhost:3001/nfc/api/${pensationId}`);
+      // Use environment variable for NFC endpoints
+      const response = await fetch(`${API_BASE_URL}/nfc/api/${pensationId}`);
       
       if (!response.ok) {
         throw new Error(`HTTP ${response.status}: ${response.statusText}`);
@@ -185,7 +186,7 @@ const CleanPensationSetupPage = () => {
       setLoading(true);
 
       const token = localStorage.getItem('token');
-      const response = await fetch(`http://localhost:3001/api/pensation/link`, {
+      const response = await fetch(`${API_URL}/pensation/link`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

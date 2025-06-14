@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
+import { API_BASE_URL } from '../config/api';
 import {
   Container,
   Paper,
@@ -34,6 +35,7 @@ import {
 import pensationService from '../services/pensationService';
 import { checkAuth, logout } from '../store/slices/authSlice';
 import toast from 'react-hot-toast';
+
 const PensationSetupPage = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -91,7 +93,7 @@ const PensationSetupPage = () => {
   const checkPensationStatus = async () => {
     try {
       setLoading(true);
-      const response = await fetch(`http://localhost:3001/nfc/api/${pensationId}`);
+      const response = await fetch(`${API_BASE_URL}/nfc/api/${pensationId}`);
       const data = await response.json();
       
       setPensationInfo(data.data);

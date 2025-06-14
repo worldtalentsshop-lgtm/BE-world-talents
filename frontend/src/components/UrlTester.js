@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { API_URL } from '../config/api';
 
 const UrlTester = () => {
   const [results, setResults] = useState([]);
@@ -9,12 +10,12 @@ const UrlTester = () => {
     const testCases = [
       {
         name: 'Templates Endpoint',
-        url: 'http://localhost:3001/api/admin/templates?isActive=true',
+        url: `${API_URL}/admin/templates?isActive=true`,
         expectedStatus: [401, 200] // 401 sin token, 200 con token
       },
       {
         name: 'Device Template Endpoint', 
-        url: 'http://localhost:3001/api/admin/templates/device/TEST-123',
+        url: `${API_URL}/admin/templates/device/TEST-123`,
         expectedStatus: [401, 200, 404]
       }
     ];

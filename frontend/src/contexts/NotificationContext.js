@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { useSelector } from 'react-redux';
+import { API_URL } from '../config/api';
 
 const NotificationContext = createContext();
 
@@ -23,7 +24,7 @@ export const NotificationProvider = ({ children }) => {
     
     try {
       setLoading(true);
-      const response = await fetch(`http://localhost:3001/api/notifications?limit=${limit}`, {
+      const response = await fetch(`${API_URL}/notifications?limit=${limit}`, {
         headers: {
           'Authorization': `Bearer ${localStorage.getItem('token')}`
         }
@@ -45,7 +46,7 @@ export const NotificationProvider = ({ children }) => {
     if (!isAuthenticated) return;
     
     try {
-      const response = await fetch('http://localhost:3001/api/dashboard/unread-count', {
+      const response = await fetch(`${API_URL}/dashboard/unread-count`, {
         headers: {
           'Authorization': `Bearer ${localStorage.getItem('token')}`
         }
@@ -63,7 +64,7 @@ export const NotificationProvider = ({ children }) => {
   // Mark notification as read
   const markAsRead = async (notificationId) => {
     try {
-      const response = await fetch(`http://localhost:3001/api/notifications/${notificationId}/read`, {
+      const response = await fetch(`${API_URL}/notifications/${notificationId}/read`, {
         method: 'PUT',
         headers: {
           'Authorization': `Bearer ${localStorage.getItem('token')}`

@@ -14,6 +14,7 @@ import {
 import { useDispatch } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { login } from '../../store/slices/authSlice';
+import { API_BASE_URL } from '../../config/api';
 import api from '../../services/api';
 import toast from 'react-hot-toast';
 
@@ -32,7 +33,7 @@ const SocialLogin = ({ mode = 'login' }) => { // mode: 'login' or 'register'
     
     try {
       // Open Google OAuth popup
-      const googleAuthUrl = `${process.env.REACT_APP_API_BASE_URL || 'http://localhost:3001'}/api/auth/google`;
+      const googleAuthUrl = `${API_BASE_URL}/api/auth/google`;
       const popup = window.open(
         googleAuthUrl,
         'google-login',
@@ -41,7 +42,7 @@ const SocialLogin = ({ mode = 'login' }) => { // mode: 'login' or 'register'
 
       // Listen for message from popup
       const messageListener = (event) => {
-        if (event.origin !== (process.env.REACT_APP_API_BASE_URL || 'http://localhost:3001')) {
+        if (event.origin !== API_BASE_URL) {
           return;
         }
 
@@ -157,7 +158,7 @@ const SocialLogin = ({ mode = 'login' }) => { // mode: 'login' or 'register'
     
     try {
       // Instagram Basic Display API requires Facebook Login
-      const instagramAuthUrl = `${process.env.REACT_APP_API_BASE_URL || 'http://localhost:3001'}/api/auth/instagram`;
+      const instagramAuthUrl = `${API_BASE_URL}/api/auth/instagram`;
       const popup = window.open(
         instagramAuthUrl,
         'instagram-login',
@@ -166,7 +167,7 @@ const SocialLogin = ({ mode = 'login' }) => { // mode: 'login' or 'register'
 
       // Listen for message from popup
       const messageListener = (event) => {
-        if (event.origin !== (process.env.REACT_APP_API_BASE_URL || 'http://localhost:3001')) {
+        if (event.origin !== API_BASE_URL) {
           return;
         }
 

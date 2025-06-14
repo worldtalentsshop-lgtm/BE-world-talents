@@ -1,4 +1,5 @@
 import api from './api';
+import { API_BASE_URL } from '../config/api';
 
 const profileService = {
   getProfile: (userId) => {
@@ -50,8 +51,8 @@ const profileService = {
       return filename;
     }
     
-    // Otherwise, construct URL (legacy support)
-    return `http://localhost:3001/uploads/profile-pictures/${filename}`;
+    // Use environment variable for API base URL
+    return `${API_BASE_URL}/uploads/profile-pictures/${filename}`;
   }
 };
 
