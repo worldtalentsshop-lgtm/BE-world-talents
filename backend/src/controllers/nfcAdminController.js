@@ -5,6 +5,16 @@ const { requireAdmin, requireSuperAdmin, getDeviceAccessFilter, requireDeviceAcc
 const { Op } = require('sequelize');
 const logger = require('../utils/logger');
 const DeviceNotificationService = require('../services/deviceNotificationService');
+const config = require('../config/config'); // Para acceder a FRONTEND_URL
+
+// Helper para construir la URL del frontend para analytics
+const buildFrontendDeviceUrl = (deviceId) => {
+  const frontendUrl = process.env.FRONTEND_URL || 
+                     (config.cors && config.cors.origin && config.cors.origin[0]) || 
+                     'http://localhost:3000';
+  const cleanUrl = frontendUrl.replace(/\/$/, '');
+  return `${cleanUrl}/nfc/${deviceId}`;
+};
 
 // Generate NFC devices batch
 exports.generateDeviceBatch = [requireAdmin, async (req, res, next) => {
@@ -661,6 +671,7 @@ exports.exportDetailedAnalytics = [requireSuperAdmin, async (req, res, next) => 
       // Generar CSV
       const csvData = detailedStats.map(device => ({
         deviceId: device.deviceId,
+        deviceUrl: buildFrontendDeviceUrl(device.deviceId), // 🆕 NUEVA COLUMNA URL
         status: device.status,
         deviceType: device.deviceType,
         userEmail: device.user?.email || 'N/A',

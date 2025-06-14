@@ -1,6 +1,16 @@
 const { BatchTemplate, User, NfcDevice, sequelize } = require('../models');
 const { requireAdmin, requireSuperAdmin, getDeviceAccessFilter } = require('../middleware/permissions');
 const { Op } = require('sequelize');
+const config = require('../config/config'); // Para acceder a FRONTEND_URL
+
+// Helper para construir la URL del frontend para analytics
+const buildFrontendDeviceUrl = (deviceId) => {
+  const frontendUrl = process.env.FRONTEND_URL || 
+                     (config.cors && config.cors.origin && config.cors.origin[0]) || 
+                     'http://localhost:3000';
+  const cleanUrl = frontendUrl.replace(/\/$/, '');
+  return `${cleanUrl}/nfc/${deviceId}`;
+};
 
 // Simple logger fallback
 const logger = {
@@ -519,6 +529,7 @@ const exportDevicesToCSV = async (req, res, next) => {
     const csvData = devices.map(device => ({
       id: device.id,
       deviceId: device.deviceId,
+      deviceUrl: buildFrontendDeviceUrl(device.deviceId), // 🆕 NUEVA COLUMNA URL
       deviceType: device.deviceType,
       status: device.status,
       assignedUser: device.user ? `${device.user.firstName} ${device.user.lastName}` : '',
@@ -541,7 +552,7 @@ const exportDevicesToCSV = async (req, res, next) => {
     
     // Generate CSV content
     if (csvData.length === 0) {
-      return res.send('id,deviceId,deviceType,status,assignedUser,userEmail,templateName,batchId,usageCount,assignedAt,activatedAt,lastUsedAt,createdBy,creatorEmail,createdAt,notes\n');
+      return res.send('id,deviceId,deviceUrl,deviceType,status,assignedUser,userEmail,templateName,batchId,usageCount,assignedAt,activatedAt,lastUsedAt,createdBy,creatorEmail,createdAt,notes\n');
     }
 
     const headers = Object.keys(csvData[0]).join(',');
