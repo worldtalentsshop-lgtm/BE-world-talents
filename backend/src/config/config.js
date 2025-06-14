@@ -60,14 +60,44 @@ module.exports = {
     expiresIn: process.env.JWT_EXPIRES_IN || '7d'
   },
   
-  // CORS configuration
+  // CORS configuration - ACTUALIZADA para soportar múltiples frontends
   cors: {
-    origin: [
-      process.env.FRONTEND_URL || 'http://localhost:3000',
-      'http://localhost:3000',
-      'http://127.0.0.1:3000',
-      "https://effervescent-marigold-67a92a.netlify.app/"      
-    ],
+    origin: function (origin, callback) {
+      // Lista de orígenes permitidos
+      const allowedOrigins = [
+        // Desarrollo local
+        'http://localhost:3000',
+        'http://127.0.0.1:3000',
+        'http://localhost:3001',
+        
+        // Variable de entorno principal
+        process.env.FRONTEND_URL,
+        
+        // Variables adicionales para múltiples deploys
+        process.env.FRONTEND_URL_PRODUCTION,
+        process.env.FRONTEND_URL_STAGING,
+        
+        // Dominios específicos de Netlify (si tienes múltiples)
+        process.env.NETLIFY_URL,
+        process.env.NETLIFY_PRODUCTION_URL,
+        
+        // URLs específicas si las necesitas
+        // Agrega aquí tu URL específica de Netlify cuando la tengas
+      ].filter(Boolean); // Filtrar valores undefined/null
+      
+      // Permitir requests sin origin (mobile apps, etc.)
+      if (!origin) return callback(null, true);
+      
+      // Verificar si el origin está en la lista permitida
+      if (allowedOrigins.indexOf(origin) !== -1) {
+        callback(null, true);
+      } else {
+        // Log del intento de acceso para debugging
+        console.log('🚫 CORS blocked origin:', origin);
+        console.log('✅ Allowed origins:', allowedOrigins);
+        callback(new Error('Not allowed by CORS'));
+      }
+    },
     credentials: true,
     optionsSuccessStatus: 200,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
