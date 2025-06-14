@@ -1,0 +1,16 @@
+# Netlify SPA Configuration
+# This file tells Netlify to redirect all routes to index.html 
+# so React Router can handle client-side routing
+
+# Redirect all routes to index.html for SPA behavior
+/*    /index.html   200
+
+# API calls should not be redirected (if you have any)
+/api/*  /api/:splat  200
+
+# Static assets should not be redirected
+/static/*  /static/:splat  200
+
+# Favicon and manifest
+/favicon.ico   /favicon.ico   200
+/manifest.json  /manifest.json  200
