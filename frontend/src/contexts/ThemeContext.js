@@ -3,6 +3,7 @@ import { ThemeProvider as MuiThemeProvider } from '@mui/material/styles';
 import { CssBaseline } from '@mui/material';
 import { useSelector } from 'react-redux';
 import { createAppTheme } from '../theme';
+import ThemeAttributeApplier from '../components/common/ThemeAttributeApplier';
 import api from '../services/api';
 import toast from 'react-hot-toast';
 
@@ -23,7 +24,7 @@ export const ThemeProvider = ({ children }) => {
   const [themeMode, setThemeMode] = useState('dark');
   const [loading, setLoading] = useState(false);
 
-  // 🔄 Initialize theme from user preferences or system
+  // 🔄 Initialize theme from user preferences, public preferences, or system
   useEffect(() => {
     if (user?.theme) {
       // Use user's saved preference
@@ -36,8 +37,18 @@ export const ThemeProvider = ({ children }) => {
         setThemeMode(userTheme);
       }
     } else {
-      // Default to dark theme for guests or users without preference
-      setThemeMode('dark');
+      // For non-authenticated users, check public preference or default to dark
+      const publicTheme = localStorage.getItem('publicThemePreference');
+      if (publicTheme && (publicTheme === 'light' || publicTheme === 'dark')) {
+        setThemeMode(publicTheme);
+      } else if (publicTheme === 'auto') {
+        const systemTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        setThemeMode(systemTheme);
+      } else {
+        // Default to dark theme for better UX
+        setThemeMode('dark');
+        localStorage.setItem('publicThemePreference', 'dark');
+      }
     }
   }, [user]);
 
@@ -86,15 +97,27 @@ export const ThemeProvider = ({ children }) => {
     }
   };
 
-  // 🎨 Toggle between light and dark (for simple toggle)
-  const toggleTheme = () => {
-    const newTheme = themeMode === 'light' ? 'dark' : 'light';
-    updateThemePreference(newTheme);
+  // 🎨 Set specific theme (works for both authenticated and public users)
+  const setTheme = (theme) => {
+    if (user) {
+      updateThemePreference(theme);
+    } else {
+      // For public users, save to localStorage and update state
+      if (theme === 'auto') {
+        const systemTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        setThemeMode(systemTheme);
+        localStorage.setItem('publicThemePreference', 'auto');
+      } else {
+        setThemeMode(theme);
+        localStorage.setItem('publicThemePreference', theme);
+      }
+    }
   };
 
-  // 🎨 Set specific theme
-  const setTheme = (theme) => {
-    updateThemePreference(theme);
+  // 🎨 Toggle between light and dark (works for both authenticated and public users)
+  const toggleTheme = () => {
+    const newTheme = themeMode === 'light' ? 'dark' : 'light';
+    setTheme(newTheme);
   };
 
   // 📱 Get current theme info
@@ -123,6 +146,7 @@ export const ThemeProvider = ({ children }) => {
     <ThemeContext.Provider value={contextValue}>
       <MuiThemeProvider theme={createAppTheme(themeMode)}>
         <CssBaseline />
+        <ThemeAttributeApplier />
         {children}
       </MuiThemeProvider>
     </ThemeContext.Provider>

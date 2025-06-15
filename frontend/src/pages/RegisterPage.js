@@ -29,6 +29,7 @@ import { register, clearError } from '../store/slices/authSlice';
 import pensationService from '../services/pensationService';
 import CountryPhoneInput from '../components/common/CountryPhoneInput';
 import SocialLogin from '../components/auth/SocialLogin';
+import WorldTalentsLogo from '../components/common/WorldTalentsLogo';
 import toast from 'react-hot-toast';
 import { getErrorMessage } from '../utils/errorUtils';
 
@@ -131,6 +132,14 @@ const RegisterPage = () => {
             width: '100%',
           }}
         >
+          {/* Logo Section */}
+          <Box sx={{ mb: 2 }}>
+            <WorldTalentsLogo 
+              size="medium"
+              showGlow={true}
+            />
+          </Box>
+          
           <Typography component="h1" variant="h4" sx={{ mb: 3, fontWeight: 700 }}>
             {t('auth.register.title')}
           </Typography>

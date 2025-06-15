@@ -26,6 +26,7 @@ import {
 } from '@mui/icons-material';
 import toast from 'react-hot-toast';
 import PublicProfileCard from '../components/PublicProfileCard';
+import WorldTalentsLogo from '../components/common/WorldTalentsLogo';
 
 const CleanPensationSetupPage = () => {
   const [searchParams] = useSearchParams();
@@ -243,7 +244,12 @@ const CleanPensationSetupPage = () => {
     <Container maxWidth="md" sx={{ py: 4 }}>
       {/* Header */}
       <Box sx={{ textAlign: 'center', mb: 4 }}>
-        <Nfc sx={{ fontSize: 60, color: 'primary.main', mb: 2 }} />
+        <WorldTalentsLogo 
+          size="large"
+          showGlow={true}
+          style={{ marginBottom: '16px' }}
+        />
+        <Nfc sx={{ fontSize: 40, color: 'primary.main', mb: 2 }} />
         <Typography variant="h4" gutterBottom>
           Pensation Device Setup
         </Typography>

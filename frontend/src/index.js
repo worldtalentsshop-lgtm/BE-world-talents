@@ -21,9 +21,22 @@ root.render(
             toastOptions={{
               duration: 4000,
               style: {
-                background: '#363636',
-                color: '#fff',
+                background: 'var(--background-paper)',
+                color: 'var(--text-primary)',
+                border: '1px solid var(--primary-color)30'
               },
+              success: {
+                style: {
+                  background: 'var(--success-color)',
+                  color: '#fff'
+                }
+              },
+              error: {
+                style: {
+                  background: 'var(--error-color)',
+                  color: '#fff'
+                }
+              }
             }}
           />
         </ThemeProvider>

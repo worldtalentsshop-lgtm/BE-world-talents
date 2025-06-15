@@ -1,19 +1,20 @@
 {
   "short_name": "World Talents",
-  "name": "World Talents Networking Platform",
+  "name": "World Talents - Professional Networking with Pensation NFC",
+  "description": "Connect instantly with talented professionals using revolutionary Pensation NFC technology",
   "icons": [
     {
-      "src": "favicon.ico",
+      "src": "logo_wt.png",
       "sizes": "64x64 32x32 24x24 16x16",
-      "type": "image/x-icon"
+      "type": "image/png"
     },
     {
-      "src": "logo192.png",
+      "src": "logo_wt.png",
       "type": "image/png",
       "sizes": "192x192"
     },
     {
-      "src": "logo512.png",
+      "src": "logo_wt.png",
       "type": "image/png",
       "sizes": "512x512"
     }
@@ -21,5 +22,6 @@
   "start_url": ".",
   "display": "standalone",
   "theme_color": "#84DCC6",
-  "background_color": "#ffffff"
+  "background_color": "#121212",
+  "orientation": "portrait-primary"
 }
