@@ -51,7 +51,12 @@ const profileService = {
       return filename;
     }
     
-    // Use environment variable for API base URL
+    // If it's already a complete URL (starts with http:// or https://), return as is
+    if (filename.startsWith('http://') || filename.startsWith('https://')) {
+      return filename;
+    }
+    
+    // Otherwise, it's a local filename, so prefix with local path
     return `${API_BASE_URL}/uploads/profile-pictures/${filename}`;
   }
 };
