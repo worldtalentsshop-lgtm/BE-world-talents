@@ -266,5 +266,8 @@ deploy backend on render
 yarn run build
 drop build folder
 
+deploy frontend on render
+=== BUILD Y DEPLOY A DOCKER HUB ===
+ ./deploy-dockerhub.sh
 
 **World Talents** - Where networking meets innovation. Connect instantly, network intelligently, grow exponentially with Pensation NFC technology.
