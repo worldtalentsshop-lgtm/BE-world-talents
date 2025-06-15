@@ -41,8 +41,18 @@
     "format": "prettier --write \"src/**/*.{js,jsx,ts,tsx,css,md}\"",
     "build:production": "NODE_ENV=production npm run build",
     "build:development": "NODE_ENV=development npm run build",
+    "build:docker": "docker build -f Dockerfile.prod -t world-talents-frontend .",
+    "deploy:docker": "npm run build:docker && docker push worldtalent/world-talents-frontend:latest",
+    "deploy:dockerhub": "bash deploy-dockerhub.sh",
+    "deploy:dockerhub:windows": "powershell -ExecutionPolicy Bypass -File deploy-dockerhub.ps1",
+    "docker:dev": "docker build -t world-talents-frontend:dev .",
+    "docker:run": "docker run -p 3000:3000 world-talents-frontend:latest",
+    "docker:run:dev": "docker run -p 3000:3000 world-talents-frontend:dev",
+    "docker:clean": "docker system prune -f",
     "analyze": "npm run build && npx source-map-explorer 'build/static/js/*.js'",
-    "deploy:netlify": "npm run build && netlify deploy --prod --dir=build"
+    "deploy:netlify": "npm run build && netlify deploy --prod --dir=build",
+    "serve": "npx serve -s build -l 3000",
+    "test:docker": "docker run --rm world-talents-frontend:latest /bin/sh -c 'wget --spider http://localhost:3000/health'"
   },
   "eslintConfig": {
     "extends": [

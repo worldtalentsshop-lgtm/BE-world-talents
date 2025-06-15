@@ -57,3 +57,44 @@ tmp/
 # World Talents specific
 src/config/local.js
 public/uploads/
+
+# Docker y Deploy - ARCHIVOS SENSIBLES
+*.env.production.render
+.env.production.render
+deploy-*.log
+docker-*.log
+docker-debug.log
+
+# Credenciales y secretos Docker
+docker-credentials.json
+.docker/
+docker-config.json
+*.dockerignore.local
+Dockerfile.local
+docker-compose.override.yml
+
+# Archivos temporales de deploy
+deploy-temp/
+build-logs/
+*.deploy.tmp
+.deploy/
+
+# Claves y certificados
+*.key
+*.pem
+*.crt
+*.p12
+secrets/
+.secrets/
+
+# Configuraciones locales de desarrollo
+.env.development.override
+.env.local.override
+local-config.js
+local-settings.json
+
+# Archivos de backup y logs específicos
+*.backup.env
+*.env.backup
+deploy-history.log
+build-history.log

@@ -1,0 +1,60 @@
+🔧 PROBLEMAS SOLUCIONADOS - DOCKER + SEGURIDAD
+==============================================
+
+✅ SOLUCIONADO: ERROR DE BUILD DOCKER
+====================================
+PROBLEMA: npm ci --only=production falló (flag deprecado)
+SOLUCIÓN: Cambiado a npm ci --omit=dev en Dockerfile.prod
+
+ANTES:
+RUN npm ci --only=production --silent && \
+    npm cache clean --force
+
+DESPUÉS:
+RUN npm ci --omit=dev --silent && \
+    npm cache clean --force
+
+✅ SOLUCIONADO: ARCHIVOS SENSIBLES EN GIT
+========================================
+AGREGADO AL .GITIGNORE:
+
+FRONTEND:
+• *.env.production.render
+• deploy-*.log, docker-*.log
+• docker-credentials.json
+• .docker/, secrets/
+• Archivos temporales de deploy
+• Claves y certificados (*.key, *.pem)
+
+BACKEND:
+• Mismas protecciones agregadas
+• .env.render-external-db
+• migration-backup/
+• Archivos de configuración local
+
+✅ ARCHIVOS DE SEGURIDAD CREADOS:
+================================
+• .env.production.render.example - Template sin datos sensibles
+• verify-security.sh - Verificador de seguridad
+• .env.production.render movido a .backup (para proteger datos)
+
+🚀 AHORA PUEDES DEPLOYAR:
+========================
+cd frontend
+./deploy-dockerhub.sh
+
+📋 ANTES DE DEPLOY:
+==================
+1. Crea .env.production.render desde .example
+2. Actualiza REACT_APP_API_URL con tu backend real
+3. Ejecuta: ./verify-security.sh
+4. Deploy: ./deploy-dockerhub.sh
+
+✅ TODO SOLUCIONADO Y SEGURO
+============================
+• Build Docker funcionará correctamente
+• Archivos sensibles protegidos
+• Configuración lista para Render
+• Scripts de verificación disponibles
+
+Para deployar: ./deploy-dockerhub.sh

@@ -89,3 +89,41 @@ private/
 uploads/*
 !uploads/.gitkeep
 !uploads/profile-pictures/.gitkeep
+
+# Docker y Deploy - ARCHIVOS SENSIBLES
+deploy-*.log
+docker-*.log
+docker-debug.log
+.env.render-external-db
+.env.render.local
+
+# Credenciales y secretos Docker
+docker-credentials.json
+.docker/
+docker-config.json
+*.dockerignore.local
+Dockerfile.local
+docker-compose.override.yml
+
+# Archivos temporales de deploy
+deploy-temp/
+build-logs/
+*.deploy.tmp
+.deploy/
+
+# Configuraciones específicas de entorno
+.env.local.override
+.env.development.override
+local-config.js
+local-settings.json
+
+# Archivos de migración temporal
+migration-backup/
+*.migration.backup
+*.sql.backup
+
+# Archivos de backup y logs específicos
+*.backup.env
+*.env.backup
+deploy-history.log
+build-history.log
