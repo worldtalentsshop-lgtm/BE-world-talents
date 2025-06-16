@@ -130,6 +130,11 @@ const User = sequelize.define('User', {
         user.externalId = generateExternalId();
       }
       
+      // Forzar dark mode por defecto si no se especifica
+      if (!user.theme) {
+        user.theme = 'dark';
+      }
+      
       // Hash password
       if (user.password) {
         user.password = await bcrypt.hash(user.password, 10);

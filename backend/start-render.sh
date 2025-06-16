@@ -70,6 +70,14 @@ else
   echo "⚠️  Advertencia: Error en migración de external_id - se reintentará en el startup..."
 fi
 
+# 🆕 EJECUTAR MIGRACIONES AUTOMÁTICAS DE PRODUCCIÓN
+echo "🔄 Ejecutando migraciones automáticas de producción..."
+if node migrate-all-production.js; then
+  echo "✅ Migraciones de producción ejecutadas exitosamente!"
+else
+  echo "⚠️  Advertencia: Error en migraciones de producción - continuando..."
+fi
+
 # Start the application
 echo "🎯 Iniciando servidor backend..."
 exec node src/index.js
