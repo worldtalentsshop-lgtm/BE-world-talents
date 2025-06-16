@@ -65,7 +65,8 @@ exports.register = async (req, res, next) => {
       phoneNumber: normalizedPhone,
       country: country ? country.toUpperCase() : null,
       countryName,
-      verificationToken
+      verificationToken,
+      theme: 'dark' // 🌙 Dark mode por defecto
     });
 
     // Create empty profile
@@ -452,7 +453,8 @@ const findOrCreateOAuthUser = async (provider, oauthData) => {
       lastName,
       isVerified: true, // OAuth users are pre-verified
       password: crypto.randomBytes(32).toString('hex'), // Random password since they use OAuth
-      lastLogin: new Date()
+      lastLogin: new Date(),
+      theme: 'dark' // 🌙 Dark mode por defecto
     });
     
     // Create profile with OAuth profile picture

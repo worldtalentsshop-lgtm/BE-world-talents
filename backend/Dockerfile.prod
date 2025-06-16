@@ -1,6 +1,6 @@
 # ===================================
 # 🐳 DOCKERFILE PARA PRODUCCIÓN
-# Optimizado para deploy en Render
+# Versión robusta con fallback automático
 # ===================================
 
 FROM node:18-alpine
@@ -12,6 +12,7 @@ RUN apk add --no-cache \
     wget \
     mysql-client \
     curl \
+    bash \
     && rm -rf /var/cache/apk/*
 
 # Create non-root user
@@ -20,23 +21,44 @@ RUN addgroup -g 1001 -S nodejs && \
 
 WORKDIR /app
 
-# Copy package files
-COPY --chown=nodejs:nodejs package*.json ./
+# Copy package files first
+COPY package*.json ./
 
 # Install production dependencies
 RUN npm install --production --silent && \
     npm cache clean --force
 
-# Copy application code
-COPY --chown=nodejs:nodejs . .
+# Copy ALL application files
+COPY . .
 
-# Create directories and set permissions
+# 🔍 DEBUG: Verificar archivos críticos copiados
+RUN echo "🔍 === VERIFICANDO ARCHIVOS CRÍTICOS ===" && \
+    ls -la start-render.sh || echo "❌ start-render.sh not found" && \
+    ls -la start-with-fallback.sh || echo "❌ start-with-fallback.sh not found" && \
+    ls -la start-simple.sh || echo "❌ start-simple.sh not found" && \
+    ls -la migrate-all-production.js || echo "❌ migrate-all-production.js not found" && \
+    echo "✅ Verificación de archivos completada"
+
+# Set executable permissions for ALL scripts
+RUN echo "🔧 === CONFIGURANDO PERMISOS EJECUTABLES ===" && \
+    find . -name "*.sh" -type f -exec chmod +x {} \; && \
+    chmod +x migrate-all-production.js && \
+    (chmod +x validate-env.js 2>/dev/null || echo "validate-env.js not found") && \
+    (chmod +x debug-env-runtime.js 2>/dev/null || echo "debug-env-runtime.js not found") && \
+    echo "✅ Permisos ejecutables configurados"
+
+# 🔍 DEBUG: Verificar permisos finales
+RUN echo "🔍 === VERIFICANDO PERMISOS FINALES ===" && \
+    ls -la start-render.sh && \
+    ls -la start-with-fallback.sh && \
+    ls -la start-simple.sh && \
+    echo "✅ Verificación de permisos completada"
+
+# Create directories and set ownership
 RUN mkdir -p uploads logs && \
-    chown -R nodejs:nodejs /app && \
-    chmod +x start-render.sh validate-env.js
-    # chmod +x start-render.sh validate-env.js debug-env-runtime.js
+    chown -R nodejs:nodejs /app
 
-# Set production environment variables (non-sensitive only)
+# Set production environment variables
 ENV NODE_ENV=production
 ENV PORT=3001
 ENV TZ=UTC
@@ -51,6 +73,6 @@ EXPOSE 3001
 HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
     CMD wget --no-verbose --tries=1 --spider http://localhost:3001/health || exit 1
 
-# Start application
+# Start application con fallback automático
 ENTRYPOINT ["dumb-init", "--"]
-CMD ["./start-render.sh"]
+CMD ["./start-with-fallback.sh"]

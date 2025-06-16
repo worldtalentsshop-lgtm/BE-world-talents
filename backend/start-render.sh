@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/bin/bash
 
 echo "🚀 Iniciando World Talents Backend..."
 
@@ -13,36 +13,34 @@ wait_for_db() {
     # Estamos en Docker - usar servicio interno
     echo "🐳 Detectado ambiente Docker - conectando a servicio interno 'db'"
     local db_host="db"
+    local db_port=${DB_PORT:-3306}
   else
-    # Estamos en producción - usar host externo
-    echo "🌐 Detectado ambiente de producción - conectando a host externo '$DB_HOST'"
-    local db_host="${DB_HOST:-localhost}"
+    # Estamos en Render - usar variables de entorno
+    echo "☁️  Detectado ambiente Render - usando variables de entorno"
+    local db_host=${DB_HOST:-"localhost"}
+    local db_port=${DB_PORT:-3306}
   fi
   
-  local db_port="${DB_PORT:-3306}"
-  
-  while ! nc -z "$db_host" "$db_port"; do
-    if [ $attempt -ge $max_attempts ]; then
-      echo "❌ Timeout esperando la base de datos después de $max_attempts intentos"
-      echo "   Host: $db_host"
-      echo "   Port: $db_port"
-      echo "   Verificar configuración de red y firewall"
-      exit 1
+  while [ $attempt -le $max_attempts ]; do
+    echo "🔍 Intento $attempt/$max_attempts - Verificando $db_host:$db_port..."
+    
+    if nc -z "$db_host" "$db_port" 2>/dev/null; then
+      echo "✅ Base de datos conectada en $db_host:$db_port"
+      return 0
     fi
-    echo "Base de datos no está lista - intento $attempt/$max_attempts (${db_host}:${db_port})"
+    
+    echo "⏳ Base de datos no disponible, esperando 2 segundos..."
     sleep 2
     attempt=$((attempt + 1))
   done
   
-  echo "✅ Base de datos conectada en ${db_host}:${db_port}!"
-  # Wait a bit more to ensure database is fully ready
-  sleep 5
+  echo "⚠️  Base de datos no disponible después de $max_attempts intentos"
+  echo "🎯 Continuando con el inicio (la app intentará conectar al iniciar)..."
 }
 
 # Wait for database
 wait_for_db
 
-# 🔍 DEBUG DE VARIABLES DE ENTORNO EN RUNTIME
 echo "🔍 Ejecutando debug de variables de entorno..."
 node debug-env-runtime.js
 
