@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Container,
   Paper,
@@ -40,6 +41,7 @@ import contactService from '../services/contactService';
 import toast from 'react-hot-toast';
 
 const ContactsPage = () => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState(0);
   const [contacts, setContacts] = useState([]);
@@ -61,7 +63,7 @@ const ContactsPage = () => {
       const response = await contactService.getContacts();
       setContacts(response.data.data.contacts);
     } catch (error) {
-      toast.error('Failed to fetch contacts');
+      toast.error(t('contacts.errors.fetchFailed'));
     } finally {
       setLoading(false);
     }
@@ -72,50 +74,50 @@ const ContactsPage = () => {
       const response = await contactService.getPendingRequests();
       setPendingRequests(response.data.data);
     } catch (error) {
-      toast.error('Failed to fetch pending requests');
+      toast.error(t('contacts.errors.fetchPendingFailed'));
     }
   };
 
   const handleAcceptRequest = async (contactId) => {
     try {
       await contactService.acceptRequest(contactId);
-      toast.success('Contact request accepted');
+      toast.success(t('contacts.success.requestAccepted'));
       fetchContacts();
       fetchPendingRequests();
     } catch (error) {
-      toast.error('Failed to accept request');
+      toast.error(t('contacts.errors.acceptFailed'));
     }
   };
 
   const handleRejectRequest = async (contactId) => {
     try {
       await contactService.rejectRequest(contactId);
-      toast.success('Contact request rejected');
+      toast.success(t('contacts.success.requestRejected'));
       fetchPendingRequests();
     } catch (error) {
-      toast.error('Failed to reject request');
+      toast.error(t('contacts.errors.rejectFailed'));
     }
   };
 
   const handleRemoveContact = async (contactId) => {
     try {
       await contactService.removeContact(contactId);
-      toast.success('Contact removed');
+      toast.success(t('contacts.success.contactRemoved'));
       fetchContacts();
       handleMenuClose();
     } catch (error) {
-      toast.error('Failed to remove contact');
+      toast.error(t('contacts.errors.removeFailed'));
     }
   };
 
   const handleBlockContact = async (contactId) => {
     try {
       await contactService.blockContact(contactId);
-      toast.success('Contact blocked');
+      toast.success(t('contacts.success.contactBlocked'));
       fetchContacts();
       handleMenuClose();
     } catch (error) {
-      toast.error('Failed to block contact');
+      toast.error(t('contacts.errors.blockFailed'));
     }
   };
 
@@ -127,20 +129,20 @@ const ContactsPage = () => {
       toast.success(contact.favorite ? 'Removed from favorites' : 'Added to favorites');
       fetchContacts();
     } catch (error) {
-      toast.error('Failed to update favorite status');
+      toast.error(t('contacts.errors.favoriteUpdateFailed'));
     }
   };
 
   const handleUpdateNotes = async () => {
     try {
       await contactService.updateContact(selectedContact.contactUser.id, { notes });
-      toast.success('Notes updated');
+      toast.success(t('contacts.success.notesUpdated'));
       fetchContacts();
       setShowNotesDialog(false);
       setSelectedContact(null);
       setNotes('');
     } catch (error) {
-      toast.error('Failed to update notes');
+      toast.error(t('contacts.errors.notesUpdateFailed'));
     }
   };
 

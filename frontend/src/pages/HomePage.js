@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { Box, Container, Typography, Button, Grid, Paper, useTheme } from '@mui/material';
 import { Handshake, Event, People, Insights } from '@mui/icons-material';
 import PublicThemeToggle from '../components/common/PublicThemeToggle';
@@ -7,6 +8,7 @@ import WorldTalentsLogo from '../components/common/WorldTalentsLogo';
 import { useTheme as useAppTheme } from '../contexts/ThemeContext';
 
 const HomePage = () => {
+  const { t } = useTranslation();
   const theme = useTheme();
   const { toggleTheme, isDark } = useAppTheme();
   
@@ -105,7 +107,7 @@ const HomePage = () => {
                     fontSize: { xs: '2rem', sm: '2.5rem', md: '3.5rem' }
                   }}
                 >
-                  World Talents
+                  {t('common.appName')}
                 </Typography>
               </Box>
               <Typography
@@ -117,7 +119,7 @@ const HomePage = () => {
                   textAlign: { xs: 'center', md: 'left' }
                 }}
               >
-                Sinergia de talentos, innovación colectiva
+                {t('home.hero.subtitle')}
               </Typography>
               <Typography
                 variant="body1"
@@ -128,9 +130,9 @@ const HomePage = () => {
                   fontStyle: 'italic'
                 }}
               >
-                "El mundo está lleno de talento. Lo único que necesitan es una forma más simple y efectiva de conectar entre ellos."
+                {t('home.hero.quote')}
                 <br />
-                <span style={{ fontSize: '0.9rem', color: theme.palette.text.secondary }}>- Elon Musk</span>
+                <span style={{ fontSize: '0.9rem', color: theme.palette.text.secondary }}>{t('home.hero.quoteAuthor')}</span>
               </Typography>
               <Box sx={{ display: 'flex', gap: 2 }}>
                 <Button
@@ -143,7 +145,7 @@ const HomePage = () => {
                     py: 1.5,
                   }}
                 >
-                  Get Started
+                  {t('home.hero.getStarted')}
                 </Button>
                 <Button
                   component={Link}
@@ -155,7 +157,7 @@ const HomePage = () => {
                     py: 1.5,
                   }}
                 >
-                  Sign In
+                  {t('auth.login.signIn')}
                 </Button>
               </Box>
             </Grid>
@@ -277,7 +279,7 @@ const HomePage = () => {
             color: theme.palette.text.primary
           }}
         >
-          Why Choose World Talents?
+          {t('home.features.title')}
         </Typography>
         <Grid container spacing={4}>
           {features.map((feature, index) => (
@@ -337,10 +339,10 @@ const HomePage = () => {
       >
         <Container maxWidth="md">
           <Typography variant="h3" gutterBottom>
-            Ready to expand your network?
+            {t('home.cta.title')}
           </Typography>
           <Typography variant="h6" sx={{ mb: 4, opacity: 0.9 }}>
-            Join thousands of professionals using World Talents to connect and grow
+            {t('home.cta.subtitle')}
           </Typography>
           <Button
             component={Link}
@@ -353,7 +355,7 @@ const HomePage = () => {
               fontSize: '1.2rem',
             }}
           >
-            Start Your Journey
+            {t('home.cta.button')}
           </Button>
         </Container>
       </Box>

@@ -543,7 +543,7 @@ const ProfilePage = () => {
                       />
                     </Box>
                     <Typography variant="body2" color="text.secondary" paragraph>
-                      Your Pensation device is linked and ready for networking!
+                      {t('pensation.device_ready_networking')}
                     </Typography>
                     
                     {/* Mostrar template si está disponible */}
@@ -552,7 +552,7 @@ const ProfilePage = () => {
                         <Alert severity="info" sx={{ mb: 2 }}>
                           <Typography variant="body2">
                             <Devices sx={{ mr: 1, verticalAlign: 'middle' }} />
-                            <strong>Device Template Active:</strong> {profile.templateInfo.name}
+                            <strong>{t('pensation.device_template_active')}:</strong> {profile.templateInfo.name}
                           </Typography>
                         </Alert>
                         
@@ -568,20 +568,20 @@ const ProfilePage = () => {
                       component={Link} 
                       to="/pensation"
                     >
-                      Manage Device
+                      {t('pensation.manage_device')}
                     </Button>
                   </Box>
                 ) : (
                   <Box>
                     <Typography variant="body2" color="text.secondary" paragraph>
-                      No Pensation device linked. Connect your device to start networking instantly!
+                      {t('pensation.no_device_linked')}
                     </Typography>
                     <Button 
                       variant="contained" 
                       component={Link} 
                       to="/pensation"
                     >
-                      Link Pensation Device
+                      {t('pensation.link_device')}
                     </Button>
                   </Box>
                 )}
@@ -591,7 +591,7 @@ const ProfilePage = () => {
             {activeTab === (isOwnProfile ? 3 : 2) && (
               <Box sx={{ mt: 3 }}>
                 <Typography variant="body1" color="text.secondary">
-                  Activity feed coming soon...
+                  {t('profile.activity_coming_soon')}
                 </Typography>
               </Box>
             )}

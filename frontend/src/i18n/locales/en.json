@@ -26,7 +26,10 @@
     "login": "Login",
     "register": "Register",
     "new": "New",
-    "add": "Add"
+    "add": "Add",
+    "show": "Show",
+    "hide": "Hide",
+    "appName": "World Talents"
   },
   "navigation": {
     "home": "Home",
@@ -189,6 +192,12 @@
     "location": "Location",
     "pensation_id": "Pensation ID",
     "professional_profile": "Professional Profile",
+    "activity_coming_soon": "Activity feed coming soon...",
+    "login_to_connect": "Please login to connect with this person",
+    "connection_request_sent": "Connection request sent to {{name}}!",
+    "connect": "Connect",
+    "view_full_profile": "View Full Profile",
+    "login_to_connect_button": "Login to Connect",
     "profile_updated": "Profile updated successfully",
     "upload_success": "Picture uploaded successfully",
     "upload_error": "Error uploading picture",
@@ -230,6 +239,11 @@
     "device_ready_networking": "Your Pensation device is now connected to your account and ready for networking.",
     "manage_device": "Manage Device",
     "login_required_message": "You need to be logged in to link a Pensation device to your account.",
+    "device_template_active": "Device Template Active",
+    "no_device_linked": "No Pensation device linked. Connect your device to start networking instantly!",
+    "link_device": "Link Pensation Device",
+    "setup_options": "Setup Options",
+    "complete": "Complete",
     "deviceManagement": "Pensation Device Management",
     "networkingStats": "Networking Statistics",
     "deviceWelcome": "📱 Welcome back! Your device {{deviceId}} is ready.",
@@ -330,6 +344,53 @@
     "system_update": "System update",
     "device_activity": "Device activity"
   },
+  "contacts": {
+    "title": "Contacts",
+    "findConnections": "Find Connections",
+    "connections": "Connections",
+    "pendingRequests": "Pending Requests",
+    "blocked": "Blocked",
+    "searchPlaceholder": "Search contacts...",
+    "unblock": "Unblock",
+    "viewProfile": "View Profile",
+    "editNotes": "Edit Notes",
+    "blockContact": "Block Contact",
+    "removeContact": "Remove Contact",
+    "notesPlaceholder": "Add notes about this contact...",
+    "errors": {
+      "fetchFailed": "Failed to fetch contacts",
+      "fetchPendingFailed": "Failed to fetch pending requests",
+      "acceptFailed": "Failed to accept request",
+      "rejectFailed": "Failed to reject request",
+      "removeFailed": "Failed to remove contact",
+      "blockFailed": "Failed to block contact",
+      "favoriteUpdateFailed": "Failed to update favorite status",
+      "notesUpdateFailed": "Failed to update notes"
+    },
+    "success": {
+      "requestAccepted": "Contact request accepted",
+      "requestRejected": "Contact request rejected",
+      "contactRemoved": "Contact removed",
+      "contactBlocked": "Contact blocked",
+      "removedFromFavorites": "Removed from favorites",
+      "addedToFavorites": "Added to favorites",
+      "notesUpdated": "Notes updated"
+    }
+  },
+  "device": {
+    "updating_status": "Updating status...",
+    "status_updated": "Status updated",
+    "update_error": "Error updating",
+    "checking_status": "Checking device status...",
+    "details": "details",
+    "status": {
+      "disabled": "Disabled",
+      "active": "Active",
+      "available": "Available",
+      "linked": "Linked",
+      "unknown": "Unknown"
+    }
+  },
   "privacy": {
     "make_profile_public": "Make profile publicly visible"
   },
@@ -367,11 +428,15 @@
   "home": {
     "hero": {
       "title": "Connect. Collaborate. Grow.",
-      "subtitle": "The networking platform for talented professionals",
+      "subtitle": "Synergy of talents, collective innovation",
+      "quote": "The world is full of talent. All they need is a simpler and more effective way to connect with each other.",
+      "quoteAuthor": "- Elon Musk",
+      "getStarted": "Get Started",
       "cta": "Get Started",
       "learn_more": "Learn More"
     },
     "features": {
+      "title": "Why Choose World Talents?",
       "nfc": {
         "title": "NFC Technology",
         "description": "Share your contact information instantly"
@@ -391,8 +456,8 @@
     },
     "cta": {
       "title": "Ready to expand your network?",
-      "subtitle": "Join thousands of professionals already connecting",
-      "button": "Create Free Account"
+      "subtitle": "Join thousands of professionals using World Talents to connect and grow",
+      "button": "Start Your Journey"
     }
   },
   "errors": {

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Alert,
   AlertTitle,
@@ -34,6 +35,7 @@ const StyledCard = styled(Card)(({ theme, status }) => ({
 }));
 
 const DeviceStatusAlert = () => {
+  const { t } = useTranslation();
   const [deviceStatus, setDeviceStatus] = useState(null);
   const [notifications, setNotifications] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -73,9 +75,9 @@ const DeviceStatusAlert = () => {
     toast.promise(
       fetchDeviceStatus(),
       {
-        loading: 'Actualizando estado...',
-        success: 'Estado actualizado',
-        error: 'Error al actualizar'
+        loading: t('device.updating_status'),
+        success: t('device.status_updated'),
+        error: t('device.update_error')
       }
     );
   };
@@ -109,15 +111,15 @@ const DeviceStatusAlert = () => {
   const getStatusText = (status) => {
     switch (status) {
       case 'disabled':
-        return 'Deshabilitado';
+        return t('device.status.disabled');
       case 'active':
-        return 'Activo';
+        return t('device.status.active');
       case 'available':
-        return 'Disponible';
+        return t('device.status.available');
       case 'linked_legacy':
-        return 'Vinculado';
+        return t('device.status.linked');
       default:
-        return 'Desconocido';
+        return t('device.status.unknown');
     }
   };
 
@@ -127,7 +129,7 @@ const DeviceStatusAlert = () => {
         <CardContent>
           <Box display="flex" alignItems="center" gap={2}>
             <NfcIcon />
-            <Typography>Verificando estado del dispositivo...</Typography>
+            <Typography>{t('device.checking_status')}</Typography>
             <RefreshIcon className="spinning" />
           </Box>
         </CardContent>
@@ -170,7 +172,7 @@ const DeviceStatusAlert = () => {
               onClick={() => setExpanded(!expanded)}
               endIcon={expanded ? <ExpandLessIcon /> : <ExpandMoreIcon />}
             >
-              {expanded ? 'Ocultar' : 'Ver'} detalles
+              {expanded ? t('common.hide') : t('common.show')} {t('device.details')}
             </Button>
           </Alert>
 
@@ -261,7 +263,7 @@ const DeviceStatusAlert = () => {
             endIcon={expanded ? <ExpandLessIcon /> : <ExpandMoreIcon />}
             size="small"
           >
-            {expanded ? 'Ocultar' : 'Ver'} notificaciones
+            {expanded ? t('common.hide') : t('common.show')} {t('notifications.title')}
           </Button>
 
           <Collapse in={expanded}>

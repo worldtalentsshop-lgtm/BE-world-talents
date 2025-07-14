@@ -57,7 +57,7 @@ const PublicProfileCard = ({ user, pensationId, isAuthenticated, currentUser }) 
 
   const handleConnect = async () => {
     if (!isAuthenticated) {
-      toast.error('Please login to connect with this person');
+      toast.error(t('profile.login_to_connect'));
       navigate('/login?from=pensation');
       return;
     }
@@ -80,7 +80,7 @@ const PublicProfileCard = ({ user, pensationId, isAuthenticated, currentUser }) 
       const data = await response.json();
       
       if (response.ok) {
-        toast.success(`Connection request sent to ${user.name}!`);
+        toast.success(t('profile.connection_request_sent', { name: user.name }));
         
         // Registrar interacción de Pensation
         try {
@@ -257,14 +257,14 @@ const PublicProfileCard = ({ user, pensationId, isAuthenticated, currentUser }) 
                     onClick={handleConnect}
                     startIcon={<ConnectWithoutContact />}
                   >
-                    Connect
+                    {t('profile.connect')}
                   </Button>
                   <Button
                     variant="contained"
                     size="small"
                     onClick={handleViewFullProfile}
                   >
-                    View Full Profile
+                    {t('profile.view_full_profile')}
                   </Button>
                 </>
               ) : (
@@ -275,14 +275,14 @@ const PublicProfileCard = ({ user, pensationId, isAuthenticated, currentUser }) 
                     onClick={() => navigate('/login?from=pensation')}
                     startIcon={<PersonAdd />}
                   >
-                    Login to Connect
+                    {t('profile.login_to_connect_button')}
                   </Button>
                   <Button
                     variant="contained"
                     size="small"
                     onClick={handleViewFullProfile}
                   >
-                    View Profile
+                    {t('profile.view_profile')}
                   </Button>
                 </>
               )}

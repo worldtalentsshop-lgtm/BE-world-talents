@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams, useNavigate, useParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { API_ENDPOINTS } from '../config/globalApiConfig';
 import { API_BASE_URL, API_URL } from '../config/api';
 import {
@@ -29,6 +30,7 @@ import PublicProfileCard from '../components/PublicProfileCard';
 import WorldTalentsLogo from '../components/common/WorldTalentsLogo';
 
 const CleanPensationSetupPage = () => {
+  const { t } = useTranslation();
   const [searchParams] = useSearchParams();
   const { id: urlPensationId } = useParams(); // Para ruta /nfc/:id
   const navigate = useNavigate();
@@ -44,7 +46,7 @@ const CleanPensationSetupPage = () => {
   const [pensationInfo, setPensationInfo] = useState(null);
   const [isMyDevice, setIsMyDevice] = useState(false);
 
-  const steps = ['Verify Device', 'Choose Action', 'Complete Setup'];
+  const steps = [t('pensation.verify_device'), t('pensation.choose_action'), t('pensation.complete_setup')];
 
   // IGNORE REDUX - Check auth status directly from API
   const [authState, setAuthState] = useState({
@@ -254,7 +256,7 @@ const CleanPensationSetupPage = () => {
           Pensation Device Setup
         </Typography>
         <Typography variant="body1" color="text.secondary">
-          {source === 'nfc' ? 'Device detected via NFC scan' : 'Manual device setup'}
+          {source === 'nfc' ? t('pensation.device_detected_nfc') : t('pensation.manual_device_setup')}
         </Typography>
       </Box>
 

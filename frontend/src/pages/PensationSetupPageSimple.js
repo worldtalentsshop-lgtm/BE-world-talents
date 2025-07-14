@@ -33,6 +33,7 @@ import toast from 'react-hot-toast';
 import { getErrorMessage } from '../utils/errorUtils';
 
 const PensationSetupPage = () => {
+  const { t } = useTranslation();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { user, isAuthenticated } = useSelector((state) => state.auth);
@@ -47,7 +48,7 @@ const PensationSetupPage = () => {
   const [pensationInfo, setPensationInfo] = useState(null);
   const [linkingError, setLinkingError] = useState(null);
 
-  const steps = ['Verify Device', 'Setup Options', 'Complete'];
+  const steps = [t('pensation.verify_device'), t('pensation.setup_options'), t('pensation.complete')];
 
   useEffect(() => {
     console.log('🔍 PensationSetupPage loaded with params:', {
@@ -212,7 +213,7 @@ const PensationSetupPage = () => {
           Pensation Device Setup
         </Typography>
         <Typography variant="body1" color="text.secondary">
-          {source === 'nfc' ? '🎯 Device detected via NFC scan' : '⚙️ Manual device setup'}
+          {source === 'nfc' ? `🎯 ${t('pensation.device_detected_nfc')}` : `⚙️ ${t('pensation.manual_device_setup')}`}
         </Typography>
         <Chip 
           label={`ID: ${pensationId}`} 
