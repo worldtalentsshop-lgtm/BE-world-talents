@@ -81,7 +81,18 @@ const EditProfileDialog = ({ open, onClose, profile, onUpdate }) => {
   }, [formData, onUpdate]);
 
   return (
-    <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
+    <Dialog 
+      open={open} 
+      onClose={onClose} 
+      maxWidth="sm" 
+      fullWidth
+      PaperProps={{
+        sx: {
+          backgroundColor: 'background.paper',
+          color: 'text.primary'
+        }
+      }}
+    >
       <DialogTitle>{t('profile.editProfile')}</DialogTitle>
       <DialogContent>
         <Grid container spacing={2} sx={{ mt: 1 }}>
@@ -341,11 +352,19 @@ const ProfilePage = () => {
       template={profile?.templateInfo} 
       userProfile={profile}
     >
-      <Container maxWidth="lg" sx={{ py: 4 }}>
+      <Box sx={{ 
+        minHeight: '100vh',
+        backgroundColor: 'background.default'
+      }}>
+        <Container maxWidth="lg" sx={{ py: 4 }}>
         <Grid container spacing={3}>
           {/* Profile Header */}
           <Grid item xs={12}>
-            <Paper sx={{ p: 3 }}>
+            <Paper sx={{ 
+              p: 3,
+              backgroundColor: 'background.paper',
+              color: 'text.primary'
+            }}>
               <Box sx={{ display: 'flex', alignItems: 'center', mb: 3 }}>
                 <ProfilePictureUpload
                   userId={currentUser?.id}
@@ -416,7 +435,11 @@ const ProfilePage = () => {
 
         {/* Profile Content */}
         <Grid item xs={12}>
-          <Paper sx={{ p: 3 }}>
+          <Paper sx={{ 
+            p: 3,
+            backgroundColor: 'background.paper',
+            color: 'text.primary'
+          }}>
             <Tabs value={activeTab} onChange={handleTabChange}>
               <Tab label={t('profile.tabs.about')} />
               <Tab label={t('profile.tabs.skillsInterests')} />
@@ -582,8 +605,9 @@ const ProfilePage = () => {
           profile={profile}
           onUpdate={handleUpdateProfile}
         />
-      </Grid>
-    </Container>
+        </Grid>
+      </Container>
+      </Box>
     </DeviceTemplateDisplay>
   );
 };

@@ -416,7 +416,7 @@ const SettingsPage = () => {
               <Grid item xs={12}>
                 <FormControlLabel
                   control={<Switch defaultChecked />}
-                  label={t('dashboard.view_all')}
+                  label={t('privacy.make_profile_public')}
                 />
               </Grid>
               

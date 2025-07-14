@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
+import { useTranslation } from 'react-i18next';
 import { API_BASE_URL } from '../config/api';
 import {
   Container,
@@ -37,6 +38,7 @@ import { checkAuth, logout } from '../store/slices/authSlice';
 import toast from 'react-hot-toast';
 
 const PensationSetupPage = () => {
+  const { t } = useTranslation();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const dispatch = useDispatch();
@@ -78,11 +80,11 @@ const PensationSetupPage = () => {
   const [pensationInfo, setPensationInfo] = useState(null);
   const [showLoginDialog, setShowLoginDialog] = useState(false);
 
-  const steps = ['Verify Device', 'Choose Action', 'Complete Setup'];
+  const steps = [t('pensation.verify_device'), t('pensation.choose_action'), t('pensation.complete_setup')];
 
   useEffect(() => {
     if (!pensationId) {
-      toast.error('Invalid Pensation ID');
+      toast.error(t('pensation.invalid_pensation_id'));
       navigate('/');
       return;
     }
@@ -101,14 +103,14 @@ const PensationSetupPage = () => {
       if (data.data.isLinked) {
         // Device is already linked to someone
         setStep(3);
-        toast.info(`This device belongs to ${data.data.user.name}`);
+        toast.info(t('pensation.device_belongs_to', { name: data.data.user.name }));
       } else {
         // Device is available for linking
         setStep(1);
       }
     } catch (error) {
       console.error('Error checking pensation status:', error);
-      toast.error('Error verifying device');
+      toast.error(t('pensation.error_verifying_device'));
       setStep(1); // Allow manual setup even if verification fails
     } finally {
       setLoading(false);
@@ -128,7 +130,7 @@ const PensationSetupPage = () => {
       await pensationService.linkPensation(pensationId, pensationType);
       
       setStep(3);
-      toast.success('Pensation device linked successfully!');
+      toast.success(t('pensation.device_linked_successfully'));
       
       // Redirect to profile after 3 seconds
       setTimeout(() => {
@@ -136,7 +138,7 @@ const PensationSetupPage = () => {
       }, 3000);
 
     } catch (error) {
-      toast.error(error.response?.data?.error || 'Failed to link device');
+      toast.error(error.response?.data?.error || t('pensation.failed_to_link_device'));
       setStep(1);
     } finally {
       setLoading(false);
@@ -163,10 +165,10 @@ const PensationSetupPage = () => {
         <Paper sx={{ p: 4, textAlign: 'center' }}>
           <CircularProgress size={60} sx={{ mb: 3 }} />
           <Typography variant="h6" gutterBottom>
-            Verifying your Pensation device...
+            {t('pensation.verifying_device')}
           </Typography>
           <Typography variant="body2" color="text.secondary">
-            ID: {pensationId}
+            {t('pensation.device_id')}: {pensationId}
           </Typography>
         </Paper>
       </Container>
@@ -179,10 +181,10 @@ const PensationSetupPage = () => {
       <Box sx={{ textAlign: 'center', mb: 4 }}>
         <Nfc sx={{ fontSize: 60, color: 'primary.main', mb: 2 }} />
         <Typography variant="h4" gutterBottom>
-          Pensation Device Setup
+          {t('pensation.device_setup')}
         </Typography>
         <Typography variant="body1" color="text.secondary">
-          {source === 'nfc' ? 'Device detected via NFC scan' : 'Manual device setup'}
+          {source === 'nfc' ? t('pensation.device_detected_nfc') : t('pensation.manual_device_setup')}
         </Typography>
       </Box>
 
@@ -199,8 +201,8 @@ const PensationSetupPage = () => {
       {error && (
         <Alert severity="error" sx={{ mb: 3 }}>
           {error === 'scan_failed' ? 
-            'Device scan failed, but you can still set it up manually.' :
-            'An error occurred during setup.'
+            t('pensation.scan_failed_manual') :
+            t('pensation.setup_error')
           }
         </Alert>
       )}
@@ -209,26 +211,26 @@ const PensationSetupPage = () => {
       {step === 1 && (
         <Paper sx={{ p: 4 }}>
           <Typography variant="h6" gutterBottom>
-            Device ID: {pensationId}
+            {t('pensation.device_id')}: {pensationId}
           </Typography>
           
           <FormControl fullWidth sx={{ mb: 3 }}>
-            <InputLabel>Device Type</InputLabel>
+            <InputLabel>{t('pensation.device_type')}</InputLabel>
             <Select
               value={pensationType}
               onChange={(e) => setPensationType(e.target.value)}
-              label="Device Type"
+              label={t('pensation.device_type')}
             >
-              <MenuItem value="professional">Professional</MenuItem>
-              <MenuItem value="kids">Kids</MenuItem>
-              <MenuItem value="kids-plus">Kids Plus</MenuItem>
+              <MenuItem value="professional">{t('pensation.professional')}</MenuItem>
+              <MenuItem value="kids">{t('pensation.kids')}</MenuItem>
+              <MenuItem value="kids-plus">{t('pensation.kids_plus')}</MenuItem>
             </Select>
           </FormControl>
 
           {/* ALWAYS show create/login options until we have VALID auth */}
           <Box>
             <Typography variant="body1" sx={{ mb: 3 }}>
-              To use this Pensation device, you need a World Talents account:
+              {t('pensation.need_account')}
             </Typography>
             
             <Box sx={{ display: 'flex', gap: 2, flexDirection: { xs: 'column', sm: 'row' } }}>
@@ -239,7 +241,7 @@ const PensationSetupPage = () => {
                 onClick={handleCreateAccount}
                 startIcon={<PersonAdd />}
               >
-                Create New Account
+                {t('auth.create_new_account')}
               </Button>
               <Button
                 variant="outlined"
@@ -248,7 +250,7 @@ const PensationSetupPage = () => {
                 onClick={handleLogin}
                 startIcon={<LinkIcon />}
               >
-                Login to Existing Account
+                {t('auth.login_to_existing_account')}
               </Button>
             </Box>
             
@@ -267,10 +269,10 @@ const PensationSetupPage = () => {
         <Paper sx={{ p: 4, textAlign: 'center' }}>
           <CircularProgress size={60} sx={{ mb: 3 }} />
           <Typography variant="h6" gutterBottom>
-            Linking your device...
+            {t('pensation.linking_device')}
           </Typography>
           <Typography variant="body2" color="text.secondary">
-            Please wait while we connect your Pensation device to your account.
+            {t('pensation.linking_wait_message')}
           </Typography>
         </Paper>
       )}
@@ -283,38 +285,38 @@ const PensationSetupPage = () => {
           {pensationInfo?.isLinked ? (
             <Box>
               <Typography variant="h6" gutterBottom>
-                Device Already Linked
+                {t('pensation.device_already_linked')}
               </Typography>
               <Typography variant="body1" sx={{ mb: 3 }}>
-                This Pensation device belongs to <strong>{pensationInfo.user.name}</strong>
+                {t('pensation.device_belongs_to_user', { name: pensationInfo.user.name })}
               </Typography>
               <Button
                 variant="outlined"
                 onClick={() => navigate(`/profile/${pensationInfo.user.id}`)}
               >
-                View Profile
+                {t('profile.view_profile')}
               </Button>
             </Box>
           ) : (
             <Box>
               <Typography variant="h6" gutterBottom color="success.main">
-                Device Linked Successfully!
+                {t('pensation.device_linked_success_title')}
               </Typography>
               <Typography variant="body1" sx={{ mb: 3 }}>
-                Your Pensation device is now connected to your account and ready for networking.
+                {t('pensation.device_ready_networking')}
               </Typography>
               <Box sx={{ display: 'flex', gap: 2, justifyContent: 'center', flexWrap: 'wrap' }}>
                 <Button
                   variant="contained"
                   onClick={() => navigate('/pensation')}
                 >
-                  Manage Device
+                  {t('pensation.manage_device')}
                 </Button>
                 <Button
                   variant="outlined"
                   onClick={() => navigate('/dashboard')}
                 >
-                  Go to Dashboard
+                  {t('navigation.dashboard')}
                 </Button>
               </Box>
             </Box>
@@ -324,16 +326,16 @@ const PensationSetupPage = () => {
 
       {/* Login Required Dialog */}
       <Dialog open={showLoginDialog} onClose={() => setShowLoginDialog(false)}>
-        <DialogTitle>Login Required</DialogTitle>
+        <DialogTitle>{t('auth.login_required')}</DialogTitle>
         <DialogContent>
           <Typography variant="body1">
-            You need to be logged in to link a Pensation device to your account.
+            {t('pensation.login_required_message')}
           </Typography>
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setShowLoginDialog(false)}>Cancel</Button>
+          <Button onClick={() => setShowLoginDialog(false)}>{t('common.cancel')}</Button>
           <Button variant="contained" onClick={handleLogin}>
-            Login
+            {t('auth.login')}
           </Button>
         </DialogActions>
       </Dialog>

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { API_URL } from '../config/api';
 import {
   Box,
@@ -11,6 +12,8 @@ import {
   Avatar,
   Chip,
   Divider,
+  Container,
+  Paper
 } from '@mui/material';
 import {
   Business,
@@ -24,6 +27,7 @@ import pensationService from '../services/pensationService';
 import DeviceTemplateDisplay from './common/DeviceTemplateDisplay';
 
 const PublicProfileCard = ({ user, pensationId, isAuthenticated, currentUser }) => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [profileData, setProfileData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -118,16 +122,38 @@ const PublicProfileCard = ({ user, pensationId, isAuthenticated, currentUser }) 
 
   return (
     <DeviceTemplateDisplay deviceId={pensationId}>
-      <Box>
-        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', mb: 2 }}>
-          <Nfc sx={{ fontSize: 24, mr: 1, color: 'primary.main' }} />
-          <Typography variant="h5" color="primary">
-            Professional Profile
-          </Typography>
-        </Box>
-        
-        <Card sx={{ maxWidth: 500, mx: 'auto', mt: 2 }}>
-          <CardContent sx={{ textAlign: 'center' }}>
+      <Box sx={{ 
+        minHeight: '50vh',
+        backgroundColor: 'background.default',
+        py: 3
+      }}>
+        <Container maxWidth="sm">
+          {/* Header */}
+          <Paper 
+            elevation={0}
+            sx={{ 
+              p: 2, 
+              mb: 3, 
+              backgroundColor: 'background.paper',
+              borderRadius: 2,
+              textAlign: 'center'
+            }}
+          >
+            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 1 }}>
+              <Nfc sx={{ fontSize: 28, color: 'primary.main' }} />
+              <Typography variant="h5" color="primary" fontWeight="600">
+                {t('profile.professional_profile')}
+              </Typography>
+            </Box>
+          </Paper>
+          
+          {/* Profile Card */}
+          <Card sx={{ 
+            backgroundColor: 'background.paper',
+            borderRadius: 3,
+            boxShadow: 3
+          }}>
+            <CardContent sx={{ p: 4, textAlign: 'center' }}>
             <Avatar 
               sx={{ 
                 width: 80, 
@@ -172,9 +198,11 @@ const PublicProfileCard = ({ user, pensationId, isAuthenticated, currentUser }) 
             )}
             
             {profileData?.skills && profileData.skills.length > 0 && (
-              <Box sx={{ mb: 2 }}>
-                <Typography variant="subtitle2" gutterBottom>Skills</Typography>
-                <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5, justifyContent: 'center' }}>
+              <Box sx={{ mb: 3 }}>
+                <Typography variant="subtitle2" gutterBottom fontWeight="600" color="text.primary">
+                  {t('profile.skills')}
+                </Typography>
+                <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, justifyContent: 'center' }}>
                   {(() => {
                     try {
                       const skillsArray = Array.isArray(profileData.skills) 
@@ -190,33 +218,37 @@ const PublicProfileCard = ({ user, pensationId, isAuthenticated, currentUser }) 
                       key={index} 
                       label={typeof skill === 'string' ? skill : String(skill)} 
                       size="small" 
-                      variant="outlined"
+                      variant="filled"
                       color="primary"
+                      sx={{ borderRadius: 2 }}
                     />
                   ))}
                 </Box>
               </Box>
             )}
             
-            <Divider sx={{ my: 2 }} />
+            <Divider sx={{ my: 3 }} />
             
-            <Box sx={{ 
-              bgcolor: 'primary.main', 
-              color: 'primary.contrastText', 
-              py: 1, 
-              px: 2, 
-              borderRadius: 1,
-              mb: 2
-            }}>
-              <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <Nfc sx={{ fontSize: 16, mr: 1 }} />
-                <Typography variant="caption" fontWeight="bold">
-                  Connected via Pensation: {pensationId}
+            <Paper 
+              elevation={1}
+              sx={{ 
+                bgcolor: 'primary.main', 
+                color: 'primary.contrastText', 
+                py: 1.5, 
+                px: 3, 
+                borderRadius: 2,
+                mb: 3
+              }}
+            >
+              <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 1 }}>
+                <Nfc sx={{ fontSize: 18 }} />
+                <Typography variant="body2" fontWeight="600">
+                  {t('pensation.connected_via')}: {pensationId}
                 </Typography>
               </Box>
-            </Box>
+            </Paper>
             
-            <Box sx={{ display: 'flex', gap: 1, justifyContent: 'center', mt: 2 }}>
+            <Box sx={{ display: 'flex', gap: 2, justifyContent: 'center', mt: 3 }}>
               {isAuthenticated ? (
                 <>
                   <Button
@@ -228,7 +260,7 @@ const PublicProfileCard = ({ user, pensationId, isAuthenticated, currentUser }) 
                     Connect
                   </Button>
                   <Button
-                    variant="outlined"
+                    variant="contained"
                     size="small"
                     onClick={handleViewFullProfile}
                   >
@@ -246,7 +278,7 @@ const PublicProfileCard = ({ user, pensationId, isAuthenticated, currentUser }) 
                     Login to Connect
                   </Button>
                   <Button
-                    variant="outlined"
+                    variant="contained"
                     size="small"
                     onClick={handleViewFullProfile}
                   >
@@ -256,7 +288,8 @@ const PublicProfileCard = ({ user, pensationId, isAuthenticated, currentUser }) 
               )}
             </Box>
           </CardContent>
-        </Card>
+          </Card>
+        </Container>
       </Box>
     </DeviceTemplateDisplay>
   );
