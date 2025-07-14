@@ -189,6 +189,21 @@ const ProfilePage = () => {
   const { t } = useTranslation();
   const { userId } = useParams();
   const { user: currentUser } = useSelector((state) => state.auth);
+
+  // Helper function to format URLs
+  const formatUrl = (url) => {
+    if (!url) return null;
+    if (url.startsWith('http://') || url.startsWith('https://')) {
+      return url;
+    }
+    return `https://${url}`;
+  };
+
+  // Helper function to display URL without protocol
+  const displayUrl = (url) => {
+    if (!url) return null;
+    return url.replace(/^https?:\/\//, '');
+  };
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [editMode, setEditMode] = useState(false);
@@ -358,78 +373,401 @@ const ProfilePage = () => {
       }}>
         <Container maxWidth="lg" sx={{ py: 4 }}>
         <Grid container spacing={3}>
-          {/* Profile Header */}
+          {/* Professional Virtual Business Card */}
           <Grid item xs={12}>
-            <Paper sx={{ 
-              p: 3,
-              backgroundColor: 'background.paper',
-              color: 'text.primary'
-            }}>
-              <Box sx={{ display: 'flex', alignItems: 'center', mb: 3 }}>
-                <ProfilePictureUpload
-                  userId={currentUser?.id}
-                  currentPicture={profile?.profilePicture}
-                  userInitials={`${profile?.user?.firstName?.[0] || ''}${profile?.user?.lastName?.[0] || ''}`}
-                  onPictureUpdate={handlePictureUpdate}
-                  size={120}
-                  editable={isOwnProfile}
-                />
-                <Box sx={{ flexGrow: 1, ml: 3 }}>
-                  <Typography variant="h4" gutterBottom>
+            <Paper 
+              sx={{ 
+                backgroundColor: 'background.paper',
+                borderRadius: 2,
+                overflow: 'hidden',
+                boxShadow: (theme) => theme.palette.mode === 'dark'
+                  ? '0 2px 12px rgba(0,0,0,0.05)'
+                  : '0 2px 12px rgba(0,0,0,0.04)',
+                border: '1px solid',
+                borderColor: 'divider'
+              }}
+            >
+              {/* Header Section - Centered Layout */}
+              <Box sx={{ 
+                p: { xs: 4, md: 5 },
+                textAlign: 'center'
+              }}>
+                {/* Avatar Section */}
+                <Box sx={{ 
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  mb: 4
+                }}>
+                  <Box sx={{ position: 'relative', mb: 2 }}>
+                    <ProfilePictureUpload
+                      userId={currentUser?.id}
+                      currentPicture={profile?.profilePicture}
+                      userInitials={`${profile?.user?.firstName?.[0] || ''}${profile?.user?.lastName?.[0] || ''}`}
+                      onPictureUpdate={handlePictureUpdate}
+                      size={180}
+                      editable={isOwnProfile}
+                    />
+                  </Box>
+                </Box>
+
+                {/* Main Info Section */}
+                <Box sx={{ mb: 4 }}>
+                  {/* Name */}
+                  <Typography 
+                    variant="h3" 
+                    sx={{
+                      fontWeight: 600,
+                      color: 'text.primary',
+                      mb: 1,
+                      fontSize: { xs: '2rem', md: '2.5rem' }
+                    }}
+                  >
                     {profile?.user?.firstName} {profile?.user?.lastName}
                   </Typography>
-                  <Typography variant="h6" color="text.secondary" gutterBottom>
+                  
+                  {/* Title */}
+                  <Typography 
+                    variant="h5" 
+                    sx={{
+                      color: 'primary.main',
+                      fontWeight: 500,
+                      mb: 1,
+                      fontSize: { xs: '1.2rem', md: '1.4rem' }
+                    }}
+                  >
                     {profile?.title || t('profile.noTitleSet')}
                   </Typography>
-                  <Typography variant="body1" color="text.secondary">
+                  
+                  {/* Company */}
+                  <Typography 
+                    variant="h6" 
+                    sx={{
+                      color: 'text.secondary',
+                      fontWeight: 400,
+                      mb: 3,
+                      fontSize: { xs: '1rem', md: '1.1rem' }
+                    }}
+                  >
                     {profile?.company || t('profile.noCompanySet')}
                   </Typography>
+
+                  {/* Bio Preview */}
+                  {profile?.bio && (
+                    <Typography 
+                      variant="body1" 
+                      sx={{
+                        color: 'text.secondary',
+                        fontStyle: 'italic',
+                        maxWidth: '600px',
+                        mx: 'auto',
+                        lineHeight: 1.6,
+                        fontSize: '1rem'
+                      }}
+                    >
+                      "{profile.bio.length > 150 ? profile.bio.substring(0, 150) + '...' : profile.bio}"
+                    </Typography>
+                  )}
                 </Box>
+
+                {/* Edit Button */}
                 {isOwnProfile && (
                   <Button
                     variant="contained"
                     startIcon={<Edit />}
                     onClick={handleEditClick}
+                    sx={{
+                      borderRadius: 2,
+                      px: 4,
+                      py: 1.5,
+                      backgroundColor: 'primary.main',
+                      '&:hover': {
+                        backgroundColor: 'primary.dark'
+                      },
+                      transition: 'background-color 0.2s ease'
+                    }}
                   >
                     {t('profile.editProfile')}
                   </Button>
                 )}
               </Box>
 
-            <Grid container spacing={2}>
-              <Grid item xs={12} sm={6} md={3}>
-                <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                  <LocationOn sx={{ mr: 1, color: 'text.secondary' }} />
-                  <Typography variant="body2" color="text.secondary">
-                    {profile?.location || t('profile.noLocationSet')}
-                  </Typography>
-                </Box>
-              </Grid>
-              <Grid item xs={12} sm={6} md={3}>
-                <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                  <Email sx={{ mr: 1, color: 'text.secondary' }} />
-                  <Typography variant="body2" color="text.secondary">
-                    {profile?.user?.email}
-                  </Typography>
-                </Box>
-              </Grid>
-              <Grid item xs={12} sm={6} md={3}>
-                <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                  <Phone sx={{ mr: 1, color: 'text.secondary' }} />
-                  <Typography variant="body2" color="text.secondary">
-                    {profile?.user?.phoneNumber || t('profile.noPhoneSet')}
-                  </Typography>
-                </Box>
-              </Grid>
-              <Grid item xs={12} sm={6} md={3}>
-                <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                  <LinkIcon sx={{ mr: 1, color: 'text.secondary' }} />
-                  <Typography variant="body2" color="text.secondary">
-                    {profile?.website || t('profile.noWebsiteSet')}
-                  </Typography>
-                </Box>
-              </Grid>
-            </Grid>
+              {/* Contact Info Cards */}
+              <Box sx={{ 
+                px: { xs: 3, md: 4 },
+                pb: 4
+              }}>
+                <Grid container spacing={2}>
+                  {/* Location Card */}
+                  <Grid item xs={12} sm={6} md={3}>
+                    <Paper sx={{
+                      p: 2.5,
+                      borderRadius: 2,
+                      backgroundColor: 'background.default',
+                      border: '1px solid',
+                      borderColor: 'divider',
+                      transition: 'all 0.2s ease',
+                      '&:hover': {
+                        backgroundColor: (theme) => theme.palette.mode === 'dark' 
+                          ? 'rgba(255,255,255,0.02)' 
+                          : 'rgba(0,0,0,0.02)',
+                        borderColor: 'primary.main'
+                      }
+                    }}>
+                      <Box sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
+                        <LocationOn sx={{ 
+                          fontSize: 18, 
+                          color: 'text.secondary',
+                          mr: 1.5
+                        }} />
+                        <Typography variant="caption" color="text.secondary" fontWeight="600">
+                          {t('profile.location')}
+                        </Typography>
+                      </Box>
+                      <Typography variant="body2" color="text.primary" fontWeight="500">
+                        {profile?.location || t('profile.noLocationSet')}
+                      </Typography>
+                    </Paper>
+                  </Grid>
+
+                  {/* Email Card */}
+                  <Grid item xs={12} sm={6} md={3}>
+                    <Paper sx={{
+                      p: 2.5,
+                      borderRadius: 2,
+                      backgroundColor: 'background.default',
+                      border: '1px solid',
+                      borderColor: 'divider',
+                      transition: 'all 0.2s ease',
+                      '&:hover': {
+                        backgroundColor: (theme) => theme.palette.mode === 'dark' 
+                          ? 'rgba(255,255,255,0.02)' 
+                          : 'rgba(0,0,0,0.02)',
+                        borderColor: 'secondary.main'
+                      }
+                    }}>
+                      <Box sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
+                        <Email sx={{ 
+                          fontSize: 18, 
+                          color: 'text.secondary',
+                          mr: 1.5
+                        }} />
+                        <Typography variant="caption" color="text.secondary" fontWeight="600">
+                          {t('profile.email')}
+                        </Typography>
+                      </Box>
+                      <Typography 
+                        component="a"
+                        href={`mailto:${profile?.user?.email}`}
+                        variant="body2" 
+                        sx={{
+                          color: 'secondary.main',
+                          fontWeight: 500,
+                          textDecoration: 'none',
+                          wordBreak: 'break-word',
+                          '&:hover': {
+                            textDecoration: 'underline',
+                            color: 'secondary.dark'
+                          },
+                          transition: 'color 0.2s ease'
+                        }}
+                      >
+                        {profile?.user?.email}
+                      </Typography>
+                    </Paper>
+                  </Grid>
+
+                  {/* Phone Card */}
+                  <Grid item xs={12} sm={6} md={3}>
+                    <Paper sx={{
+                      p: 2.5,
+                      borderRadius: 2,
+                      backgroundColor: 'background.default',
+                      border: '1px solid',
+                      borderColor: 'divider',
+                      transition: 'all 0.2s ease',
+                      '&:hover': {
+                        backgroundColor: (theme) => theme.palette.mode === 'dark' 
+                          ? 'rgba(255,255,255,0.02)' 
+                          : 'rgba(0,0,0,0.02)',
+                        borderColor: 'success.main'
+                      }
+                    }}>
+                      <Box sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
+                        <Phone sx={{ 
+                          fontSize: 18, 
+                          color: 'text.secondary',
+                          mr: 1.5
+                        }} />
+                        <Typography variant="caption" color="text.secondary" fontWeight="600">
+                          {t('profile.phone')}
+                        </Typography>
+                      </Box>
+                      {profile?.user?.phoneNumber ? (
+                        <Typography 
+                          component="a"
+                          href={`tel:${profile.user.phoneNumber}`}
+                          variant="body2" 
+                          sx={{
+                            color: 'success.main',
+                            fontWeight: 500,
+                            textDecoration: 'none',
+                            '&:hover': {
+                              textDecoration: 'underline',
+                              color: 'success.dark'
+                            },
+                            transition: 'color 0.2s ease'
+                          }}
+                        >
+                          {profile.user.phoneNumber}
+                        </Typography>
+                      ) : (
+                        <Typography variant="body2" color="text.secondary" fontWeight="500">
+                          {t('profile.noPhoneSet')}
+                        </Typography>
+                      )}
+                    </Paper>
+                  </Grid>
+
+                  {/* Website Card */}
+                  <Grid item xs={12} sm={6} md={3}>
+                    <Paper sx={{
+                      p: 2.5,
+                      borderRadius: 2,
+                      backgroundColor: 'background.default',
+                      border: '1px solid',
+                      borderColor: 'divider',
+                      transition: 'all 0.2s ease',
+                      '&:hover': {
+                        backgroundColor: (theme) => theme.palette.mode === 'dark' 
+                          ? 'rgba(255,255,255,0.02)' 
+                          : 'rgba(0,0,0,0.02)',
+                        borderColor: 'info.main'
+                      }
+                    }}>
+                      <Box sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
+                        <LinkIcon sx={{ 
+                          fontSize: 18, 
+                          color: 'text.secondary',
+                          mr: 1.5
+                        }} />
+                        <Typography variant="caption" color="text.secondary" fontWeight="600">
+                          {t('profile.website')}
+                        </Typography>
+                      </Box>
+                      {profile?.website ? (
+                        <Typography 
+                          component="a"
+                          href={formatUrl(profile.website)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          variant="body2" 
+                          sx={{
+                            color: 'info.main',
+                            fontWeight: 500,
+                            textDecoration: 'none',
+                            wordBreak: 'break-word',
+                            '&:hover': {
+                              textDecoration: 'underline',
+                              color: 'info.dark'
+                            },
+                            transition: 'color 0.2s ease'
+                          }}
+                        >
+                          {displayUrl(profile.website)}
+                        </Typography>
+                      ) : (
+                        <Typography variant="body2" color="text.secondary" fontWeight="500">
+                          {t('profile.noWebsiteSet')}
+                        </Typography>
+                      )}
+                    </Paper>
+                  </Grid>
+                </Grid>
+
+                {/* Social Links Section */}
+                {(profile?.linkedin || profile?.twitter || profile?.instagram) && (
+                  <Box sx={{ mt: 3 }}>
+                    <Typography variant="h6" sx={{ mb: 2, color: 'text.primary', fontWeight: 600 }}>
+                      {t('profile.socialLinks')}
+                    </Typography>
+                    <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
+                      {profile?.linkedin && (
+                        <Button
+                          variant="outlined"
+                          startIcon={<LinkedIn />}
+                          href={formatUrl(profile.linkedin)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          sx={{
+                            borderRadius: 2,
+                            borderColor: 'text.secondary',
+                            color: 'text.secondary',
+                            px: 3,
+                            py: 1,
+                            '&:hover': {
+                              backgroundColor: 'action.hover',
+                              borderColor: 'text.primary',
+                              color: 'text.primary'
+                            },
+                            transition: 'all 0.2s ease'
+                          }}
+                        >
+                          LinkedIn
+                        </Button>
+                      )}
+                      {profile?.twitter && (
+                        <Button
+                          variant="outlined"
+                          startIcon={<Twitter />}
+                          href={formatUrl(profile.twitter)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          sx={{
+                            borderRadius: 2,
+                            borderColor: 'text.secondary',
+                            color: 'text.secondary',
+                            px: 3,
+                            py: 1,
+                            '&:hover': {
+                              backgroundColor: 'action.hover',
+                              borderColor: 'text.primary',
+                              color: 'text.primary'
+                            },
+                            transition: 'all 0.2s ease'
+                          }}
+                        >
+                          Twitter
+                        </Button>
+                      )}
+                      {profile?.instagram && (
+                        <Button
+                          variant="outlined"
+                          startIcon={<Instagram />}
+                          href={formatUrl(profile.instagram)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          sx={{
+                            borderRadius: 2,
+                            borderColor: 'text.secondary',
+                            color: 'text.secondary',
+                            px: 3,
+                            py: 1,
+                            '&:hover': {
+                              backgroundColor: 'action.hover',
+                              borderColor: 'text.primary',
+                              color: 'text.primary'
+                            },
+                            transition: 'all 0.2s ease'
+                          }}
+                        >
+                          Instagram
+                        </Button>
+                      )}
+                    </Box>
+                  </Box>
+                )}
+              </Box>
           </Paper>
         </Grid>
 
@@ -459,27 +797,102 @@ const ProfilePage = () => {
                 <Typography variant="h6" gutterBottom>{t('profile.socialLinks')}</Typography>
                 <List>
                   {profile?.linkedin && (
-                    <ListItem>
+                    <ListItem 
+                      component="a"
+                      href={formatUrl(profile.linkedin)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      sx={{
+                        textDecoration: 'none',
+                        color: 'inherit',
+                        '&:hover': {
+                          backgroundColor: 'action.hover'
+                        }
+                      }}
+                    >
                       <ListItemIcon>
-                        <LinkedIn />
+                        <LinkedIn sx={{ color: 'text.secondary' }} />
                       </ListItemIcon>
-                      <ListItemText primary="LinkedIn" secondary={profile.linkedin} />
+                      <ListItemText 
+                        primary="LinkedIn" 
+                        secondary={
+                          <Typography 
+                            variant="body2" 
+                            sx={{ 
+                              color: 'primary.main',
+                              '&:hover': { textDecoration: 'underline' }
+                            }}
+                          >
+                            {displayUrl(profile.linkedin)}
+                          </Typography>
+                        } 
+                      />
                     </ListItem>
                   )}
                   {profile?.twitter && (
-                    <ListItem>
+                    <ListItem 
+                      component="a"
+                      href={formatUrl(profile.twitter)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      sx={{
+                        textDecoration: 'none',
+                        color: 'inherit',
+                        '&:hover': {
+                          backgroundColor: 'action.hover'
+                        }
+                      }}
+                    >
                       <ListItemIcon>
-                        <Twitter />
+                        <Twitter sx={{ color: 'text.secondary' }} />
                       </ListItemIcon>
-                      <ListItemText primary="Twitter" secondary={profile.twitter} />
+                      <ListItemText 
+                        primary="Twitter" 
+                        secondary={
+                          <Typography 
+                            variant="body2" 
+                            sx={{ 
+                              color: 'primary.main',
+                              '&:hover': { textDecoration: 'underline' }
+                            }}
+                          >
+                            {displayUrl(profile.twitter)}
+                          </Typography>
+                        } 
+                      />
                     </ListItem>
                   )}
                   {profile?.instagram && (
-                    <ListItem>
+                    <ListItem 
+                      component="a"
+                      href={formatUrl(profile.instagram)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      sx={{
+                        textDecoration: 'none',
+                        color: 'inherit',
+                        '&:hover': {
+                          backgroundColor: 'action.hover'
+                        }
+                      }}
+                    >
                       <ListItemIcon>
-                        <Instagram />
+                        <Instagram sx={{ color: 'text.secondary' }} />
                       </ListItemIcon>
-                      <ListItemText primary="Instagram" secondary={profile.instagram} />
+                      <ListItemText 
+                        primary="Instagram" 
+                        secondary={
+                          <Typography 
+                            variant="body2" 
+                            sx={{ 
+                              color: 'primary.main',
+                              '&:hover': { textDecoration: 'underline' }
+                            }}
+                          >
+                            {displayUrl(profile.instagram)}
+                          </Typography>
+                        } 
+                      />
                     </ListItem>
                   )}
                 </List>
