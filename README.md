@@ -272,4 +272,10 @@ deploy frontend on render
  ./deploy-dockerhub.sh --no-cache
  ./deploy-dockerhub.sh
 
+code cli
+wsl cd /mnt/c/Users/c-est/Desktop/world-talents
+
+curl -fsSL https://deb.nodesource.com/setup_lts.x | sudo -E bash -
+
+
 **World Talents** - Where networking meets innovation. Connect instantly, network intelligently, grow exponentially with Pensation NFC technology.

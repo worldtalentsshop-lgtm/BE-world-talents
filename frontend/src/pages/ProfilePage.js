@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, useSearchParams } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 import {
@@ -39,6 +39,8 @@ import {
 import profileService from '../services/profileService';
 import ProfilePictureUpload from '../components/profile/ProfilePictureUpload';
 import DeviceTemplateDisplay from '../components/common/DeviceTemplateDisplay';
+import NfcTransitionHeader from '../components/nfc/NfcTransitionHeader';
+import BackToNfcButton from '../components/nfc/BackToNfcButton';
 import toast from 'react-hot-toast';
 
 // Componente EditProfileDialog movido fuera del render para evitar recreación
@@ -188,7 +190,12 @@ const EditProfileDialog = ({ open, onClose, profile, onUpdate }) => {
 const ProfilePage = () => {
   const { t } = useTranslation();
   const { userId } = useParams();
+  const [searchParams] = useSearchParams();
   const { user: currentUser } = useSelector((state) => state.auth);
+
+  // Obtener parámetros NFC de la URL
+  const pensationId = searchParams.get('pensationId');
+  const fromNfc = searchParams.get('from') === 'nfc';
 
   // Helper function to format URLs
   const formatUrl = (url) => {
@@ -372,6 +379,18 @@ const ProfilePage = () => {
         backgroundColor: 'background.default'
       }}>
         <Container maxWidth="lg" sx={{ py: 4 }}>
+        
+        {/* Header especial cuando viene desde NFC */}
+        <NfcTransitionHeader 
+          userProfile={profile} 
+          pensationId={pensationId}
+        />
+        
+        {/* Botón para volver a vista NFC */}
+        <BackToNfcButton 
+          pensationId={pensationId}
+        />
+        
         <Grid container spacing={3}>
           {/* Professional Virtual Business Card */}
           <Grid item xs={12}>

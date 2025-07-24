@@ -105,6 +105,27 @@ const CleanPensationSetupPage = () => {
     }
   };
 
+  // Helper function to get brand/company info from device
+  const getBrandInfo = () => {
+    // Default fallback
+    const defaultBrand = {
+      name: 'Autos del Sur',
+      subtitle: 'Concesionario Oficial Ford',
+      logo: '🚗'
+    };
+
+    // If we have pensation info with template or brand data, use it
+    if (pensationInfo?.templateInfo?.brandName) {
+      return {
+        name: pensationInfo.templateInfo.brandName,
+        subtitle: pensationInfo.templateInfo.brandSubtitle || '',
+        logo: pensationInfo.templateInfo.brandLogo || '🏢'
+      };
+    }
+
+    return defaultBrand;
+  };
+
   useEffect(() => {
     if (!pensationId) {
       toast.error('Invalid Pensation ID');
@@ -243,9 +264,18 @@ const CleanPensationSetupPage = () => {
   }
 
   return (
-    <Container maxWidth="md" sx={{ py: 4 }}>
+    <Box sx={{ 
+      minHeight: '100vh',
+      ...(step === 1 && { p: 0, m: 0 })
+    }}>
+    <Container 
+      maxWidth={step === 1 ? false : "md"} 
+      sx={{ 
+        ...(step === 1 ? { p: 0, maxWidth: 'none' } : { py: 4 })
+      }}
+    >
       {/* Header */}
-      <Box sx={{ textAlign: 'center', mb: 4 }}>
+      {/* <Box sx={{ textAlign: 'center', mb: 4 }}>
         <WorldTalentsLogo 
           size="large"
           showGlow={true}
@@ -258,102 +288,254 @@ const CleanPensationSetupPage = () => {
         <Typography variant="body1" color="text.secondary">
           {source === 'nfc' ? t('pensation.device_detected_nfc') : t('pensation.manual_device_setup')}
         </Typography>
-      </Box>
+      </Box> */}
 
       {/* Progress Stepper */}
-      <Stepper activeStep={step} sx={{ mb: 4 }}>
+      {/* <Stepper activeStep={step} sx={{ mb: 4 }}>
         {steps.map((label) => (
           <Step key={label}>
             <StepLabel>{label}</StepLabel>
           </Step>
         ))}
-      </Stepper>
+      </Stepper> */}
 
       {/* Error Alert */}
-      {error && (
+      {/* {error && (
         <Alert severity="error" sx={{ mb: 3 }}>
           {error === 'scan_failed' ? 
             'Device scan failed, but you can still set it up manually.' :
             'An error occurred during setup.'
           }
         </Alert>
-      )}
+      )} */}
 
       {/* Debug Info */}
-      <Alert severity="info" sx={{ mb: 3 }}>
+      {/* <Alert severity="info" sx={{ mb: 3 }}>
         <Typography variant="body2">
           Auth Status: {authState.isAuthenticated ? 'Authenticated' : 'Not Authenticated'} | 
           User: {authState.user ? `${authState.user.firstName} ${authState.user.lastName}` : 'None'}
         </Typography>
-      </Alert>
+      </Alert> */}
 
       {/* Step 1: Choose Action */}
       {step === 1 && (
-        <Paper sx={{ p: 4 }}>
-          <Typography variant="h6" gutterBottom>
-            Device ID: {pensationId}
-          </Typography>
-          
-          <FormControl fullWidth sx={{ mb: 3 }}>
-            <InputLabel>Device Type</InputLabel>
-            <Select
-              value={pensationType}
-              onChange={(e) => setPensationType(e.target.value)}
-              label="Device Type"
-            >
-              <MenuItem value="professional">Professional</MenuItem>
-              <MenuItem value="kids">Kids</MenuItem>
-              <MenuItem value="kids-plus">Kids Plus</MenuItem>
-            </Select>
-          </FormControl>
-
-          {authState.isAuthenticated && authState.user ? (
-            <Box>
-              <Alert severity="info" sx={{ mb: 3 }}>
-                <Typography variant="body2">
-                  Link this device to your account: {authState.user.firstName} {authState.user.lastName}
-                </Typography>
-              </Alert>
-              <Button
-                variant="contained"
-                fullWidth
-                size="large"
-                onClick={handleLinkDevice}
-                startIcon={<LinkIcon />}
-                disabled={loading}
-              >
-                {loading ? 'Linking...' : 'Link to My Account'}
-              </Button>
+        <Box sx={{ 
+          minHeight: '100vh',
+          backgroundColor: '#000',
+          color: 'white',
+          display: 'flex',
+          flexDirection: 'column',
+          position: 'relative',
+          overflow: 'hidden'
+        }}>
+          {/* Contenido principal centrado */}
+          <Box sx={{ 
+            flex: 1,
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'center',
+            alignItems: 'center',
+            px: 3,
+            textAlign: 'center'
+          }}>
+            {/* Logo de World Talents */}
+            <Box sx={{ mb: 6 }}>
+              <Box sx={{
+                width: 80,
+                height: 80,
+                borderRadius: '50%',
+                border: '3px solid #84DCC6',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                mb: 3,
+                mx: 'auto'
+              }}>
+                <Nfc sx={{ fontSize: 40, color: '#84DCC6' }} />
+              </Box>
+              <Box sx={{
+                width: 24,
+                height: 24,
+                backgroundColor: '#84DCC6',
+                borderRadius: '4px',
+                mx: 'auto',
+                mb: 4
+              }} />
             </Box>
-          ) : (
-            <Box>
-              <Typography variant="body1" sx={{ mb: 3 }}>
-                To use this Pensation device, you need a World Talents account:
-              </Typography>
-              
-              <Box sx={{ display: 'flex', gap: 2, flexDirection: { xs: 'column', sm: 'row' } }}>
-                <Button
-                  variant="contained"
-                  fullWidth
-                  size="large"
-                  onClick={handleCreateAccount}
-                  startIcon={<PersonAdd />}
-                >
-                  Create New Account
-                </Button>
-                <Button
-                  variant="outlined"
-                  fullWidth
-                  size="large"
-                  onClick={handleLogin}
-                  startIcon={<LinkIcon />}
-                >
-                  Login to Existing Account
-                </Button>
+
+            {/* Mensaje principal */}
+            <Typography 
+              variant="h4" 
+              sx={{ 
+                fontWeight: 'bold',
+                mb: 6,
+                maxWidth: '400px',
+                lineHeight: 1.2,
+                fontSize: { xs: '1.8rem', md: '2.2rem' }
+              }}
+            >
+              PRESÉNTATE EN EL MUNDO CON TU PERFIL DIGITAL
+            </Typography>
+
+            {/* Pasos con checkmarks */}
+            <Box sx={{ mb: 6, maxWidth: '350px' }}>
+              <Box sx={{ display: 'flex', alignItems: 'center', mb: 3, justifyContent: 'flex-start' }}>
+                <CheckCircle sx={{ color: '#84DCC6', mr: 2, fontSize: 28 }} />
+                <Typography variant="body1" sx={{ fontWeight: 500 }}>
+                  Verificar Dispositivo
+                </Typography>
+              </Box>
+              <Box sx={{ display: 'flex', alignItems: 'center', mb: 3, justifyContent: 'flex-start' }}>
+                <CheckCircle sx={{ color: '#84DCC6', mr: 2, fontSize: 28 }} />
+                <Typography variant="body1" sx={{ fontWeight: 500 }}>
+                  Elegir Acción
+                </Typography>
+              </Box>
+              <Box sx={{ display: 'flex', alignItems: 'center', mb: 3, justifyContent: 'flex-start' }}>
+                <CheckCircle sx={{ color: '#84DCC6', mr: 2, fontSize: 28 }} />
+                <Typography variant="body1" sx={{ fontWeight: 500 }}>
+                  Completar Configuración
+                </Typography>
               </Box>
             </Box>
-          )}
-        </Paper>
+
+            {/* Botón principal de registro */}
+            {authState.isAuthenticated && authState.user ? (
+              <Button
+                variant="contained"
+                size="large"
+                onClick={handleLinkDevice}
+                disabled={loading}
+                sx={{
+                  backgroundColor: '#84DCC6',
+                  color: '#000',
+                  fontWeight: 'bold',
+                  py: 2,
+                  px: 6,
+                  borderRadius: '50px',
+                  fontSize: '1.1rem',
+                  '&:hover': {
+                    backgroundColor: '#6BC5A8'
+                  },
+                  mb: 2
+                }}
+              >
+                {loading ? 'Vinculando...' : 'VINCULAR A MI CUENTA'}
+              </Button>
+            ) : (
+              <Button
+                variant="contained"
+                size="large"
+                onClick={handleCreateAccount}
+                startIcon={
+                  <Box sx={{ 
+                    display: 'flex',
+                    alignItems: 'center',
+                    mr: 1
+                  }}>
+                    <Box sx={{
+                      width: 20,
+                      height: 20,
+                      borderRadius: '50%',
+                      background: 'linear-gradient(45deg, #4285f4, #34a853, #fbbc05, #ea4335)',
+                      mr: 1
+                    }} />
+                    G
+                  </Box>
+                }
+                sx={{
+                  backgroundColor: '#84DCC6',
+                  color: '#000',
+                  fontWeight: 'bold',
+                  py: 2,
+                  px: 6,
+                  borderRadius: '50px',
+                  fontSize: '1.1rem',
+                  '&:hover': {
+                    backgroundColor: '#6BC5A8'
+                  },
+                  mb: 2
+                }}
+              >
+                REGÍSTRATE CON GOOGLE
+              </Button>
+            )}
+
+            {!authState.isAuthenticated && (
+              <Button
+                variant="text"
+                onClick={handleLogin}
+                sx={{
+                  color: 'rgba(255,255,255,0.7)',
+                  textDecoration: 'underline',
+                  '&:hover': {
+                    color: 'white',
+                    backgroundColor: 'transparent'
+                  }
+                }}
+              >
+                ¿Ya tienes cuenta? Inicia sesión
+              </Button>
+            )}
+          </Box>
+
+          {/* Marca/empresa en la parte inferior */}
+          {/* <Box sx={{ 
+            pb: 4,
+            px: 3,
+            display: 'flex',
+            justifyContent: 'center'
+          }}>
+            <Box sx={{
+              backgroundColor: 'rgba(255,255,255,0.1)',
+              borderRadius: '20px',
+              p: 3,
+              maxWidth: '300px',
+              width: '100%',
+              textAlign: 'center',
+              border: '1px solid rgba(255,255,255,0.2)'
+            }}>
+              <Box sx={{
+                width: '100%',
+                height: '60px',
+                backgroundColor: 'rgba(255,255,255,0.9)',
+                borderRadius: '15px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                mb: 2,
+                overflow: 'hidden'
+              }}>
+                <Typography 
+                  sx={{ 
+                    color: '#000',
+                    fontStyle: 'italic',
+                    fontWeight: 'bold',
+                    fontSize: '1.2rem'
+                  }}
+                >
+                  {getBrandInfo().name}
+                </Typography>
+              </Box>
+              <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.8)' }}>
+                {getBrandInfo().subtitle}
+              </Typography>
+              <Box sx={{
+                mt: 2,
+                height: '40px',
+                backgroundColor: 'rgba(255,255,255,0.1)',
+                borderRadius: '10px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center'
+              }}>
+                <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.6)' }}>
+                  {getBrandInfo().logo} Imagen del vehículo
+                </Typography>
+              </Box>
+            </Box>
+          </Box> */}
+        </Box>
       )}
 
       {/* Step 2: Linking in Progress */}
@@ -372,7 +554,7 @@ const CleanPensationSetupPage = () => {
       {/* Step 3: Success or Already Linked */}
       {step === 3 && (
         <Paper sx={{ p: 4, textAlign: 'center' }}>
-          <CheckCircle sx={{ fontSize: 60, color: 'success.main', mb: 3 }} />
+          {/* <CheckCircle sx={{ fontSize: 60, color: 'success.main', mb: 3 }} /> */}
           
           {pensationInfo?.isLinked ? (
             <Box>
@@ -487,6 +669,7 @@ const CleanPensationSetupPage = () => {
         </Paper>
       )}
     </Container>
+    </Box>
   );
 };
 

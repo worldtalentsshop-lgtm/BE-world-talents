@@ -113,7 +113,28 @@ const PublicProfileCard = ({ user, pensationId, isAuthenticated, currentUser }) 
   };
 
   const handleViewFullProfile = () => {
-    navigate(`/profile/${user.externalId || user.id}`);
+    navigate(`/profile/${user.externalId || user.id}?from=nfc&pensationId=${pensationId}`);
+  };
+
+  // Helper function to get brand/company info from device
+  const getBrandInfo = () => {
+    // Default fallback
+    const defaultBrand = {
+      name: 'Autos del Sur',
+      subtitle: 'Concesionario Oficial Ford',
+      logo: '🚗'
+    };
+
+    // If we have device template info, use it
+    if (profileData?.templateInfo?.brandName) {
+      return {
+        name: profileData.templateInfo.brandName,
+        subtitle: profileData.templateInfo.brandSubtitle || '',
+        logo: profileData.templateInfo.brandLogo || '🏢'
+      };
+    }
+
+    return defaultBrand;
   };
 
   if (loading) {
@@ -123,173 +144,203 @@ const PublicProfileCard = ({ user, pensationId, isAuthenticated, currentUser }) 
   return (
     <DeviceTemplateDisplay deviceId={pensationId}>
       <Box sx={{ 
-        minHeight: '50vh',
-        backgroundColor: 'background.default',
-        py: 3
+        minHeight: '100vh',
+        backgroundColor: '#000',
+        color: 'white',
+        display: 'flex',
+        flexDirection: 'column',
+        position: 'relative',
+        overflow: 'hidden'
       }}>
-        <Container maxWidth="sm">
-          {/* Header */}
-          <Paper 
-            elevation={0}
+        {/* Contenido principal centrado */}
+        <Box sx={{ 
+          flex: 1,
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'center',
+          alignItems: 'center',
+          px: 3,
+          textAlign: 'center'
+        }}>
+          {/* Foto de perfil grande */}
+          <Box sx={{ mb: 4 }}>
+            <Avatar 
+              src={profileData?.profilePicture || user.profilePicture}
+              sx={{ 
+                width: 150, 
+                height: 150, 
+                mx: 'auto',
+                border: '4px solid #84DCC6',
+                bgcolor: '#84DCC6',
+                fontSize: 60,
+                fontWeight: 'bold',
+                color: '#000'
+              }}
+            >
+              {!profileData?.profilePicture && !user.profilePicture && 
+                user.name.split(' ').map(n => n[0]).join('')
+              }
+            </Avatar>
+          </Box>
+          
+          {/* Nombre del usuario */}
+          <Typography 
+            variant="h3" 
             sx={{ 
-              p: 2, 
-              mb: 3, 
-              backgroundColor: 'background.paper',
-              borderRadius: 2,
-              textAlign: 'center'
+              fontWeight: 'bold',
+              mb: 6,
+              fontSize: { xs: '2.5rem', md: '3rem' },
+              letterSpacing: '0.02em'
             }}
           >
-            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 1 }}>
-              <Nfc sx={{ fontSize: 28, color: 'primary.main' }} />
-              <Typography variant="h5" color="primary" fontWeight="600">
-                {t('profile.professional_profile')}
-              </Typography>
-            </Box>
-          </Paper>
-          
-          {/* Profile Card */}
-          <Card sx={{ 
-            backgroundColor: 'background.paper',
-            borderRadius: 3,
-            boxShadow: 3
-          }}>
-            <CardContent sx={{ p: 4, textAlign: 'center' }}>
-            <Avatar 
+            {user.name}
+          </Typography>
+
+          {/* Información adicional */}
+          {profileData?.title && (
+            <Typography 
+              variant="h6" 
               sx={{ 
-                width: 80, 
-                height: 80, 
-                mx: 'auto', 
+                color: 'rgba(255,255,255,0.8)',
                 mb: 2,
-                bgcolor: 'primary.main',
-                fontSize: 32
+                fontWeight: 400
               }}
             >
-              {user.name.split(' ').map(n => n[0]).join('')}
-            </Avatar>
-            
-            <Typography variant="h5" gutterBottom>
-              {user.name}
+              {profileData.title}
             </Typography>
-            
-            {profileData?.title && (
-              <Typography variant="subtitle1" color="text.secondary" gutterBottom>
-                {profileData.title}
-              </Typography>
-            )}
-            
-            {profileData?.company && (
-              <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', mb: 1 }}>
-                <Business sx={{ fontSize: 16, mr: 1 }} />
-                <Typography variant="body2">{profileData.company}</Typography>
-              </Box>
-            )}
-            
-            {profileData?.location && (
-              <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', mb: 2 }}>
-                <LocationOn sx={{ fontSize: 16, mr: 1 }} />
-                <Typography variant="body2">{profileData.location}</Typography>
-              </Box>
-            )}
-            
-            {profileData?.bio && (
-              <Typography variant="body2" sx={{ mb: 2, fontStyle: 'italic' }}>
-                "{profileData.bio}"
-              </Typography>
-            )}
-            
-            {profileData?.skills && profileData.skills.length > 0 && (
-              <Box sx={{ mb: 3 }}>
-                <Typography variant="subtitle2" gutterBottom fontWeight="600" color="text.primary">
-                  {t('profile.skills')}
-                </Typography>
-                <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, justifyContent: 'center' }}>
-                  {(() => {
-                    try {
-                      const skillsArray = Array.isArray(profileData.skills) 
-                        ? profileData.skills 
-                        : JSON.parse(profileData.skills || '[]');
-                      return Array.isArray(skillsArray) ? skillsArray : [];
-                    } catch (e) {
-                      return [];
-                    }
-                  })()
-                    .slice(0, 6).map((skill, index) => (
-                    <Chip 
-                      key={index} 
-                      label={typeof skill === 'string' ? skill : String(skill)} 
-                      size="small" 
-                      variant="filled"
-                      color="primary"
-                      sx={{ borderRadius: 2 }}
-                    />
-                  ))}
-                </Box>
-              </Box>
-            )}
-            
-            <Divider sx={{ my: 3 }} />
-            
-            <Paper 
-              elevation={1}
+          )}
+
+          {profileData?.company && (
+            <Typography 
+              variant="body1" 
               sx={{ 
-                bgcolor: 'primary.main', 
-                color: 'primary.contrastText', 
-                py: 1.5, 
-                px: 3, 
-                borderRadius: 2,
-                mb: 3
+                color: 'rgba(255,255,255,0.7)',
+                mb: 4,
+                fontWeight: 300
               }}
             >
-              <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 1 }}>
-                <Nfc sx={{ fontSize: 18 }} />
-                <Typography variant="body2" fontWeight="600">
-                  {t('pensation.connected_via')}: {pensationId}
-                </Typography>
-              </Box>
-            </Paper>
-            
-            <Box sx={{ display: 'flex', gap: 2, justifyContent: 'center', mt: 3 }}>
-              {isAuthenticated ? (
-                <>
-                  <Button
-                    variant="contained"
-                    size="small"
-                    onClick={handleConnect}
-                    startIcon={<ConnectWithoutContact />}
-                  >
-                    {t('profile.connect')}
-                  </Button>
-                  <Button
-                    variant="contained"
-                    size="small"
-                    onClick={handleViewFullProfile}
-                  >
-                    {t('profile.view_full_profile')}
-                  </Button>
-                </>
-              ) : (
-                <>
-                  <Button
-                    variant="contained"
-                    size="small"
-                    onClick={() => navigate('/login?from=pensation')}
-                    startIcon={<PersonAdd />}
-                  >
-                    {t('profile.login_to_connect_button')}
-                  </Button>
-                  <Button
-                    variant="contained"
-                    size="small"
-                    onClick={handleViewFullProfile}
-                  >
-                    {t('profile.view_profile')}
-                  </Button>
-                </>
-              )}
+              {profileData.company}
+            </Typography>
+          )}
+
+          {/* Botones de acción */}
+          <Box sx={{ mb: 6 }}>
+            {/* Botón principal verde - siempre visible */}
+            <Button
+              variant="contained"
+              size="large"
+              onClick={handleViewFullProfile}
+              startIcon={<ConnectWithoutContact />}
+              sx={{
+                backgroundColor: '#84DCC6',
+                color: '#000',
+                fontWeight: 'bold',
+                py: 2,
+                px: 6,
+                borderRadius: '50px',
+                fontSize: '1.1rem',
+                mb: 3,
+                minWidth: '280px',
+                '&:hover': {
+                  backgroundColor: '#6BC5A8'
+                }
+              }}
+            >
+              ver perfil completo
+            </Button>
+
+            {/* Botón secundario - solo para usuarios no autenticados */}
+            {!isAuthenticated && (
+              <Button
+                variant="contained"
+                size="large"
+                onClick={() => navigate('/register?from=pensation')}
+                startIcon={
+                  <Box sx={{ 
+                    display: 'flex',
+                    alignItems: 'center',
+                    mr: 1
+                  }}>
+                    
+                    <PersonAdd sx={{ fontSize: 20 }} />
+                  </Box>
+                }
+                sx={{
+                  backgroundColor: 'rgba(255,255,255,0.9)',
+                  color: '#000',
+                  fontWeight: 'bold',
+                  py: 2,
+                  px: 6,
+                  borderRadius: '50px',
+                  fontSize: '1rem',
+                  minWidth: '280px',
+                  '&:hover': {
+                    backgroundColor: '#fff'
+                  }
+                }}
+              >
+                Regístrate para acceder al perfil
+              </Button>
+            )}
+          </Box>
+        </Box>
+
+        {/* Marca/empresa en la parte inferior */}
+        {/* <Box sx={{ 
+          pb: 4,
+          px: 3,
+          display: 'flex',
+          justifyContent: 'center'
+        }}>
+          <Box sx={{
+            backgroundColor: 'rgba(255,255,255,0.1)',
+            borderRadius: '20px',
+            p: 3,
+            maxWidth: '300px',
+            width: '100%',
+            textAlign: 'center',
+            border: '1px solid rgba(255,255,255,0.2)'
+          }}>
+            <Box sx={{
+              width: '100%',
+              height: '60px',
+              backgroundColor: 'rgba(255,255,255,0.9)',
+              borderRadius: '15px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              mb: 2,
+              overflow: 'hidden'
+            }}>
+              <Typography 
+                sx={{ 
+                  color: '#000',
+                  fontStyle: 'italic',
+                  fontWeight: 'bold',
+                  fontSize: '1.2rem'
+                }}
+              >
+                {getBrandInfo().name}
+              </Typography>
             </Box>
-          </CardContent>
-          </Card>
-        </Container>
+            <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.8)' }}>
+              {getBrandInfo().subtitle}
+            </Typography>
+            <Box sx={{
+              mt: 2,
+              height: '40px',
+              backgroundColor: 'rgba(255,255,255,0.1)',
+              borderRadius: '10px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center'
+            }}>
+              <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.6)' }}>
+                {getBrandInfo().logo} Imagen del vehículo
+              </Typography>
+            </Box>
+          </Box>
+        </Box> */}
       </Box>
     </DeviceTemplateDisplay>
   );
