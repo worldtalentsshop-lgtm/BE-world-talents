@@ -200,10 +200,22 @@
     "connection_request_sent": "¡Solicitud de conexión enviada a {{name}}!",
     "connect": "Conectar",
     "view_full_profile": "Ver Perfil Completo",
+    "view_profile": "Ver Perfil",
     "login_to_connect_button": "Iniciar Sesión para Conectar",
     "profile_updated": "Perfil actualizado exitosamente",
     "upload_success": "Foto subida exitosamente",
-    "upload_error": "Error al subir la foto"
+    "upload_error": "Error al subir la foto",
+    "register_for_profile_access": "Regístrate para acceder al perfil",
+    "already_have_account": "¿Ya tienes cuenta? Inicia sesión",
+    "present_yourself_digital": "PRESÉNTATE EN EL MUNDO CON TU PERFIL DIGITAL",
+    "register_with_google": "REGÍSTRATE CON GOOGLE",
+    "link_to_my_account": "VINCULAR A MI CUENTA"
+  },
+  "nfc": {
+    "connected_via": "Conectado via NFC",
+    "device": "Dispositivo",
+    "full_profile": "Perfil Completo",
+    "back_to_nfc_view": "Volver a vista NFC"
   },
   "pensation": {
     "title": "Pensation NFC",

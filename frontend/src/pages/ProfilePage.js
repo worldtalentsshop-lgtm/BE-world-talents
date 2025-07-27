@@ -530,7 +530,7 @@ const ProfilePage = () => {
                         backgroundColor: (theme) => theme.palette.mode === 'dark' 
                           ? 'rgba(255,255,255,0.02)' 
                           : 'rgba(0,0,0,0.02)',
-                        borderColor: 'primary.main'
+                        borderColor: 'rgba(255,255,255,0.3)'
                       }
                     }}>
                       <Box sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
@@ -562,7 +562,7 @@ const ProfilePage = () => {
                         backgroundColor: (theme) => theme.palette.mode === 'dark' 
                           ? 'rgba(255,255,255,0.02)' 
                           : 'rgba(0,0,0,0.02)',
-                        borderColor: 'secondary.main'
+                        borderColor: 'rgba(255,255,255,0.3)'
                       }
                     }}>
                       <Box sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
@@ -609,7 +609,7 @@ const ProfilePage = () => {
                         backgroundColor: (theme) => theme.palette.mode === 'dark' 
                           ? 'rgba(255,255,255,0.02)' 
                           : 'rgba(0,0,0,0.02)',
-                        borderColor: 'success.main'
+                        borderColor: 'rgba(255,255,255,0.3)'
                       }
                     }}>
                       <Box sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
@@ -661,7 +661,7 @@ const ProfilePage = () => {
                         backgroundColor: (theme) => theme.palette.mode === 'dark' 
                           ? 'rgba(255,255,255,0.02)' 
                           : 'rgba(0,0,0,0.02)',
-                        borderColor: 'info.main'
+                        borderColor: 'rgba(255,255,255,0.3)'
                       }
                     }}>
                       <Box sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
@@ -720,13 +720,22 @@ const ProfilePage = () => {
                           rel="noopener noreferrer"
                           sx={{
                             borderRadius: 2,
-                            borderColor: 'text.secondary',
-                            color: 'text.secondary',
+                            borderColor: (theme) => theme.palette.mode === 'dark' 
+                              ? 'rgba(255,255,255,0.3)' 
+                              : 'rgba(0,0,0,0.3)',
+                            color: 'text.primary',
+                            backgroundColor: (theme) => theme.palette.mode === 'dark'
+                              ? 'rgba(255,255,255,0.05)'
+                              : 'rgba(0,0,0,0.05)',
                             px: 3,
                             py: 1,
                             '&:hover': {
-                              backgroundColor: 'action.hover',
-                              borderColor: 'text.primary',
+                              backgroundColor: (theme) => theme.palette.mode === 'dark'
+                                ? 'rgba(255,255,255,0.1)'
+                                : 'rgba(0,0,0,0.1)',
+                              borderColor: (theme) => theme.palette.mode === 'dark'
+                                ? 'rgba(255,255,255,0.5)'
+                                : 'rgba(0,0,0,0.5)',
                               color: 'text.primary'
                             },
                             transition: 'all 0.2s ease'
@@ -744,13 +753,22 @@ const ProfilePage = () => {
                           rel="noopener noreferrer"
                           sx={{
                             borderRadius: 2,
-                            borderColor: 'text.secondary',
-                            color: 'text.secondary',
+                            borderColor: (theme) => theme.palette.mode === 'dark' 
+                              ? 'rgba(255,255,255,0.3)' 
+                              : 'rgba(0,0,0,0.3)',
+                            color: 'text.primary',
+                            backgroundColor: (theme) => theme.palette.mode === 'dark'
+                              ? 'rgba(255,255,255,0.05)'
+                              : 'rgba(0,0,0,0.05)',
                             px: 3,
                             py: 1,
                             '&:hover': {
-                              backgroundColor: 'action.hover',
-                              borderColor: 'text.primary',
+                              backgroundColor: (theme) => theme.palette.mode === 'dark'
+                                ? 'rgba(255,255,255,0.1)'
+                                : 'rgba(0,0,0,0.1)',
+                              borderColor: (theme) => theme.palette.mode === 'dark'
+                                ? 'rgba(255,255,255,0.5)'
+                                : 'rgba(0,0,0,0.5)',
                               color: 'text.primary'
                             },
                             transition: 'all 0.2s ease'
@@ -768,13 +786,22 @@ const ProfilePage = () => {
                           rel="noopener noreferrer"
                           sx={{
                             borderRadius: 2,
-                            borderColor: 'text.secondary',
-                            color: 'text.secondary',
+                            borderColor: (theme) => theme.palette.mode === 'dark' 
+                              ? 'rgba(255,255,255,0.3)' 
+                              : 'rgba(0,0,0,0.3)',
+                            color: 'text.primary',
+                            backgroundColor: (theme) => theme.palette.mode === 'dark'
+                              ? 'rgba(255,255,255,0.05)'
+                              : 'rgba(0,0,0,0.05)',
                             px: 3,
                             py: 1,
                             '&:hover': {
-                              backgroundColor: 'action.hover',
-                              borderColor: 'text.primary',
+                              backgroundColor: (theme) => theme.palette.mode === 'dark'
+                                ? 'rgba(255,255,255,0.1)'
+                                : 'rgba(0,0,0,0.1)',
+                              borderColor: (theme) => theme.palette.mode === 'dark'
+                                ? 'rgba(255,255,255,0.5)'
+                                : 'rgba(0,0,0,0.5)',
                               color: 'text.primary'
                             },
                             transition: 'all 0.2s ease'

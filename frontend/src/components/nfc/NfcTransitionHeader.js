@@ -2,12 +2,14 @@ import React from 'react';
 import { Box, Typography, Chip, Fade } from '@mui/material';
 import { Nfc, ChevronLeft } from '@mui/icons-material';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 
 /**
  * Componente que muestra información contextual cuando un usuario
  * accede a un perfil desde un escaneo NFC
  */
 const NfcTransitionHeader = ({ userProfile, pensationId }) => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const fromNfc = searchParams.get('from') === 'nfc' || searchParams.get('fromNfc');
@@ -47,16 +49,16 @@ const NfcTransitionHeader = ({ userProfile, pensationId }) => {
           </Box>
           <Box>
             <Typography variant="body1" sx={{ fontWeight: 600, mb: 0.5 }}>
-              Conectado via NFC
+              {t('nfc.connected_via')}
             </Typography>
             <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.8)' }}>
-              {pensationId && `Dispositivo: ${pensationId}`}
+              {pensationId && `${t('nfc.device')}: ${pensationId}`}
             </Typography>
           </Box>
         </Box>
 
         <Chip
-          label="Perfil Completo"
+          label={t('nfc.full_profile')}
           sx={{
             backgroundColor: '#84DCC6',
             color: '#000',

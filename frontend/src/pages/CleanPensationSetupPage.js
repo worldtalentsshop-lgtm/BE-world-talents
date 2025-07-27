@@ -374,7 +374,7 @@ const CleanPensationSetupPage = () => {
                 fontSize: { xs: '1.8rem', md: '2.2rem' }
               }}
             >
-              PRESÉNTATE EN EL MUNDO CON TU PERFIL DIGITAL
+              {t('profile.present_yourself_digital')}
             </Typography>
 
             {/* Pasos con checkmarks */}
@@ -382,19 +382,19 @@ const CleanPensationSetupPage = () => {
               <Box sx={{ display: 'flex', alignItems: 'center', mb: 3, justifyContent: 'flex-start' }}>
                 <CheckCircle sx={{ color: '#84DCC6', mr: 2, fontSize: 28 }} />
                 <Typography variant="body1" sx={{ fontWeight: 500 }}>
-                  Verificar Dispositivo
+                  {t('pensation.verify_device')}
                 </Typography>
               </Box>
               <Box sx={{ display: 'flex', alignItems: 'center', mb: 3, justifyContent: 'flex-start' }}>
                 <CheckCircle sx={{ color: '#84DCC6', mr: 2, fontSize: 28 }} />
                 <Typography variant="body1" sx={{ fontWeight: 500 }}>
-                  Elegir Acción
+                  {t('pensation.choose_action')}
                 </Typography>
               </Box>
               <Box sx={{ display: 'flex', alignItems: 'center', mb: 3, justifyContent: 'flex-start' }}>
                 <CheckCircle sx={{ color: '#84DCC6', mr: 2, fontSize: 28 }} />
                 <Typography variant="body1" sx={{ fontWeight: 500 }}>
-                  Completar Configuración
+                  {t('pensation.complete_setup')}
                 </Typography>
               </Box>
             </Box>
@@ -420,7 +420,7 @@ const CleanPensationSetupPage = () => {
                   mb: 2
                 }}
               >
-                {loading ? 'Vinculando...' : 'VINCULAR A MI CUENTA'}
+                {loading ? t('pensation.linking_device') : t('profile.link_to_my_account')}
               </Button>
             ) : (
               <Button
@@ -457,7 +457,7 @@ const CleanPensationSetupPage = () => {
                   mb: 2
                 }}
               >
-                REGÍSTRATE CON GOOGLE
+                {t('profile.register_with_google')}
               </Button>
             )}
 
@@ -474,7 +474,7 @@ const CleanPensationSetupPage = () => {
                   }
                 }}
               >
-                ¿Ya tienes cuenta? Inicia sesión
+                {t('profile.already_have_account')}
               </Button>
             )}
           </Box>

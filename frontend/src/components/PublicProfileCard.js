@@ -116,27 +116,6 @@ const PublicProfileCard = ({ user, pensationId, isAuthenticated, currentUser }) 
     navigate(`/profile/${user.externalId || user.id}?from=nfc&pensationId=${pensationId}`);
   };
 
-  // Helper function to get brand/company info from device
-  const getBrandInfo = () => {
-    // Default fallback
-    const defaultBrand = {
-      name: 'Autos del Sur',
-      subtitle: 'Concesionario Oficial Ford',
-      logo: '🚗'
-    };
-
-    // If we have device template info, use it
-    if (profileData?.templateInfo?.brandName) {
-      return {
-        name: profileData.templateInfo.brandName,
-        subtitle: profileData.templateInfo.brandSubtitle || '',
-        logo: profileData.templateInfo.brandLogo || '🏢'
-      };
-    }
-
-    return defaultBrand;
-  };
-
   if (loading) {
     return <CircularProgress />;
   }
@@ -144,7 +123,7 @@ const PublicProfileCard = ({ user, pensationId, isAuthenticated, currentUser }) 
   return (
     <DeviceTemplateDisplay deviceId={pensationId}>
       <Box sx={{ 
-        minHeight: '100vh',
+        height: '50vh',
         backgroundColor: '#000',
         color: 'white',
         display: 'flex',
@@ -224,7 +203,7 @@ const PublicProfileCard = ({ user, pensationId, isAuthenticated, currentUser }) 
           )}
 
           {/* Botones de acción */}
-          <Box sx={{ mb: 6 }}>
+          <Box sx={{ mb: 6, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
             {/* Botón principal verde - siempre visible */}
             <Button
               variant="contained"
@@ -239,14 +218,13 @@ const PublicProfileCard = ({ user, pensationId, isAuthenticated, currentUser }) 
                 px: 6,
                 borderRadius: '50px',
                 fontSize: '1.1rem',
-                mb: 3,
-                minWidth: '280px',
+                width: '280px',
                 '&:hover': {
                   backgroundColor: '#6BC5A8'
                 }
               }}
             >
-              ver perfil completo
+              {t('profile.view_full_profile')}
             </Button>
 
             {/* Botón secundario - solo para usuarios no autenticados */}
@@ -273,13 +251,13 @@ const PublicProfileCard = ({ user, pensationId, isAuthenticated, currentUser }) 
                   px: 6,
                   borderRadius: '50px',
                   fontSize: '1rem',
-                  minWidth: '280px',
+                  width: '280px',
                   '&:hover': {
                     backgroundColor: '#fff'
                   }
                 }}
               >
-                Regístrate para acceder al perfil
+                {t('profile.register_for_profile_access')}
               </Button>
             )}
           </Box>

@@ -197,16 +197,28 @@
     "connection_request_sent": "Connection request sent to {{name}}!",
     "connect": "Connect",
     "view_full_profile": "View Full Profile",
+    "view_profile": "View Profile",
     "login_to_connect_button": "Login to Connect",
     "profile_updated": "Profile updated successfully",
     "upload_success": "Picture uploaded successfully",
     "upload_error": "Error uploading picture",
+    "register_for_profile_access": "Register for profile access",
+    "already_have_account": "Already have an account? Sign in",
+    "present_yourself_digital": "PRESENT YOURSELF TO THE WORLD WITH YOUR DIGITAL PROFILE",
+    "register_with_google": "REGISTER WITH GOOGLE",
+    "link_to_my_account": "LINK TO MY ACCOUNT",
     "tabs": {
       "about": "About",
       "skillsInterests": "Skills & Interests",
       "pensation": "Pensation",
       "activity": "Activity"
     }
+  },
+  "nfc": {
+    "connected_via": "Connected via NFC",
+    "device": "Device",
+    "full_profile": "Full Profile",
+    "back_to_nfc_view": "Back to NFC view"
   },
   "pensation": {
     "title": "Pensation NFC",
