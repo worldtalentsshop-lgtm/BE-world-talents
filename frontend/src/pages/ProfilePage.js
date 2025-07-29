@@ -343,7 +343,7 @@ const ProfilePage = () => {
         key={`skill-${index}-${skill}`}
         label={skill}
         onDelete={isOwnProfile ? () => handleRemoveSkill(skill) : null}
-        sx={{ bgcolor: '#84DCC6' }}
+        sx={{ bgcolor: '#009e79ff' }}
       />
     ));
   }, [profile?.skills, isOwnProfile, handleRemoveSkill]);
@@ -356,7 +356,7 @@ const ProfilePage = () => {
         key={`interest-${index}-${interest}`}
         label={interest}
         onDelete={isOwnProfile ? () => handleRemoveInterest(interest) : null}
-        sx={{ bgcolor: '#95A3B3' }}
+        sx={{ bgcolor: '#009e79ff' }}
       />
     ));
   }, [profile?.interests, isOwnProfile, handleRemoveInterest]);
@@ -721,8 +721,8 @@ const ProfilePage = () => {
                           sx={{
                             borderRadius: 2,
                             borderColor: (theme) => theme.palette.mode === 'dark' 
-                              ? 'rgba(255,255,255,0.3)' 
-                              : 'rgba(0,0,0,0.3)',
+                              ? 'rgba(255,255,255,0.5)' 
+                              : 'rgba(0,0,0,0.5)',
                             color: 'text.primary',
                             backgroundColor: (theme) => theme.palette.mode === 'dark'
                               ? 'rgba(255,255,255,0.05)'
@@ -754,8 +754,8 @@ const ProfilePage = () => {
                           sx={{
                             borderRadius: 2,
                             borderColor: (theme) => theme.palette.mode === 'dark' 
-                              ? 'rgba(255,255,255,0.3)' 
-                              : 'rgba(0,0,0,0.3)',
+                              ? 'rgba(255,255,255,0.5)' 
+                              : 'rgba(0,0,0,0.5)',
                             color: 'text.primary',
                             backgroundColor: (theme) => theme.palette.mode === 'dark'
                               ? 'rgba(255,255,255,0.05)'
@@ -787,8 +787,8 @@ const ProfilePage = () => {
                           sx={{
                             borderRadius: 2,
                             borderColor: (theme) => theme.palette.mode === 'dark' 
-                              ? 'rgba(255,255,255,0.3)' 
-                              : 'rgba(0,0,0,0.3)',
+                              ? 'rgba(255,255,255,0.5)'
+                              : 'rgba(0,0,0,0.5)',
                             color: 'text.primary',
                             backgroundColor: (theme) => theme.palette.mode === 'dark'
                               ? 'rgba(255,255,255,0.05)'
@@ -796,12 +796,12 @@ const ProfilePage = () => {
                             px: 3,
                             py: 1,
                             '&:hover': {
-                              backgroundColor: (theme) => theme.palette.mode === 'dark'
-                                ? 'rgba(255,255,255,0.1)'
-                                : 'rgba(0,0,0,0.1)',
                               borderColor: (theme) => theme.palette.mode === 'dark'
                                 ? 'rgba(255,255,255,0.5)'
                                 : 'rgba(0,0,0,0.5)',
+                              backgroundColor: (theme) => theme.palette.mode === 'dark'
+                                ? 'rgba(255,255,255,0.1)'
+                                : 'rgba(0,0,0,0.1)',
                               color: 'text.primary'
                             },
                             transition: 'all 0.2s ease'
@@ -1012,12 +1012,25 @@ const ProfilePage = () => {
                           <Typography variant="body2">
                             <Devices sx={{ mr: 1, verticalAlign: 'middle' }} />
                             <strong>{t('pensation.device_template_active')}:</strong> {profile.templateInfo.name}
+                            {pensationId && (
+                              <Typography component="span" variant="caption" sx={{ ml: 1, opacity: 0.7 }}>
+                                (Device: {pensationId})
+                              </Typography>
+                            )}
                           </Typography>
                         </Alert>
                         
+                        {/* 🔧 FIX: Usar deviceId específico cuando viene desde NFC */}
                         <DeviceTemplateDisplay 
-                          template={profile.templateInfo}
-                          userProfile={profile}
+                          {...(pensationId ? {
+                            // Cuando viene desde NFC específico, usar el deviceId para buscar SU template
+                            deviceId: pensationId,
+                            userProfile: profile
+                          } : {
+                            // Fallback: usar el template genérico del perfil
+                            template: profile.templateInfo,
+                            userProfile: profile
+                          })}
                         />
                       </Box>
                     )}

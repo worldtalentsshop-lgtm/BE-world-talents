@@ -206,10 +206,11 @@
     "upload_success": "Foto subida exitosamente",
     "upload_error": "Error al subir la foto",
     "register_for_profile_access": "Regístrate para acceder al perfil",
+    "register_for_your_profile_access": "Regístrate para acceder a tu nuevo perfil",
     "already_have_account": "¿Ya tienes cuenta? Inicia sesión",
-    "present_yourself_digital": "PRESÉNTATE EN EL MUNDO CON TU PERFIL DIGITAL",
+    "present_yourself_digital": "Mostrate al mundo con tu perfil digital",
     "register_with_google": "REGÍSTRATE CON GOOGLE",
-    "link_to_my_account": "VINCULAR A MI CUENTA"
+    "link_to_my_account": "Vincular a mi cuenta"
   },
   "nfc": {
     "connected_via": "Conectado via NFC",

@@ -18,12 +18,14 @@ import {
   Stepper,
   Step,
   StepLabel,
+  useTheme,
 } from '@mui/material';
 import {
   Nfc,
   CheckCircle,
   PersonAdd,
   Link as LinkIcon,
+  ConnectWithoutContact,
 } from '@mui/icons-material';
 import toast from 'react-hot-toast';
 import PublicProfileCard from '../components/PublicProfileCard';
@@ -31,6 +33,7 @@ import WorldTalentsLogo from '../components/common/WorldTalentsLogo';
 
 const CleanPensationSetupPage = () => {
   const { t } = useTranslation();
+  const theme = useTheme(); // Para acceder a theme.palette.mode
   const [searchParams] = useSearchParams();
   const { id: urlPensationId } = useParams(); // Para ruta /nfc/:id
   const navigate = useNavigate();
@@ -266,12 +269,33 @@ const CleanPensationSetupPage = () => {
   return (
     <Box sx={{ 
       minHeight: '100vh',
-      ...(step === 1 && { p: 0, m: 0 })
+      backgroundColor: 'transparent',
+      ...(step === 1 && { 
+        p: 0, 
+        m: 0,
+        overflow: 'hidden'
+      }),
+      ...((step === 3 && !isMyDevice) && {
+        // Para PublicProfileCard, eliminar padding y margin también del viewport
+        p: 0,
+        m: 0,
+        overflow: 'hidden'
+      })
     }}>
     <Container 
       maxWidth={step === 1 ? false : "md"} 
       sx={{ 
-        ...(step === 1 ? { p: 0, maxWidth: 'none' } : { py: 4 })
+        ...(step === 1 ? { 
+          p: 0, 
+          maxWidth: 'none'
+        } : (step === 3 && !isMyDevice) ? {
+          // Para PublicProfileCard en step 3, eliminar padding también  
+          p: 0,
+          backgroundColor: 'transparent',
+          maxWidth: 'none'
+        } : { 
+          py: 4 
+        })
       }}
     >
       {/* Header */}
@@ -339,39 +363,99 @@ const CleanPensationSetupPage = () => {
             textAlign: 'center'
           }}>
             {/* Logo de World Talents */}
-            <Box sx={{ mb: 6 }}>
-              <Box sx={{
-                width: 80,
-                height: 80,
-                borderRadius: '50%',
-                border: '3px solid #84DCC6',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                mb: 3,
-                mx: 'auto'
-              }}>
-                <Nfc sx={{ fontSize: 40, color: '#84DCC6' }} />
+            <Box sx={{ mb: 6, position: 'relative' }}>
+              {/* Logo principal destacado con efectos similares a HomePage */}
+              <Box
+                sx={{
+                  position: 'relative',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  p: 4,
+                  borderRadius: '50%',
+                  bgcolor: `${theme.palette.primary.main}15`, // Fondo semitransparente verde
+                  border: `3px solid ${theme.palette.primary.main}40`, // Border verde semitransparente
+                  boxShadow: `0 0 40px ${theme.palette.primary.main}30, 0 0 80px ${theme.palette.primary.main}20`, // Glow verde
+                  backdropFilter: 'blur(10px)',
+                  animation: 'logoFloat 6s ease-in-out infinite',
+                  mb: 3,
+                  mx: 'auto',
+                  width: 'fit-content',
+                  '@keyframes logoFloat': {
+                    '0%, 100%': { transform: 'translateY(0px)' },
+                    '50%': { transform: 'translateY(-10px)' }
+                  },
+                  '&::before': {
+                    content: '""',
+                    position: 'absolute',
+                    top: '-10px',
+                    left: '-10px',
+                    right: '-10px',
+                    bottom: '-10px',
+                    borderRadius: '50%',
+                    background: `conic-gradient(from 0deg, ${theme.palette.primary.main}30, transparent, ${theme.palette.primary.main}30)`,
+                    animation: 'logoRotate 20s linear infinite',
+                    zIndex: -1
+                  },
+                  '@keyframes logoRotate': {
+                    '0%': { transform: 'rotate(0deg)' },
+                    '100%': { transform: 'rotate(360deg)' }
+                  }
+                }}
+              >
+                <WorldTalentsLogo 
+                  size="xlarge"
+                  showGlow={false} // Los efectos ya están en el contenedor
+                  style={{
+                    maxWidth: '200px',
+                    maxHeight: '200px',
+                    filter: 'brightness(1.1) contrast(1.1)', // Más brillante en fondo negro
+                  }}
+                />
               </Box>
-              <Box sx={{
-                width: 24,
-                height: 24,
-                backgroundColor: '#84DCC6',
-                borderRadius: '4px',
-                mx: 'auto',
-                mb: 4
-              }} />
+              
+              {/* Partículas decorativas para fondo negro */}
+              {[...Array(8)].map((_, i) => (
+                <Box
+                  key={i}
+                  sx={{
+                    position: 'absolute',
+                    width: '4px',
+                    height: '4px',
+                    borderRadius: '50%',
+                    bgcolor: theme.palette.primary.main,
+                    opacity: 0.6,
+                    animation: `particle${i} ${4 + i}s ease-in-out infinite`,
+                    transform: `rotate(${i * 45}deg) translateX(120px)`,
+                    [`@keyframes particle${i}`]: {
+                      '0%, 100%': { 
+                        opacity: 0.3,
+                        transform: `rotate(${i * 45}deg) translateX(120px) scale(0.5)`
+                      },
+                      '50%': { 
+                        opacity: 0.8,
+                        transform: `rotate(${i * 45}deg) translateX(140px) scale(1)`
+                      }
+                    }
+                  }}
+                />
+              ))}
+              
+              
             </Box>
 
             {/* Mensaje principal */}
             <Typography 
-              variant="h4" 
+              variant="h2" 
               sx={{ 
-                fontWeight: 'bold',
+                fontFamily: theme.typography.fontFamily, // Usar la fontFamily del tema directamente
+                fontWeight: 700, 
                 mb: 6,
-                maxWidth: '400px',
+                maxWidth: '500px',
                 lineHeight: 1.2,
-                fontSize: { xs: '1.8rem', md: '2.2rem' }
+                textAlign: 'center',
+                letterSpacing: '-0.02em',
+                fontSize: { xs: '1.75rem', md: '2rem' }
               }}
             >
               {t('profile.present_yourself_digital')}
@@ -379,7 +463,7 @@ const CleanPensationSetupPage = () => {
 
             {/* Pasos con checkmarks */}
             <Box sx={{ mb: 6, maxWidth: '350px' }}>
-              <Box sx={{ display: 'flex', alignItems: 'center', mb: 3, justifyContent: 'flex-start' }}>
+              {/* <Box sx={{ display: 'flex', alignItems: 'center', mb: 3, justifyContent: 'flex-start' }}>
                 <CheckCircle sx={{ color: '#84DCC6', mr: 2, fontSize: 28 }} />
                 <Typography variant="body1" sx={{ fontWeight: 500 }}>
                   {t('pensation.verify_device')}
@@ -396,7 +480,7 @@ const CleanPensationSetupPage = () => {
                 <Typography variant="body1" sx={{ fontWeight: 500 }}>
                   {t('pensation.complete_setup')}
                 </Typography>
-              </Box>
+              </Box> */}
             </Box>
 
             {/* Botón principal de registro */}
@@ -409,7 +493,9 @@ const CleanPensationSetupPage = () => {
                 sx={{
                   backgroundColor: '#84DCC6',
                   color: '#000',
-                  fontWeight: 'bold',
+                  fontFamily: theme.typography.fontFamily, // Usar la fontFamily del tema directamente
+                  fontWeight: 600,
+                  textTransform: 'none',
                   py: 2,
                   px: 6,
                   borderRadius: '50px',
@@ -427,26 +513,13 @@ const CleanPensationSetupPage = () => {
                 variant="contained"
                 size="large"
                 onClick={handleCreateAccount}
-                startIcon={
-                  <Box sx={{ 
-                    display: 'flex',
-                    alignItems: 'center',
-                    mr: 1
-                  }}>
-                    <Box sx={{
-                      width: 20,
-                      height: 20,
-                      borderRadius: '50%',
-                      background: 'linear-gradient(45deg, #4285f4, #34a853, #fbbc05, #ea4335)',
-                      mr: 1
-                    }} />
-                    G
-                  </Box>
-                }
+                startIcon={<ConnectWithoutContact />}                
                 sx={{
                   backgroundColor: '#84DCC6',
                   color: '#000',
-                  fontWeight: 'bold',
+                  fontFamily: theme.typography.fontFamily, // Usar la fontFamily del tema directamente
+                  fontWeight: 600,
+                  textTransform: 'none',
                   py: 2,
                   px: 6,
                   borderRadius: '50px',
@@ -457,7 +530,7 @@ const CleanPensationSetupPage = () => {
                   mb: 2
                 }}
               >
-                {t('profile.register_with_google')}
+                {t('profile.register_for_your_profile_access')}
               </Button>
             )}
 
@@ -468,6 +541,9 @@ const CleanPensationSetupPage = () => {
                 sx={{
                   color: 'rgba(255,255,255,0.7)',
                   textDecoration: 'underline',
+                  fontFamily: theme.typography.fontFamily, // Usar la fontFamily del tema directamente
+                  fontWeight: 600,
+                  textTransform: 'none',
                   '&:hover': {
                     color: 'white',
                     backgroundColor: 'transparent'
@@ -542,10 +618,23 @@ const CleanPensationSetupPage = () => {
       {step === 2 && (
         <Paper sx={{ p: 4, textAlign: 'center' }}>
           <CircularProgress size={60} sx={{ mb: 3 }} />
-          <Typography variant="h6" gutterBottom>
+          <Typography 
+            variant="h6" 
+            gutterBottom
+            sx={{
+              fontFamily: theme.typography.fontFamily, // Usar la fontFamily del tema directamente
+              fontWeight: 600
+            }}
+          >
             Linking your device...
           </Typography>
-          <Typography variant="body2" color="text.secondary">
+          <Typography 
+            variant="body2" 
+            color="text.secondary"
+            sx={{
+              fontFamily: theme.typography.fontFamily // Usar la fontFamily del tema directamente
+            }}
+          >
             Please wait while we connect your Pensation device to your account.
           </Typography>
         </Paper>
@@ -553,7 +642,14 @@ const CleanPensationSetupPage = () => {
 
       {/* Step 3: Success or Already Linked */}
       {step === 3 && (
-        <Paper sx={{ p: 4, textAlign: 'center' }}>
+        <Paper sx={{ 
+          p: !isMyDevice ? 0 : 4, // Sin padding para PublicProfileCard, con padding para otras vistas
+          textAlign: 'center',
+          backgroundColor: !isMyDevice ? 'transparent' : 'background.paper', // Fondo transparente para PublicProfileCard
+          boxShadow: !isMyDevice ? 'none' : 1, // Sin sombra para PublicProfileCard
+          borderRadius: !isMyDevice ? 0 : 1, // Sin border-radius para PublicProfileCard
+          border: 'none' // Eliminar cualquier border
+        }}>
           {/* <CheckCircle sx={{ fontSize: 60, color: 'success.main', mb: 3 }} /> */}
           
           {pensationInfo?.isLinked ? (
@@ -561,10 +657,24 @@ const CleanPensationSetupPage = () => {
               {isMyDevice ? (
                 // Case 2: My Device - Show Private Profile Options
                 <Box>
-                  <Typography variant="h6" gutterBottom color="success.main">
+                  <Typography 
+                    variant="h6" 
+                    gutterBottom 
+                    color="success.main"
+                    sx={{
+                      fontFamily: theme.typography.fontFamily, // Usar la fontFamily del tema directamente
+                      fontWeight: 600
+                    }}
+                  >
                     Welcome Back!
                   </Typography>
-                  <Typography variant="body1" sx={{ mb: 3 }}>
+                  <Typography 
+                    variant="body1" 
+                    sx={{ 
+                      mb: 3,
+                      fontFamily: theme.typography.fontFamily // Usar la fontFamily del tema directamente
+                    }}
+                  >
                     This is your Pensation device <strong>{pensationInfo.pensationId}</strong>
                   </Typography>
                   
@@ -577,10 +687,24 @@ const CleanPensationSetupPage = () => {
                     border: '1px dashed',
                     borderColor: 'primary.main'
                   }}>
-                    <Typography variant="subtitle2" gutterBottom color="primary">
+                    <Typography 
+                      variant="subtitle2" 
+                      gutterBottom 
+                      color="primary"
+                      sx={{
+                        fontFamily: theme.typography.fontFamily, // Usar la fontFamily del tema directamente
+                        fontWeight: 600,
+                      }}
+                    >
                       📤 Share Your Professional Profile
                     </Typography>
-                    <Typography variant="body2" sx={{ mb: 1 }}>
+                    <Typography 
+                      variant="body2" 
+                      sx={{ 
+                        mb: 1,
+                        fontFamily: theme.typography.fontFamily // Usar la fontFamily del tema directamente
+                      }}
+                    >
                       Anyone can scan your device or visit this link to see your professional profile:
                     </Typography>
                     <Box sx={{ 
@@ -644,10 +768,24 @@ const CleanPensationSetupPage = () => {
             </Box>
           ) : (
             <Box>
-              <Typography variant="h6" gutterBottom color="success.main">
+              <Typography 
+                variant="h6" 
+                gutterBottom 
+                color="success.main"
+                sx={{
+                  fontFamily: theme.typography.fontFamily, // Usar la fontFamily del tema directamente
+                  fontWeight: 600
+                }}
+              >
                 Device Linked Successfully!
               </Typography>
-              <Typography variant="body1" sx={{ mb: 3 }}>
+              <Typography 
+                variant="body1" 
+                sx={{ 
+                  mb: 3,
+                  fontFamily: theme.typography.fontFamily // Usar la fontFamily del tema directamente
+                }}
+              >
                 Your Pensation device is now connected to your account and ready for networking.
               </Typography>
               <Box sx={{ display: 'flex', gap: 2, justifyContent: 'center', flexWrap: 'wrap' }}>

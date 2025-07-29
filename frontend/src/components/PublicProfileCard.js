@@ -113,7 +113,12 @@ const PublicProfileCard = ({ user, pensationId, isAuthenticated, currentUser }) 
   };
 
   const handleViewFullProfile = () => {
-    navigate(`/profile/${user.externalId || user.id}?from=nfc&pensationId=${pensationId}`);
+    if (isAuthenticated) {
+      navigate(`/profile/${user.externalId || user.id}?from=nfc&pensationId=${pensationId}`);
+
+    } else {
+      navigate(`/register?from=nfc&pensationId=${pensationId}`);
+    }
   };
 
   if (loading) {
@@ -123,8 +128,8 @@ const PublicProfileCard = ({ user, pensationId, isAuthenticated, currentUser }) 
   return (
     <DeviceTemplateDisplay deviceId={pensationId}>
       <Box sx={{ 
-        height: '50vh',
-        backgroundColor: '#000',
+        height: '40vh',
+        backgroundColor: '#000000ff',
         color: 'white',
         display: 'flex',
         flexDirection: 'column',
@@ -142,16 +147,16 @@ const PublicProfileCard = ({ user, pensationId, isAuthenticated, currentUser }) 
           textAlign: 'center'
         }}>
           {/* Foto de perfil grande */}
-          <Box sx={{ mb: 4 }}>
+          <Box sx={{ mb: 2 }}>
             <Avatar 
               src={profileData?.profilePicture || user.profilePicture}
               sx={{ 
-                width: 150, 
-                height: 150, 
+                width: 120, 
+                height: 120, 
                 mx: 'auto',
-                border: '4px solid #84DCC6',
+                border: '3px solid #84DCC6',
                 bgcolor: '#84DCC6',
-                fontSize: 60,
+                fontSize: 40,
                 fontWeight: 'bold',
                 color: '#000'
               }}
@@ -167,8 +172,8 @@ const PublicProfileCard = ({ user, pensationId, isAuthenticated, currentUser }) 
             variant="h3" 
             sx={{ 
               fontWeight: 'bold',
-              mb: 6,
-              fontSize: { xs: '2.5rem', md: '3rem' },
+              mb: 3,
+              fontSize: { xs: '1rem', md: '1.3rem' },
               letterSpacing: '0.02em'
             }}
           >
@@ -181,7 +186,7 @@ const PublicProfileCard = ({ user, pensationId, isAuthenticated, currentUser }) 
               variant="h6" 
               sx={{ 
                 color: 'rgba(255,255,255,0.8)',
-                mb: 2,
+                mb: 1,
                 fontWeight: 400
               }}
             >
@@ -194,7 +199,7 @@ const PublicProfileCard = ({ user, pensationId, isAuthenticated, currentUser }) 
               variant="body1" 
               sx={{ 
                 color: 'rgba(255,255,255,0.7)',
-                mb: 4,
+                mb: 1,
                 fontWeight: 300
               }}
             >
@@ -203,7 +208,7 @@ const PublicProfileCard = ({ user, pensationId, isAuthenticated, currentUser }) 
           )}
 
           {/* Botones de acción */}
-          <Box sx={{ mb: 6, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
+          <Box sx={{ mb: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 0.5 }}>
             {/* Botón principal verde - siempre visible */}
             <Button
               variant="contained"
@@ -214,52 +219,38 @@ const PublicProfileCard = ({ user, pensationId, isAuthenticated, currentUser }) 
                 backgroundColor: '#84DCC6',
                 color: '#000',
                 fontWeight: 'bold',
-                py: 2,
+                py: 0.5,
                 px: 6,
                 borderRadius: '50px',
-                fontSize: '1.1rem',
+                fontSize: '1rem',
                 width: '280px',
                 '&:hover': {
                   backgroundColor: '#6BC5A8'
                 }
               }}
+
             >
-              {t('profile.view_full_profile')}
+              {isAuthenticated ? t('profile.view_full_profile') : t('profile.register_for_you_profile_access')}
             </Button>
 
             {/* Botón secundario - solo para usuarios no autenticados */}
             {!isAuthenticated && (
               <Button
-                variant="contained"
-                size="large"
-                onClick={() => navigate('/register?from=pensation')}
-                startIcon={
-                  <Box sx={{ 
-                    display: 'flex',
-                    alignItems: 'center',
-                    mr: 1
-                  }}>
-                    
-                    <PersonAdd sx={{ fontSize: 20 }} />
-                  </Box>
-                }
+                variant="text"
+                onClick={handleConnect}
                 sx={{
-                  backgroundColor: 'rgba(255,255,255,0.9)',
-                  color: '#000',
-                  fontWeight: 'bold',
-                  py: 2,
-                  px: 6,
-                  borderRadius: '50px',
-                  fontSize: '1rem',
-                  width: '280px',
+                  color: 'rgba(255,255,255,0.7)',
+                  textDecoration: 'underline',
                   '&:hover': {
-                    backgroundColor: '#fff'
+                    color: 'white',
+                    backgroundColor: 'transparent'
                   }
                 }}
               >
-                {t('profile.register_for_profile_access')}
+                {t('profile.already_have_account')}
               </Button>
             )}
+            
           </Box>
         </Box>
 
