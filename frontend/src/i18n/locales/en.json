@@ -36,7 +36,7 @@
     "dashboard": "Dashboard",
     "profile": "Profile",
     "settings": "Settings",
-    "pensation": "Pensation",
+    "pensation": "Pentalent",
     "notifications": "Notifications",
     "admin": "Administration",
     "nfc": "NFC",
@@ -79,11 +79,11 @@
       "signIn": "Sign in",
       "registrationSuccess": "Registration successful",
       "passwordMismatch": "Passwords don't match",
-      "pensationSetup": "Pensation Device Setup",
+      "pensationSetup": "Pentalent Device Setup",
       "createAccountToLink": "Create your account to link device",
       "success": "Account created successfully!",
-      "successWithPensation": "Account created and Pensation device linked!",
-      "errorLinkingPensation": "Account created successfully, but failed to link Pensation device"
+      "successWithPentalent": "Account created and Pentalent device linked!",
+      "errorLinkingPentalent": "Account created successfully, but failed to link Pentalent device"
     },
     "validation": {
       "required": "This field is required",
@@ -124,11 +124,11 @@
     "quickActions": "Quick Actions",
     "viewAll": "View All",
     "noNotifications": "No notifications yet. Start networking to see updates here!",
-    "noInteractions": "No recent interactions. Use your Pensation device to start networking!",
+    "noInteractions": "No recent interactions. Use your Pentalent device to start networking!",
     "interactions": {
       "contactExchanged": "Contact exchanged",
       "viewedProfile": "Viewed profile",
-      "connectedViaPensation": "Connected via Pensation"
+      "connectedViaPentalent": "Connected via Pentalent"
     },
     "actions": {
       "editProfile": "Edit Profile",
@@ -161,7 +161,7 @@
     "noBioAdded": "No bio added yet.",
     "addSkillPlaceholder": "Add a skill",
     "addInterestPlaceholder": "Add an interest",
-    "pensationDevice": "Pensation Device",
+    "pensationDevice": "Pentalent Device",
     "deviceId": "Device ID",
     "edit_profile": "Edit Profile",
     "basic_info": "Basic Information",
@@ -169,7 +169,7 @@
     "professional_info": "Professional Information",
     "social_links": "Social Links",
     "socialLinks": "Social Links",
-    "pensation_info": "Pensation Information",
+    "pensation_info": "Pentalent Information",
     "profile_picture": "Profile Picture",
     "upload_picture": "Upload Picture",
     "change_picture": "Change Picture",
@@ -190,7 +190,7 @@
     "skills": "Skills",
     "interests": "Interests",
     "location": "Location",
-    "pensation_id": "Pensation ID",
+    "pensation_id": "Pentalent ID",
     "professional_profile": "Professional Profile",
     "activity_coming_soon": "Activity feed coming soon...",
     "login_to_connect": "Please login to connect with this person",
@@ -211,7 +211,7 @@
     "tabs": {
       "about": "About",
       "skillsInterests": "Skills & Interests",
-      "pensation": "Pensation",
+      "pensation": "Pentalent",
       "activity": "Activity"
     }
   },
@@ -222,19 +222,19 @@
     "back_to_nfc_view": "Back to NFC view"
   },
   "pensation": {
-    "title": "Pensation NFC",
-    "connected_via": "Connected via Pensation",
+    "title": "Pentalent NFC",
+    "connected_via": "Connected via Pentalent",
     "verify_device": "Verify Device",
     "choose_action": "Choose Action",
     "complete_setup": "Complete Setup",
     "device_belongs_to": "This device belongs to {{name}}",
     "error_verifying_device": "Error verifying device",
-    "device_linked_successfully": "Pensation device linked successfully!",
+    "device_linked_successfully": "Pentalent device linked successfully!",
     "failed_to_link_device": "Failed to link device",
-    "invalid_pensation_id": "Invalid Pensation ID",
-    "verifying_device": "Verifying your Pensation device...",
+    "invalid_pensation_id": "Invalid Pentalent ID",
+    "verifying_device": "Verifying your Pentalent device...",
     "device_id": "Device ID",
-    "device_setup": "Pensation Device Setup",
+    "device_setup": "Pentalent Device Setup",
     "device_detected_nfc": "Device detected via NFC scan",
     "manual_device_setup": "Manual device setup",
     "scan_failed_manual": "Device scan failed, but you can still set it up manually.",
@@ -243,24 +243,24 @@
     "professional": "Professional",
     "kids": "Kids",
     "kids_plus": "Kids Plus",
-    "need_account": "To use this Pensation device, you need a World Talents account:",
+    "need_account": "To use this Pentalent device, you need a World Talents account:",
     "linking_device": "Linking your device...",
-    "linking_wait_message": "Please wait while we connect your Pensation device to your account.",
+    "linking_wait_message": "Please wait while we connect your Pentalent device to your account.",
     "device_already_linked": "Device Already Linked",
-    "device_belongs_to_user": "This Pensation device belongs to {{name}}",
+    "device_belongs_to_user": "This Pentalent device belongs to {{name}}",
     "device_linked_success_title": "Device Linked Successfully!",
-    "device_ready_networking": "Your Pensation device is now connected to your account and ready for networking.",
+    "device_ready_networking": "Your Pentalent device is now connected to your account and ready for networking.",
     "manage_device": "Manage Device",
-    "login_required_message": "You need to be logged in to link a Pensation device to your account.",
+    "login_required_message": "You need to be logged in to link a Pentalent device to your account.",
     "device_template_active": "Device Template Active",
-    "no_device_linked": "No Pensation device linked. Connect your device to start networking instantly!",
-    "link_device": "Link Pensation Device",
+    "no_device_linked": "No Pentalent device linked. Connect your device to start networking instantly!",
+    "link_device": "Link Pentalent Device",
     "setup_options": "Setup Options",
     "complete": "Complete",
-    "deviceManagement": "Pensation Device Management",
+    "deviceManagement": "Pentalent Device Management",
     "networkingStats": "Networking Statistics",
     "deviceWelcome": "📱 Welcome back! Your device {{deviceId}} is ready.",
-    "testSuccess": "✅ Device test successful! Your Pensation is working correctly.",
+    "testSuccess": "✅ Device test successful! Your Pentalent is working correctly.",
     "unlinkConfirm": "Are you sure you want to unlink this device?",
     "unlinkSuccess": "📱 Device unlinked successfully",
     "unlinkError": "Failed to unlink device",
@@ -273,7 +273,7 @@
       "profileShares": "Profile Shares"
     },
     "features": {
-      "title": "Pensation Features",
+      "title": "Pentalent Features",
       "contactExchange": {
         "title": "Contact Exchange",
         "description": "Instantly share contact info with a simple tap"
@@ -292,8 +292,8 @@
       }
     },
     "instructions": {
-      "title": "How to use your Pensation device:",
-      "step1": "Link your Pensation device using the setup page",
+      "title": "How to use your Pentalent device:",
+      "step1": "Link your Pentalent device using the setup page",
       "step2": "Enable NFC on your smartphone",
       "step3": "Tap your device on another user's phone to exchange contacts",
       "step4": "Use at events for quick check-ins and networking"
@@ -442,25 +442,43 @@
     "hero": {
       "title": "Connect. Collaborate. Grow.",
       "subtitle": "Synergy of talents, collective innovation",
-      "quote": "The world is full of talent. All they need is a simpler and more effective way to connect with each other.",
-      "quoteAuthor": "- Elon Musk",
+      "quote": "If word of mouth is the best advertising, with our app you can measure its real impact.",
+      "quoteAuthor": "",
       "getStarted": "Get Started",
       "cta": "Get Started",
       "learn_more": "Learn More"
     },
     "features": {
       "title": "Why Choose World Talents?",
-      "nfc": {
-        "title": "NFC Technology",
-        "description": "Share your contact information instantly"
-      },
-      "networking": {
+      "smartNetworking": {
         "title": "Smart Networking",
-        "description": "Connect with like-minded professionals"
+        "description": "Connect instantly with revolutionary NFC technology"
+      },
+      "eventManagement": {
+        "title": "Event Management",
+        "description": "Create and join networking events in your area"
+      },
+      "professionalNetwork": {
+        "title": "Professional Network",
+        "description": "Build meaningful connections with talented professionals"
       },
       "analytics": {
-        "title": "Advanced Analytics",
-        "description": "Track the impact of your connections"
+        "title": "Analytics",
+        "description": "Track your networking performance and growth"
+      }
+    },
+    "solutions": {
+      "clientConnection": {
+        "title": "Client Connection",
+        "description": "We develop unique experiences that connect brands and communities."
+      },
+      "perfectMedium": {
+        "title": "The Perfect Medium",
+        "description": "Build your community from products that communicate."
+      },
+      "phygitalExperiences": {
+        "title": "Phygital Experiences",
+        "description": "We create products that unite the physical and digital."
       }
     },
     "testimonials": {

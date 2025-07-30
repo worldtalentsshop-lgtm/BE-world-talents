@@ -36,7 +36,7 @@
     "dashboard": "Panel",
     "profile": "Perfil",
     "settings": "Configuración",
-    "pensation": "Pensation",
+    "pensation": "Pentalent",
     "notifications": "Notificaciones",
     "admin": "Administración",
     "nfc": "NFC",
@@ -79,11 +79,11 @@
       "signIn": "Iniciar sesión",
       "registrationSuccess": "Registro exitoso",
       "passwordMismatch": "Las contraseñas no coinciden",
-      "pensationSetup": "Configuración de Dispositivo Pensation",
+      "pensationSetup": "Configuración de Dispositivo Pentalent",
       "createAccountToLink": "Crea tu cuenta para vincular el dispositivo",
       "success": "¡Cuenta creada exitosamente!",
-      "successWithPensation": "¡Cuenta creada y dispositivo Pensation vinculado!",
-      "errorLinkingPensation": "Cuenta creada exitosamente, pero falló la vinculación del dispositivo Pensation"
+      "successWithPensation": "¡Cuenta creada y dispositivo Pentalent vinculado!",
+      "errorLinkingPensation": "Cuenta creada exitosamente, pero falló la vinculación del dispositivo Pentalent"
     },
     "validation": {
       "required": "Este campo es requerido",
@@ -124,11 +124,11 @@
     "quickActions": "Acciones Rápidas",
     "viewAll": "Ver todo",
     "noNotifications": "Aún no tienes notificaciones. ¡Comienza a hacer networking para ver actualizaciones aquí!",
-    "noInteractions": "No hay interacciones recientes. ¡Usa tu dispositivo Pensation para comenzar a hacer networking!",
+    "noInteractions": "No hay interacciones recientes. ¡Usa tu dispositivo Pentalent para comenzar a hacer networking!",
     "interactions": {
       "contactExchanged": "Contacto intercambiado",
       "viewedProfile": "Perfil visto",
-      "connectedViaPensation": "Conectado vía Pensation"
+      "connectedViaPensation": "Conectado vía Pentalent"
     },
     "actions": {
       "editProfile": "Editar Perfil",
@@ -159,14 +159,14 @@
     "noBioAdded": "Aún no se ha agregado biografía.",
     "addSkillPlaceholder": "Agregar una habilidad",
     "addInterestPlaceholder": "Agregar un interés",
-    "pensationDevice": "Dispositivo Pensation",
+    "pensationDevice": "Dispositivo Pentalent",
     "deviceId": "ID de Dispositivo",
     "basic_info": "Información Básica",
     "contact_info": "Información de Contacto",
     "professional_info": "Información Profesional",
     "social_links": "Redes Sociales",
     "socialLinks": "Enlaces Sociales",
-    "pensation_info": "Información de Pensation",
+    "pensation_info": "Información de Pentalent",
     "profile_picture": "Foto de Perfil",
     "upload_picture": "Subir Foto",
     "change_picture": "Cambiar Foto",
@@ -190,10 +190,10 @@
     "tabs": {
       "about": "Acerca de",
       "skillsInterests": "Habilidades e Intereses",
-      "pensation": "Pensation",
+      "pensation": "Pentalent",
       "activity": "Actividad"
     },
-    "pensation_id": "ID de Pensation",
+    "pensation_id": "ID de Pentalent",
     "professional_profile": "Perfil Profesional",
     "activity_coming_soon": "Feed de actividad próximamente...",
     "login_to_connect": "Por favor inicia sesión para conectar con esta persona",
@@ -219,19 +219,19 @@
     "back_to_nfc_view": "Volver a vista NFC"
   },
   "pensation": {
-    "title": "Pensation NFC",
-    "connected_via": "Conectado vía Pensation",
+    "title": "Pentalent NFC",
+    "connected_via": "Conectado vía Pentalent",
     "verify_device": "Verificar Dispositivo",
     "choose_action": "Elegir Acción",
     "complete_setup": "Completar Configuración",
     "device_belongs_to": "Este dispositivo pertenece a {{name}}",
     "error_verifying_device": "Error verificando dispositivo",
-    "device_linked_successfully": "¡Dispositivo Pensation vinculado exitosamente!",
+    "device_linked_successfully": "¡Dispositivo Pentalent vinculado exitosamente!",
     "failed_to_link_device": "Error al vincular dispositivo",
-    "invalid_pensation_id": "ID de Pensation inválido",
-    "verifying_device": "Verificando tu dispositivo Pensation...",
+    "invalid_pensation_id": "ID de Pentalent inválido",
+    "verifying_device": "Verificando tu dispositivo Pentalent...",
     "device_id": "ID del Dispositivo",
-    "device_setup": "Configuración de Dispositivo Pensation",
+    "device_setup": "Configuración de Dispositivo Pentalent",
     "device_detected_nfc": "Dispositivo detectado vía escaneo NFC",
     "manual_device_setup": "Configuración manual del dispositivo",
     "scan_failed_manual": "El escaneo del dispositivo falló, pero aún puedes configurarlo manualmente.",
@@ -240,24 +240,24 @@
     "professional": "Profesional",
     "kids": "Niños",
     "kids_plus": "Niños Plus",
-    "need_account": "Para usar este dispositivo Pensation, necesitas una cuenta de World Talents:",
+    "need_account": "Para usar este dispositivo Pentalent, necesitas una cuenta de World Talents:",
     "linking_device": "Vinculando tu dispositivo...",
-    "linking_wait_message": "Por favor espera mientras conectamos tu dispositivo Pensation a tu cuenta.",
+    "linking_wait_message": "Por favor espera mientras conectamos tu dispositivo Pentalent a tu cuenta.",
     "device_already_linked": "Dispositivo Ya Vinculado",
-    "device_belongs_to_user": "Este dispositivo Pensation pertenece a {{name}}",
+    "device_belongs_to_user": "Este dispositivo Pentalent pertenece a {{name}}",
     "device_linked_success_title": "¡Dispositivo Vinculado Exitosamente!",
-    "device_ready_networking": "Tu dispositivo Pensation ahora está conectado a tu cuenta y listo para networking.",
+    "device_ready_networking": "Tu dispositivo Pentalent ahora está conectado a tu cuenta y listo para networking.",
     "manage_device": "Gestionar Dispositivo",
-    "login_required_message": "Necesitas iniciar sesión para vincular un dispositivo Pensation a tu cuenta.",
+    "login_required_message": "Necesitas iniciar sesión para vincular un dispositivo Pentalent a tu cuenta.",
     "device_template_active": "Plantilla de Dispositivo Activa",
-    "no_device_linked": "No hay dispositivo Pensation vinculado. ¡Conecta tu dispositivo para empezar a hacer networking al instante!",
-    "link_device": "Vincular Dispositivo Pensation",
+    "no_device_linked": "No hay dispositivo Pentalent vinculado. ¡Conecta tu dispositivo para empezar a hacer networking al instante!",
+    "link_device": "Vincular Dispositivo Pentalent",
     "setup_options": "Opciones de Configuración",
     "complete": "Completar",
-    "deviceManagement": "Gestión de Dispositivo Pensation",
+    "deviceManagement": "Gestión de Dispositivo Pentalent",
     "networkingStats": "Estadísticas de Networking",
     "deviceWelcome": "📱 ¡Bienvenido de vuelta! Tu dispositivo {{deviceId}} está listo.",
-    "testSuccess": "✅ ¡Prueba de dispositivo exitosa! Tu Pensation está funcionando correctamente.",
+    "testSuccess": "✅ ¡Prueba de dispositivo exitosa! Tu Pentalent está funcionando correctamente.",
     "unlinkConfirm": "¿Estás seguro de que quieres desvincular este dispositivo?",
     "unlinkSuccess": "📱 Dispositivo desvinculado exitosamente",
     "unlinkError": "Error al desvincular el dispositivo",
@@ -270,7 +270,7 @@
       "profileShares": "Perfiles Compartidos"
     },
     "features": {
-      "title": "Características de Pensation",
+      "title": "Características de Pentalent",
       "contactExchange": {
         "title": "Intercambio de Contactos",
         "description": "Comparte información de contacto instantáneamente con un simple toque"
@@ -289,8 +289,8 @@
       }
     },
     "instructions": {
-      "title": "Cómo usar tu dispositivo Pensation:",
-      "step1": "Vincula tu dispositivo Pensation usando la página de configuración",
+      "title": "Cómo usar tu dispositivo Pentalent:",
+      "step1": "Vincula tu dispositivo Pentalent usando la página de configuración",
       "step2": "Habilita NFC en tu smartphone",
       "step3": "Toca tu dispositivo en el teléfono de otro usuario para intercambiar contactos",
       "step4": "Úsalo en eventos para check-ins rápidos y networking"
@@ -439,25 +439,29 @@
     "hero": {
       "title": "Conecta. Colabora. Crece.",
       "subtitle": "Sinergia de talentos, innovación colectiva",
-      "quote": "El mundo está lleno de talento. Lo único que necesitan es una forma más simple y efectiva de conectar entre ellos.",
-      "quoteAuthor": "- Elon Musk",
+      "quote": "Si el boca en boca es la mejor publicidad, con nuestra app podrás medir su impacto real.",
+      "quoteAuthor": "",
       "getStarted": "Empezar",
       "cta": "Comenzar Ahora",
       "learn_more": "Saber Más"
     },
     "features": {
       "title": "¿Por qué elegir World Talents?",
-      "nfc": {
-        "title": "Tecnología NFC",
-        "description": "Comparte tu información de contacto al instante"
+      "smartNetworking": {
+        "title": "Smart Networking",
+        "description": "Conecta instantáneamente con tecnología NFC revolucionaria"
       },
-      "networking": {
-        "title": "Networking Inteligente",
-        "description": "Conecta con profesionales afines"
+      "eventManagement": {
+        "title": "Event Management",
+        "description": "Desarrollamos experiencias únicas que conectan marcas y comunidades."
+      },
+      "professionalNetwork": {
+        "title": "Conexión con Clientes",
+        "description": "Construye tu comunidad a partir de productos que comunican."
       },
       "analytics": {
-        "title": "Analíticas Avanzadas",
-        "description": "Rastrea el impacto de tus conexiones"
+        "title": "Experiencias Phygital",
+        "description": "Creamos productos que unen lo físico y digital."
       }
     },
     "testimonials": {

@@ -342,8 +342,33 @@ const ProfilePage = () => {
       <Chip
         key={`skill-${index}-${skill}`}
         label={skill}
+        variant="outlined"
         onDelete={isOwnProfile ? () => handleRemoveSkill(skill) : null}
-        sx={{ bgcolor: '#009e79ff' }}
+        sx={{
+          borderRadius: 2,
+          borderColor: (theme) => theme.palette.mode === 'dark' 
+            ? 'rgba(255,255,255,0.5)' 
+            : 'rgba(0,0,0,0.5)',
+          color: 'text.primary',
+          backgroundColor: (theme) => theme.palette.mode === 'dark'
+            ? 'rgba(255,255,255,0.05)'
+            : 'rgba(0,0,0,0.05)',
+          '&:hover': {
+            backgroundColor: (theme) => theme.palette.mode === 'dark'
+              ? 'rgba(255,255,255,0.1)'
+              : 'rgba(0,0,0,0.1)',
+            borderColor: (theme) => theme.palette.mode === 'dark'
+              ? 'rgba(255,255,255,0.7)'
+              : 'rgba(0,0,0,0.7)',
+          },
+          '& .MuiChip-deleteIcon': {
+            color: 'text.secondary',
+            '&:hover': {
+              color: 'text.primary'
+            }
+          },
+          transition: 'all 0.2s ease'
+        }}
       />
     ));
   }, [profile?.skills, isOwnProfile, handleRemoveSkill]);
@@ -355,8 +380,33 @@ const ProfilePage = () => {
       <Chip
         key={`interest-${index}-${interest}`}
         label={interest}
+        variant="outlined"
         onDelete={isOwnProfile ? () => handleRemoveInterest(interest) : null}
-        sx={{ bgcolor: '#009e79ff' }}
+        sx={{
+          borderRadius: 2,
+          borderColor: (theme) => theme.palette.mode === 'dark' 
+            ? 'rgba(255,255,255,0.5)' 
+            : 'rgba(0,0,0,0.5)',
+          color: 'text.primary',
+          backgroundColor: (theme) => theme.palette.mode === 'dark'
+            ? 'rgba(255,255,255,0.05)'
+            : 'rgba(0,0,0,0.05)',
+          '&:hover': {
+            backgroundColor: (theme) => theme.palette.mode === 'dark'
+              ? 'rgba(255,255,255,0.1)'
+              : 'rgba(0,0,0,0.1)',
+            borderColor: (theme) => theme.palette.mode === 'dark'
+              ? 'rgba(255,255,255,0.7)'
+              : 'rgba(0,0,0,0.7)',
+          },
+          '& .MuiChip-deleteIcon': {
+            color: 'text.secondary',
+            '&:hover': {
+              color: 'text.primary'
+            }
+          },
+          transition: 'all 0.2s ease'
+        }}
       />
     ));
   }, [profile?.interests, isOwnProfile, handleRemoveInterest]);
@@ -718,6 +768,7 @@ const ProfilePage = () => {
                           href={formatUrl(profile.linkedin)}
                           target="_blank"
                           rel="noopener noreferrer"
+                          data-preserve-styles="true"
                           sx={{
                             borderRadius: 2,
                             borderColor: (theme) => theme.palette.mode === 'dark' 
@@ -751,6 +802,7 @@ const ProfilePage = () => {
                           href={formatUrl(profile.twitter)}
                           target="_blank"
                           rel="noopener noreferrer"
+                          data-preserve-styles="true"
                           sx={{
                             borderRadius: 2,
                             borderColor: (theme) => theme.palette.mode === 'dark' 
@@ -784,6 +836,7 @@ const ProfilePage = () => {
                           href={formatUrl(profile.instagram)}
                           target="_blank"
                           rel="noopener noreferrer"
+                          data-preserve-styles="true"
                           sx={{
                             borderRadius: 2,
                             borderColor: (theme) => theme.palette.mode === 'dark' 

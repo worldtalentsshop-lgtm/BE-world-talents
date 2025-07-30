@@ -49,23 +49,23 @@ const HomePage = () => {
   const features = [
     {
       icon: <Handshake />,
-      title: 'Smart Networking',
-      description: 'Connect instantly with revolutionary NFC technology'
+      title: t('home.features.smartNetworking.title'),
+      description: t('home.features.smartNetworking.description')
     },
     {
       icon: <Event />,
-      title: 'Event Management',
-      description: 'Create and join networking events in your area'
+      title: t('home.features.eventManagement.title'),
+      description: t('home.features.eventManagement.description')
     },
     {
       icon: <People />,
-      title: 'Professional Network',
-      description: 'Build meaningful connections with talented professionals'
+      title: t('home.features.professionalNetwork.title'),
+      description: t('home.features.professionalNetwork.description')
     },
     {
       icon: <Insights />,
-      title: 'Analytics',
-      description: 'Track your networking performance and growth'
+      title: t('home.features.analytics.title'),
+      description: t('home.features.analytics.description')
     }
   ];
 
@@ -130,9 +130,7 @@ const HomePage = () => {
                   fontStyle: 'italic'
                 }}
               >
-                {t('home.hero.quote')}
-                <br />
-                <span style={{ fontSize: '0.9rem', color: theme.palette.text.secondary }}>{t('home.hero.quoteAuthor')}</span>
+                "{t('home.hero.quote')}"
               </Typography>
               <Box sx={{ display: 'flex', gap: 2 }}>
                 <Button

@@ -203,10 +203,13 @@ const DeviceTemplateDisplay = ({ deviceId, template: externalTemplate, userProfi
               backgroundColor: template.colorPalette?.secondary || 'primary.dark',
             }
           },
-          '& .MuiButton-outlined': {
-            borderColor: template.colorPalette?.primary || 'primary.main',
-            color: template.colorPalette?.primary || 'primary.main',
-          },
+          // Solo aplicar estilos a botones outlined si hay una paleta de colores específica
+          ...(template.colorPalette?.primary && {
+            '& .MuiButton-outlined:not([data-preserve-styles])': {
+              borderColor: template.colorPalette.primary,
+              color: template.colorPalette.primary,
+            }
+          }),
           '& .MuiChip-filled': {
             backgroundColor: template.colorPalette?.accent || 'success.main',
           }
