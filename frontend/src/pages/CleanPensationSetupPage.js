@@ -30,6 +30,7 @@ import {
 import toast from 'react-hot-toast';
 import PublicProfileCard from '../components/PublicProfileCard';
 import WorldTalentsLogo from '../components/common/WorldTalentsLogo';
+import DeviceTemplateDisplay from '../components/common/DeviceTemplateDisplay';
 
 const CleanPensationSetupPage = () => {
   const { t } = useTranslation();
@@ -252,51 +253,54 @@ const CleanPensationSetupPage = () => {
 
   if (authState.loading || (loading && step === 0)) {
     return (
-      <Container maxWidth="sm" sx={{ py: 8 }}>
-        <Paper sx={{ p: 4, textAlign: 'center' }}>
-          <CircularProgress size={60} sx={{ mb: 3 }} />
-          <Typography variant="h6" gutterBottom>
-            {authState.loading ? 'Checking authentication...' : 'Verifying your Pensation device...'}
-          </Typography>
-          <Typography variant="body2" color="text.secondary">
-            ID: {pensationId}
-          </Typography>
-        </Paper>
-      </Container>
+      <DeviceTemplateDisplay deviceId={pensationId}>
+        <Container maxWidth="sm" sx={{ py: 8 }}>
+          <Paper sx={{ p: 4, textAlign: 'center' }}>
+            <CircularProgress size={60} sx={{ mb: 3 }} />
+            <Typography variant="h6" gutterBottom>
+              {authState.loading ? 'Checking authentication...' : 'Verifying your Pensation device...'}
+            </Typography>
+            <Typography variant="body2" color="text.secondary">
+              ID: {pensationId}
+            </Typography>
+          </Paper>
+        </Container>
+      </DeviceTemplateDisplay>
     );
   }
 
   return (
-    <Box sx={{ 
-      minHeight: '100vh',
-      backgroundColor: 'transparent',
-      ...(step === 1 && { 
-        p: 0, 
-        m: 0,
-        overflow: 'hidden'
-      }),
-      ...((step === 3 && !isMyDevice) && {
-        // Para PublicProfileCard, eliminar padding y margin también del viewport
-        p: 0,
-        m: 0,
-        overflow: 'hidden'
-      })
-    }}>
-    <Container 
-      maxWidth={step === 1 ? false : "md"} 
-      sx={{ 
-        ...(step === 1 ? { 
+    <DeviceTemplateDisplay deviceId={pensationId}>
+      <Box sx={{ 
+        minHeight: '100vh',
+        backgroundColor: 'transparent',
+        ...(step === 1 && { 
           p: 0, 
-          maxWidth: 'none'
-        } : (step === 3 && !isMyDevice) ? {
-          // Para PublicProfileCard en step 3, eliminar padding también  
+          m: 0,
+          overflow: 'hidden'
+        }),
+        ...((step === 3 && !isMyDevice) && {
+          // Para PublicProfileCard, eliminar padding y margin también del viewport
           p: 0,
-          backgroundColor: 'transparent',
-          maxWidth: 'none'
-        } : { 
-          py: 4 
+          m: 0,
+          overflow: 'hidden'
         })
-      }}
+      }}>
+      <Container 
+        maxWidth={step === 1 ? false : "md"} 
+        sx={{ 
+          ...(step === 1 ? { 
+            p: 0, 
+            maxWidth: 'none'
+          } : (step === 3 && !isMyDevice) ? {
+            // Para PublicProfileCard en step 3, eliminar padding también  
+            p: 0,
+            backgroundColor: 'transparent',
+            maxWidth: 'none'
+          } : { 
+            py: 4 
+          })
+        }}
     >
       {/* Header */}
       {/* <Box sx={{ textAlign: 'center', mb: 4 }}>
@@ -808,6 +812,7 @@ const CleanPensationSetupPage = () => {
       )}
     </Container>
     </Box>
+    </DeviceTemplateDisplay>
   );
 };
 
