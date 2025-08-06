@@ -251,6 +251,12 @@ const CleanPensationSetupPage = () => {
     }
   };
 
+  // 🧠 Wrapper Inteligente: Solo usar DeviceTemplateDisplay cuando sea necesario
+  // PublicProfileCard (step 3 + !isMyDevice) ya tiene su propio template
+  const needsTemplate = step !== 3 || isMyDevice;
+  const WrapperComponent = needsTemplate ? DeviceTemplateDisplay : React.Fragment;
+  const wrapperProps = needsTemplate ? { deviceId: pensationId } : {};
+
   if (authState.loading || (loading && step === 0)) {
     return (
       <DeviceTemplateDisplay deviceId={pensationId}>
@@ -270,7 +276,7 @@ const CleanPensationSetupPage = () => {
   }
 
   return (
-    <DeviceTemplateDisplay deviceId={pensationId}>
+    <WrapperComponent {...wrapperProps}>
       <Box sx={{ 
         minHeight: '100vh',
         backgroundColor: 'transparent',
@@ -812,7 +818,7 @@ const CleanPensationSetupPage = () => {
       )}
     </Container>
     </Box>
-    </DeviceTemplateDisplay>
+    </WrapperComponent>
   );
 };
 
