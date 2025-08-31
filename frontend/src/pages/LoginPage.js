@@ -51,21 +51,30 @@ const LoginPage = () => {
   const handleSubmit = async (values) => {
     const result = await dispatch(login(values));
     if (login.fulfilled.match(result)) {
+      const user = result.payload.user;
+      
       // Check if there's a pending Pensation device to link
       const pendingPensationId = localStorage.getItem('pendingPensationId');
       const pendingPensationType = localStorage.getItem('pendingPensationType');
       
       if (pendingPensationId && pendingPensationType) {
         try {
-          await pensationService.linkPensation(pendingPensationId, pendingPensationType);
+          const linkResponse = await pensationService.linkPensation(pendingPensationId, pendingPensationType);
           localStorage.removeItem('pendingPensationId');
           localStorage.removeItem('pendingPensationType');
           toast.success(t('pensation.setup_success'));
-          navigate('/pensation');
+          
+          // 🎯 MEJORA: Redirigir al perfil público NFC después de vincular el dispositivo
+          navigate(`/nfc/${pendingPensationId}`);
+          return;
         } catch (error) {
           console.error('Error linking Pensation after login:', error);
           toast.error(t('pensation.setup_error'));
-          navigate('/dashboard');
+          
+          // NO limpiar localStorage en caso de error para permitir reintento
+          // Redirigir SIEMPRE al perfil público NFC, incluso en caso de error
+          navigate(`/nfc/${pendingPensationId}`);
+          return;
         }
       } else {
         navigate('/dashboard');

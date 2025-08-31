@@ -297,19 +297,35 @@ exports.linkPensation = async (req, res, next) => {
       pensationType: pensationType || nfcDevice.deviceType 
     });
 
+    // Get complete user information including external_id for frontend
+    const user = await User.findByPk(userId, {
+      attributes: ['id', 'external_id', 'externalId', 'firstName', 'lastName', 'email']
+    });
+
+    // 🎯 MEJORA: Usar ruta NFC pública para el perfil del dispositivo
+    const profileUrl = `${process.env.FRONTEND_URL || 'http://localhost:3000'}/nfc/${pensationId}`;
+
     // Update NFC device
     await nfcDevice.update({
       userId,
       status: 'active',
       assignedAt: new Date(),
       activatedAt: new Date(),
-      profileUrl: `${process.env.FRONTEND_URL || 'http://localhost:3000'}/profile/${userId}?pensation=${pensationId}`
+      profileUrl
     });
 
     res.json({
       success: true,
       data: {
         profile,
+        user: user ? {
+          id: user.id,
+          external_id: user.external_id || user.externalId,
+          externalId: user.external_id || user.externalId,
+          firstName: user.firstName,
+          lastName: user.lastName,
+          email: user.email
+        } : null,
         nfcDevice: {
           deviceId: nfcDevice.deviceId,
           deviceType: nfcDevice.deviceType,

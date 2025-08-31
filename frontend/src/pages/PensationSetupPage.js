@@ -127,19 +127,24 @@ const PensationSetupPage = () => {
       setStep(2);
       setLoading(true);
 
-      await pensationService.linkPensation(pensationId, pensationType);
+      const linkResponse = await pensationService.linkPensation(pensationId, pensationType);
       
       setStep(3);
       toast.success(t('pensation.device_linked_successfully'));
       
-      // Redirect to profile after 3 seconds
+      // 🎯 MEJORA: Redirigir al perfil público NFC después de vincular el dispositivo
       setTimeout(() => {
-        navigate('/pensation');
+        navigate(`/nfc/${pensationId}`);
       }, 3000);
 
     } catch (error) {
       toast.error(error.response?.data?.error || t('pensation.failed_to_link_device'));
-      setStep(1);
+      
+      // 🎯 MEJORA: Redirigir SIEMPRE al perfil público NFC, incluso en caso de error
+      // El usuario puede ver el dispositivo y reintentar si es necesario
+      setTimeout(() => {
+        navigate(`/nfc/${pensationId}`);
+      }, 2000);
     } finally {
       setLoading(false);
     }
@@ -292,7 +297,7 @@ const PensationSetupPage = () => {
               </Typography>
               <Button
                 variant="outlined"
-                onClick={() => navigate(`/profile/${pensationInfo.user.id}`)}
+                onClick={() => navigate(`/nfc/${pensationId}`)}
               >
                 {t('profile.view_profile')}
               </Button>
@@ -308,6 +313,12 @@ const PensationSetupPage = () => {
               <Box sx={{ display: 'flex', gap: 2, justifyContent: 'center', flexWrap: 'wrap' }}>
                 <Button
                   variant="contained"
+                  onClick={() => navigate(`/nfc/${pensationId}`)}
+                >
+                  {t('profile.view_profile')}
+                </Button>
+                <Button
+                  variant="outlined"
                   onClick={() => navigate('/pensation')}
                 >
                   {t('pensation.manage_device')}

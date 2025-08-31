@@ -53,6 +53,17 @@ const PensationPageSimple = () => {
     }
   }, [user]);
 
+  // 🎯 AUTO-REDIRECT: Si tiene dispositivo NFC vinculado, redirigir al perfil público
+  useEffect(() => {
+    // if (deviceInfo?.id && deviceLinked) {
+    //   // Pequeño delay para mostrar que se está redirigiendo
+    //   toast.success('Redirecting to your NFC public profile...');
+    //   setTimeout(() => {
+    //     navigate(`/nfc/${deviceInfo.id}`);
+    //   }, 1000);
+    // }
+  }, [deviceInfo, deviceLinked, navigate]);
+
   const loadDashboardStats = async () => {
     try {
       const token = localStorage.getItem('token');

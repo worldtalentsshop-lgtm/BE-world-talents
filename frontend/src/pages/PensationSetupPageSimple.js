@@ -145,9 +145,9 @@ const PensationSetupPage = () => {
       setStep(3);
       toast.success('Pensation device linked successfully!');
       
-      // Redirect to pensation management page after 3 seconds
+      // Redirect to NFC public profile after 3 seconds
       setTimeout(() => {
-        navigate('/pensation');
+        navigate(`/nfc/${pensationId}`);
       }, 3000);
 
     } catch (error) {
@@ -414,9 +414,9 @@ const PensationSetupPage = () => {
               <Box sx={{ display: 'flex', gap: 2, justifyContent: 'center', flexWrap: 'wrap' }}>
                 <Button
                   variant="contained"
-                  onClick={() => navigate('/pensation')}
+                  onClick={() => navigate(`/nfc/${pensationId}`)}
                 >
-                  Manage Device
+                  View NFC Profile
                 </Button>
                 <Button
                   variant="outlined"

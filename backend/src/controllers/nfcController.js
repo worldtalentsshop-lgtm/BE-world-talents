@@ -39,11 +39,9 @@ exports.handleNFCScan = async (req, res, next) => {
         return res.redirect(`${frontendUrl}/pensation/disabled?id=${pensationId}`);
       }
 
-      // Si tiene usuario asignado, redirigir al perfil usando external_id
+      // Si tiene usuario asignado, redirigir al perfil público NFC
       if (nfcDevice.user) {
-        const externalId = nfcDevice.user.dataValues?.external_id || nfcDevice.user.get('external_id');
-        const userId = externalId || nfcDevice.user.id;
-        return res.redirect(`${frontendUrl}/profile/${userId}?pensation=${pensationId}&action=view`);
+        return res.redirect(`${frontendUrl}/nfc/${pensationId}`);
       } else {
         // Dispositivo disponible, redirigir a setup
         return res.redirect(`${frontendUrl}/pensation/setup?id=${pensationId}&source=nfc`);
@@ -61,10 +59,8 @@ exports.handleNFCScan = async (req, res, next) => {
     });
 
     if (existingProfile) {
-      // Device is already linked in legacy system - redirect using external_id
-      const externalId = existingProfile.user.dataValues?.external_id || existingProfile.user.get('external_id');
-      const userId = externalId || existingProfile.userId;
-      return res.redirect(`${frontendUrl}/profile/${userId}?pensation=${pensationId}&action=view`);
+      // Device is already linked in legacy system - redirect to public NFC profile
+      return res.redirect(`${frontendUrl}/nfc/${pensationId}`);
     } else {
       // Device not found in any system - redirect to error
       return res.redirect(`${frontendUrl}/pensation/setup?id=${pensationId}&error=device_not_found`);

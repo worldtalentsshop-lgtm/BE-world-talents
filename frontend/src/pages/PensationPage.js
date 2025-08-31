@@ -53,6 +53,17 @@ const PensationPage = () => {
     fetchStats();
   }, []);
 
+  // 🎯 AUTO-REDIRECT: Si tiene dispositivo NFC vinculado, redirigir al perfil público
+  useEffect(() => {
+    // if (profile?.pensationId && !loading) {
+    //   // Pequeño delay para mostrar que se está redirigiendo
+    //   toast.success('Redirecting to your NFC public profile...');
+    //   setTimeout(() => {
+    //     navigate(`/nfc/${profile.pensationId}`);
+    //   }, 1000);
+    // }
+  }, [profile, loading, navigate]);
+
   const fetchUserProfile = async () => {
     try {
       const response = await profileService.getProfile(user.id);
